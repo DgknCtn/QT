@@ -1,9 +1,9 @@
+import { tr } from "date-fns/locale";
 import { isSameTradingDay } from "@/lib/time/trading-day";
 import { formatEt } from "@/lib/time/format";
 import Link from "next/link";
 import { ShieldCheck, ShieldAlert, Ban, PlugZap } from "lucide-react";
-import type { GuardState } from "@/lib/risk/guard";
-import type { DataStatus } from "@/lib/data-quality";
+import type { Guard } from "@/lib/risk/load-guard";
 import { formatUsd } from "@/lib/money";
 
 /**
@@ -20,18 +20,12 @@ function formatCoverage(d: Date): string {
 
 export function RiskGuardPanel({
   state,
-  dataStatus = "ok",
-  coveredUntil = null,
-}: {
-  state: GuardState;
-  /** Guard verisinin durumu. `error` iken hicbir guvenli durum gosterilmez. */
-  dataStatus?: DataStatus;
-  /** Verinin kapsadigi son an — CSV ile beslenen veride kritik. */
-  coveredUntil?: Date | null;
-}) {
+  status,
+  coveredUntil,
+}: Guard) {
   // Veri alinamadiginda panel "Gun acik" DEMEZ. Bos liste ile basarisiz sorgu
   // ayni sonucu uretiyordu: sifir P&L, sifir ardisik kayip, yesil durum.
-  if (dataStatus === "error") {
+  if (status === "ERROR") {
     return (
       <div
         className="flex items-center gap-2.5 rounded-xl border px-4 py-3"
@@ -48,7 +42,7 @@ export function RiskGuardPanel({
     );
   }
 
-  if (state.disabled) {
+  if (status === "DISABLED") {
     return (
       <Link
         href="/settings#risk-guard"
@@ -66,14 +60,37 @@ export function RiskGuardPanel({
     );
   }
 
-  const stopped = state.shouldStop;
+  // Eski veriyle "Gun acik" demek yanlis guven veriyordu: rakamlar yerine
+  // neyin eksik oldugu ve ne yapilacagi soylenir.
+  if (status === "STALE") {
+    return (
+      <div
+        className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border px-4 py-3"
+        style={{ borderColor: "var(--color-warning)", background: "var(--color-bg-elevated)" }}
+      >
+        <ShieldAlert size={16} style={{ color: "var(--color-warning)" }} aria-hidden="true" />
+        <span className="text-sm font-semibold" style={{ color: "var(--color-warning)" }}>
+          {coveredUntil ? `Veri ${formatEt(coveredUntil, "d MMMM yyyy", { locale: tr })} tarihine kadar.` : "Henüz işlem verisi yok."}
+        </span>
+        <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
+          Bugünkü riskin bilinmiyor.
+        </span>
+        <span className="text-xs ml-auto flex gap-3">
+          <Link href="/binance-log" style={{ color: "var(--color-accent)" }}>Binance CSV yükle</Link>
+          <Link href="/okx-log" style={{ color: "var(--color-accent)" }}>OKX CSV yükle</Link>
+        </span>
+      </div>
+    );
+  }
+
+  const stopped = status === "STOPPED";
   const accent = stopped
     ? "var(--color-danger)"
-    : (state.usedRatio ?? 0) >= 0.6
+    : status === "WARNING"
       ? "var(--color-warning)"
       : "var(--color-success)";
 
-  const Icon = stopped ? Ban : ShieldCheck;
+  const Icon = stopped ? Ban : status === "WARNING" ? ShieldAlert : ShieldCheck;
 
   return (
     <div
@@ -87,7 +104,7 @@ export function RiskGuardPanel({
         <div className="flex items-center gap-2">
           <Icon size={16} style={{ color: accent }} aria-hidden="true" />
           <span className="text-sm font-semibold" style={{ color: accent }}>
-            {stopped ? "Bugün bitti" : "Gün açık"}
+            {stopped ? "Bugün bitti" : status === "WARNING" ? "Dikkat" : "Gün açık"}
           </span>
         </div>
 
@@ -116,6 +133,10 @@ export function RiskGuardPanel({
         />
 
         <Stat label="Pozisyon" value={String(state.todayCount)} color="var(--color-text-primary)" />
+
+        {state.unknownPnlCount > 0 && (
+          <Stat label="Sonucu bilinmeyen" value={String(state.unknownPnlCount)} color="var(--color-warning)" />
+        )}
       </div>
 
       {state.usedRatio != null && (

@@ -14,9 +14,8 @@ import {
 import { MarketClockPanel } from "@/components/market-clock/market-clock-panel";
 import { GoNoGoBadge } from "@/components/ui-kit/badge";
 import { RiskGuardPanel } from "@/components/risk/risk-guard-panel";
-import { computeGuardState } from "@/lib/risk/guard";
+import { loadGuard } from "@/lib/risk/load-guard";
 import { formatUsd } from "@/lib/money";
-import { tracked, failed } from "@/lib/data-quality";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -36,8 +35,7 @@ export default async function DashboardPage() {
     todayPrep,
     todayTrades,
     todayEvents,
-    guardTrades,
-    limits,
+    guard,
   ] = user
     ? await Promise.all([
         prisma.dailyPrep.findFirst({
@@ -52,45 +50,9 @@ export default async function DashboardPage() {
           where: { ...economicEventScope(user.id), dateTime: { gte: todayStart, lte: todayEnd } },
           orderBy: { dateTime: "asc" },
         }).catch(() => []),
-        // Risk Guard gerçek broker P&L'ine bakar, manuel günlüğe değil:
-        // durma kararı gerçekleşen zarara göre verilmeli.
-        // Risk Guard'in verisi hata yutmadan geliyor: "islem yok" ile
-        // "veri alinamadi" ayni sey degil ve ikincisinde panel guvenli
-        // durum gostermemeli.
-        tracked(
-          prisma.brokerTrade.findMany({
-            where: { userId: user.id, exitTime: { gte: todayStart, lte: todayEnd } },
-            select: { entryTime: true, exitTime: true, netPnl: true },
-          }),
-          [] as { entryTime: Date; exitTime: Date; netPnl: number | null }[],
-        ),
-        prisma.user.findUnique({
-          where: { id: user.id },
-          select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true },
-        }).catch(() => null),
+        loadGuard(user.id, now),
       ])
-    : [null, [], [], failed<{ entryTime: Date; exitTime: Date; netPnl: number | null }[]>([]), null];
-
-  // Risk panelinin kapsadigi son an. CSV ile beslenen veride son import'tan
-  // sonraki islemler sistemde yok; kullanici neye baktigini bilmeli.
-  const lastImported = user
-    ? await prisma.brokerTrade
-        .findFirst({
-          where: { userId: user.id },
-          orderBy: { exitTime: "desc" },
-          select: { exitTime: true },
-        })
-        .catch(() => null)
-    : null;
-
-  const guardState = computeGuardState(
-    guardTrades.value,
-    {
-      dailyLossLimitUsd: limits?.dailyLossLimitUsd ?? 0,
-      maxConsecutiveLosses: limits?.maxConsecutiveLosses ?? 0,
-    },
-    now
-  );
+    : [null, [], [], null];
 
   const todayPnl = todayTrades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
   const hasTodayTrades = todayTrades.length > 0;
@@ -99,11 +61,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <RiskGuardPanel
-        state={guardState}
-        dataStatus={guardTrades.status}
-        coveredUntil={lastImported?.exitTime ?? null}
-      />
+      {guard && <RiskGuardPanel {...guard} />}
 
       {/* Header */}
       <div>

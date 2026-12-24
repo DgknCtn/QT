@@ -89,6 +89,8 @@ export async function commitImport(rows: ParsedTradeRow[]): Promise<{ imported: 
   revalidatePath("/trade-log");
   revalidatePath("/binance-log");
   revalidatePath("/okx-log");
+  revalidatePath("/dashboard");
+  revalidatePath("/analytics");
   return { imported: result.count, skipped: rows.length - result.count };
 }
 

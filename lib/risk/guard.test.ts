@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeGuardState } from "./guard";
+import { computeGuardState, guardStatus } from "./guard";
 import { computePerformance, computeAfterLoss } from "./performance";
 
 const NOW = new Date("2026-08-20T18:00:00");
@@ -236,4 +236,55 @@ describe("gün sınırı piyasa gününe (ET) göre", () => {
     expect(s.todayCount).toBe(0);
     expect(s.shouldStop).toBe(false);
   });
+});
+
+describe("guardStatus", () => {
+  const now = new Date("2026-12-24T18:00:00Z");
+  const limits = { dailyLossLimitUsd: 100, maxConsecutiveLosses: 3 };
+  const at = (netPnl: number | null, iso = "2026-12-24T16:00:00Z") => ({
+    entryTime: new Date(iso), exitTime: new Date(iso), netPnl,
+  });
+  const status = (
+    trades: ReturnType<typeof at>[],
+    coveredUntil: Date | null = new Date("2026-12-24T17:00:00Z"),
+    failed = false,
+    l = limits
+  ) => guardStatus(computeGuardState(trades, l, now), { failed, coveredUntil, now });
+
+  it("is OPEN only when the data covers today", () => {
+    expect(status([at(20)])).toBe("OPEN");
+    expect(status([])).toBe("OPEN");
+    expect(status([], new Date("2026-10-08T16:29:00Z"))).toBe("STALE");
+    expect(status([], null)).toBe("STALE");
+  });
+
+  it("keeps a failed query apart from a day without trades", () => {
+    expect(status([], undefined, true)).toBe("ERROR");
+    expect(status([], undefined, true, { dailyLossLimitUsd: 0, maxConsecutiveLosses: 0 })).toBe("ERROR");
+  });
+
+  it("warns near the limit and while a result is unknown", () => {
+    expect(status([at(-60)])).toBe("WARNING");
+    expect(status([at(20), at(null)])).toBe("WARNING");
+  });
+
+  it("stops on a breach, and says so when no rule is set", () => {
+    expect(status([at(-100)])).toBe("STOPPED");
+    expect(status([at(-100)], undefined, false, { dailyLossLimitUsd: 0, maxConsecutiveLosses: 0 })).toBe("DISABLED");
+  });
+});
+
+it("an unknown result neither counts as a loss nor ends a losing streak", () => {
+  const t = (netPnl: number | null, h: number) => {
+    const d = new Date(Date.UTC(2026, 11, 24, h));
+    return { entryTime: d, exitTime: d, netPnl };
+  };
+  const s = computeGuardState(
+    [t(-1, 14), t(-1, 15), t(null, 16), t(-1, 17)],
+    { dailyLossLimitUsd: 0, maxConsecutiveLosses: 3 },
+    new Date("2026-12-24T18:00:00Z")
+  );
+  expect(s.consecutiveLosses).toBe(3);
+  expect(s.unknownPnlCount).toBe(1);
+  expect(s.shouldStop).toBe(true);
 });
