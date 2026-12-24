@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { signScreenshots } from "@/lib/supabase/screenshot-urls";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -30,6 +31,8 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
 
   const entry = await prisma.playbookEntry.findFirst({ where: { id, userId: user.id } });
   if (!entry) notFound();
+
+  const imageUrls = await signScreenshots(entry.imageUrls, user.id);
 
   const color = CAT_COLORS[entry.category] ?? "#6b7280";
 
@@ -122,9 +125,12 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
         <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Örnek Görseller</h3>
           <div className="grid grid-cols-2 gap-3">
-            {entry.imageUrls.map((url, i) => (
-              <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="relative block w-full rounded-lg overflow-hidden" style={{ aspectRatio: "16/9" }}>
-                <Image src={url} alt={`Screenshot ${i + 1}`} fill className="object-cover" />
+            {entry.imageUrls.map((stored, i) => (
+              <a key={i} href={imageUrls[stored]} target="_blank" rel="noopener noreferrer" className="relative block w-full rounded-lg overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                {imageUrls[stored] && (
+                  // Unoptimized: the optimizer would cache a private image past its link's expiry.
+                  <Image src={imageUrls[stored]} alt={`Screenshot ${i + 1}`} fill unoptimized className="object-cover" />
+                )}
               </a>
             ))}
           </div>

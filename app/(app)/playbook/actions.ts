@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -30,7 +31,7 @@ export async function savePlaybook(
     management: data.management.filter(Boolean),
     invalidation: data.invalidation.filter(Boolean),
     notes: data.notes.trim() || null,
-    imageUrls: data.imageUrls,
+    imageUrls: assertOwnScreenshotPaths(data.imageUrls, user.id),
     isActive: data.isActive,
   };
 

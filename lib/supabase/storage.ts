@@ -1,25 +1,18 @@
 import { createClient } from "./client";
+import { SCREENSHOTS_BUCKET, newScreenshotPath, screenshotFileError } from "@/lib/storage/screenshots";
 
-export const SCREENSHOTS_BUCKET = "screenshots";
-
+/** Uploads to the user's own folder and returns the storage path to save. */
 export async function uploadScreenshot(file: File, userId: string): Promise<string> {
-  const supabase = createClient();
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `${userId}/${Date.now()}.${ext}`;
+  const problem = screenshotFileError(file);
+  if (problem) throw new Error(problem);
 
-  const { error } = await supabase.storage
-    .from(SCREENSHOTS_BUCKET)
-    .upload(path, file, { upsert: false });
-
-  if (error) throw new Error(error.message);
-
-  const { data } = supabase.storage.from(SCREENSHOTS_BUCKET).getPublicUrl(path);
-  return data.publicUrl;
-}
-
-export async function deleteScreenshot(url: string): Promise<void> {
-  const supabase = createClient();
-  const path = url.split(`/${SCREENSHOTS_BUCKET}/`)[1];
-  if (!path) return;
-  await supabase.storage.from(SCREENSHOTS_BUCKET).remove([path]);
+  const path = newScreenshotPath(userId, file.type);
+  const { error } = await createClient()
+    .storage.from(SCREENSHOTS_BUCKET)
+    .upload(path, file, { upsert: false, contentType: file.type });
+  if (error) {
+    console.error("Screenshot upload failed", error);
+    throw new Error("Görsel yüklenemedi. Tekrar dene.");
+  }
+  return path;
 }

@@ -2,6 +2,7 @@
 
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
 import { revalidatePath } from "next/cache";
 import { assertValidTrade } from "@/lib/schemas/trade";
 import { computeProcessScore } from "@/lib/journal/process-score";
@@ -30,6 +31,7 @@ export async function updateTrade(
   if (!existing) throw new Error("Trade not found");
 
   assertValidTrade(form);
+  const screenshotPaths = assertOwnScreenshotPaths(newScreenshots.map((s) => s.url), userId);
 
   // Bagli prep'in bu kullaniciya ait oldugu, iliski kurulmadan once dogrulanir.
   const ownedPrepId = await assertOwnsDailyPrep(userId, form.dailyPrepId as string | undefined);
@@ -84,12 +86,12 @@ export async function updateTrade(
   }
 
   // Append new screenshots
-  for (const { url, type } of newScreenshots) {
+  for (const [i, { type }] of newScreenshots.entries()) {
     await prisma.screenshot.create({
       data: {
         userId,
         tradeId,
-        fileUrl: url,
+        fileUrl: screenshotPaths[i],
         screenshotType: type as "HTF_CONTEXT" | "ENTRY" | "EXIT" | "MISSED_SETUP" | "REVIEW",
       },
     });

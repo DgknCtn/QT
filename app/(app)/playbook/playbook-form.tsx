@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, X, Upload } from "lucide-react";
 import { savePlaybook } from "./actions";
+import { SCREENSHOT_ACCEPT } from "@/lib/storage/screenshots";
 import { uploadScreenshot } from "@/lib/supabase/storage";
 import type { PlaybookEntry } from "@prisma/client";
 
@@ -50,12 +51,14 @@ function toInitial(entry?: PlaybookEntry): FormState {
   };
 }
 
-export function PlaybookForm({ entry, userId }: { entry?: PlaybookEntry; userId: string }) {
+export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: PlaybookEntry; userId: string; signedUrls?: Record<string, string> }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(toInitial(entry));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  // The form holds storage paths; these are the viewable links for them.
+  const [previews, setPreviews] = useState(signedUrls);
   const fileRef = useRef<HTMLInputElement>(null);
 
   function upd<K extends keyof FormState>(k: K, v: FormState[K]) {
@@ -75,14 +78,14 @@ export function PlaybookForm({ entry, userId }: { entry?: PlaybookEntry; userId:
   async function handleImageUpload(files: FileList) {
     setUploading(true);
     try {
-      const urls: string[] = [];
       for (const file of Array.from(files)) {
-        const url = await uploadScreenshot(file, userId);
-        urls.push(url);
+        const path = await uploadScreenshot(file, userId);
+        const preview = URL.createObjectURL(file);
+        setPreviews((p) => ({ ...p, [path]: preview }));
+        setForm((f) => ({ ...f, imageUrls: [...f.imageUrls, path] }));
       }
-      setForm((f) => ({ ...f, imageUrls: [...f.imageUrls, ...urls] }));
-    } catch {
-      setError("Resim yüklenemedi");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Görsel yüklenemedi. Tekrar dene.");
     } finally {
       setUploading(false);
     }
@@ -202,9 +205,9 @@ export function PlaybookForm({ entry, userId }: { entry?: PlaybookEntry; userId:
         </div>
         {form.imageUrls.length > 0 && (
           <div className="grid grid-cols-2 gap-2">
-            {form.imageUrls.map((url, i) => (
+            {form.imageUrls.map((path, i) => (
               <div key={i} className="relative rounded-lg overflow-hidden group" style={{ aspectRatio: "16/9" }}>
-                <Image src={url} alt="" fill className="object-cover" />
+                {previews[path] && <Image src={previews[path]} alt="" fill unoptimized className="object-cover" />}
                 <button type="button" onClick={() => setForm((f) => ({ ...f, imageUrls: f.imageUrls.filter((_, j) => j !== i) }))}
                   className="absolute top-1 right-1 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                   style={{ background: "var(--color-danger)", color: "#fff" }}>
@@ -214,7 +217,7 @@ export function PlaybookForm({ entry, userId }: { entry?: PlaybookEntry; userId:
             ))}
           </div>
         )}
-        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"
+        <input ref={fileRef} type="file" accept={SCREENSHOT_ACCEPT} multiple className="hidden"
           onChange={(e) => { if (e.target.files) handleImageUpload(e.target.files); e.target.value = ""; }} />
       </div>
 
