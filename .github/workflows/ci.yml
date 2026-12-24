@@ -13,6 +13,13 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Placeholders, not secrets. `prisma generate` (run by npm ci) and the
+      # build both refuse to start unless these are defined.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+      DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+      DIRECT_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
 
     steps:
       - uses: actions/checkout@v4
@@ -45,10 +52,3 @@ jobs:
       # ignoreDuringBuilds escape hatch, so a type or lint error fails here too.
       - name: Build
         run: npm run build
-        env:
-          # Build-time placeholders. No real secrets are needed to compile, but
-          # these must be defined or client-side Supabase setup throws.
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
-          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
-          DIRECT_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
