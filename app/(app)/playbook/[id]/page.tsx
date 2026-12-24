@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Pencil } from "lucide-react";
-import { deletePlaybook } from "../actions";
+import { DeletePlaybookButton } from "./delete-button";
 
 const CAT_COLORS: Record<string, string> = {
   REVERSAL:    "#ef4444",
@@ -50,14 +50,7 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)", background: "var(--color-bg-elevated)" }}>
             <Pencil size={11} /> Düzenle
           </Link>
-          <form action={deletePlaybook.bind(null, entry.id)}>
-            <button type="submit"
-              className="px-3 py-1.5 rounded-lg text-xs font-medium border"
-              style={{ borderColor: "var(--color-bg-border)", color: "#ef4444", background: "var(--color-bg-elevated)" }}
-              onClick={(e) => { if (!confirm("Bu setup silinsin mi?")) e.preventDefault(); }}>
-              Sil
-            </button>
-          </form>
+          <DeletePlaybookButton id={entry.id} />
         </div>
       </div>
 
