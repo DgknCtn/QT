@@ -75,3 +75,10 @@ jobs:
       # ignoreDuringBuilds escape hatch, so a type or lint error fails here too.
       - name: Build
         run: npm run build
+
+      # A second, empty database next to the one above: the app runs against it
+      # and a local stand-in for Supabase, in the runner's own Chrome.
+      - name: End-to-end
+        run: |
+          npx prisma db execute --url "$DIRECT_URL" --stdin <<< 'CREATE DATABASE e2e'
+          E2E_DATABASE_URL="${DIRECT_URL%/*}/e2e" npm run test:e2e

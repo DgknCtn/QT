@@ -70,6 +70,10 @@ body {
     border: 1px solid var(--color-bg-border);
     background: var(--color-bg-elevated);
   }
+  /* Clear of the notch and the home indicator (viewport-fit=cover). */
+  .safe-area-y { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .safe-area-b { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-area-t { padding-top: env(safe-area-inset-top); }
   .hover-surface:hover { background: var(--color-bg-hover); }
 }
 

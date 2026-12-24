@@ -85,6 +85,14 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/settings",      label: "Settings",       icon: FileText },
 ];
 
+/** The four places a phone needs within reach of a thumb; the menu holds the rest. */
+export const MOBILE_NAV: { href: string; label: string; icon: LucideIcon; /** Also current here. */ also?: string }[] = [
+  { href: "/dashboard", label: "Bugün", icon: LayoutDashboard },
+  { href: "/daily-prep", label: "Hazırlık", icon: ClipboardList },
+  { href: "/journal/review", label: "İncele", icon: ListChecks, also: "/journal" },
+  { href: "/analytics", label: "Analiz", icon: BarChart3 },
+];
+
 /** Longest-prefix match, so `/journal/123/edit` still resolves to "Journal". */
 export function findNavItem(pathname: string): NavItem | undefined {
   return NAV_ITEMS.filter((i) => pathname === i.href || pathname.startsWith(i.href + "/")).sort(

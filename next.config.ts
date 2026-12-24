@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./security-headers";
 
 const nextConfig: NextConfig = {
+  // The end-to-end build has other addresses compiled in, so it lives apart.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   // A full import of 5000 positions is about 3 MB. Vercel itself stops at 4.5 MB.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {

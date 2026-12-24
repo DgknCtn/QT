@@ -15,14 +15,14 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const quickAdd = navItem?.quickAdd;
 
   return (
-    <header className="flex items-center justify-between px-4 md:px-6 border-b border-app bg-elevated shrink-0" style={{ height: 56 }}>
+    <header className="flex items-center justify-between px-4 md:px-6 border-b border-app bg-elevated shrink-0 safe-area-t box-content" style={{ height: 56 }}>
       <div className="flex items-center gap-2">
         <button
           onClick={onMenuClick}
           aria-label="Menüyü aç"
-          className="md:hidden p-1.5 rounded-lg text-muted hover-surface transition-colors"
+          className="md:hidden -ml-3 size-11 flex items-center justify-center rounded-lg text-muted hover-surface transition-colors"
         >
-          <Menu size={16} />
+          <Menu size={18} />
         </button>
         <h1 className="text-sm font-semibold text-primary">{title}</h1>
       </div>
