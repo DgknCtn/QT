@@ -1,15 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { use, useActionState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Loader2, ArrowRight } from "lucide-react";
 import { login } from "./actions";
 import { AuthBackground } from "../auth-background";
+import { AuthError } from "../auth-card";
 import { TextField, PasswordField } from "../auth-fields";
 
-export default function LoginPage() {
-  const [state, formAction, pending] = useActionState(login, { error: "" });
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const linkFailed = use(searchParams).error === "link";
+  const [state, formAction, pending] = useActionState(login, {
+    error: linkFailed ? "Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste." : "",
+  });
 
   return (
     <div className="min-h-screen relative overflow-hidden flex flex-col">
@@ -47,11 +51,7 @@ export default function LoginPage() {
                 <TextField label="Email" name="email" type="email" required autoComplete="email" autoFocus placeholder="trader@qt.io" />
                 <PasswordField autoComplete="current-password" />
 
-                {state?.error && (
-                  <p className="text-xs rounded-lg px-3 py-2.5" style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
-                    {state.error}
-                  </p>
-                )}
+                {state?.error && <AuthError>{state.error}</AuthError>}
 
                 <button
                   type="submit"
@@ -67,8 +67,7 @@ export default function LoginPage() {
 
               <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
                 <p className="text-center text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  Hesabın yok mu?{" "}
-                  <Link href="/signup" className="font-medium hover:underline" style={{ color: "var(--color-accent)" }}>Kayıt ol</Link>
+                  <Link href="/forgot-password" className="font-medium hover:underline" style={{ color: "var(--color-accent)" }}>Şifremi unuttum</Link>
                 </p>
               </div>
             </div>

@@ -212,8 +212,12 @@ export async function deleteMentorNote(noteId: string, menteeId: string) {
 
 // ─── Admin: set user role ──────────────────────────────────────────────────
 
-export async function setAdminRole(targetUserId: string) {
-  await requireAdmin();
-  await prisma.user.update({ where: { id: targetUserId }, data: { role: "ADMIN" } });
+export async function setUserRole(targetUserId: string, role: "ADMIN" | "STUDENT") {
+  const admin = await requireAdmin();
+  if (role !== "ADMIN" && role !== "STUDENT") throw new Error("Geçersiz rol.");
+  // Also guarantees that at least one admin always remains.
+  if (targetUserId === admin.id) throw new Error("Kendi rolünü değiştiremezsin.");
+  await prisma.user.update({ where: { id: targetUserId }, data: { role } });
+  console.info("Role changed", { by: admin.id, target: targetUserId, role });
   revalidatePath("/mentorship/admin/mentees");
 }
