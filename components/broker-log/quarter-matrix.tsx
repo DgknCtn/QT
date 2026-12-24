@@ -1,4 +1,9 @@
+import Link from "next/link";
+import type { QuarterCycle, Session } from "@prisma/client";
+import { formatUsd } from "@/lib/money";
 import { SESSION_ORDER, QUARTER_ORDER, type CellStat } from "@/lib/broker/stats";
+
+const usd = (n: number | null) => (n == null ? "—" : formatUsd(n, { decimals: 0, signed: true }));
 
 /**
  * Seans × 90dk çeyrek ızgarası — sayfanın asıl sorusu:
@@ -11,9 +16,12 @@ import { SESSION_ORDER, QUARTER_ORDER, type CellStat } from "@/lib/broker/stats"
 export function QuarterMatrix({
   cells,
   maxAbs,
+  cellHref,
 }: {
   cells: Map<string, CellStat>;
   maxAbs: number;
+  /** Where a cell leads: the trades behind it. */
+  cellHref: (session: Session, quarter: QuarterCycle) => string;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -52,14 +60,16 @@ export function QuarterMatrix({
                   const positive = c.net >= 0;
                   return (
                     <td key={q} className="px-1 py-1 text-center">
-                      <div
-                        className="rounded-md px-2 py-1.5"
+                      <Link
+                        href={cellHref(key, q)}
+                        className="block rounded-md px-2 py-1.5 hover:brightness-125"
                         style={{
+                          opacity: c.small ? 0.6 : 1,
                           background: positive
                             ? `rgba(34,197,94,${0.08 + intensity * 0.34})`
                             : `rgba(239,68,68,${0.08 + intensity * 0.34})`,
                         }}
-                        title={`${c.count} pozisyon · ${c.wins} kazanan`}
+                        title={`${c.count} pozisyon · ${c.wins} kazanan · medyan ${usd(c.median)} · en kötü ${usd(c.worst)} · en kötü hariç ${usd(c.netWithoutWorst)}`}
                       >
                         <div
                           className="font-mono font-semibold"
@@ -70,7 +80,13 @@ export function QuarterMatrix({
                         <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>
                           {c.count} işlem · %{Math.round((c.wins / c.count) * 100)}
                         </div>
-                      </div>
+                        <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>medyan {usd(c.median)}</div>
+                        <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>en kötü {usd(c.worst)}</div>
+                        {c.netWithoutWorst != null && (
+                          <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>onsuz {usd(c.netWithoutWorst)}</div>
+                        )}
+                        {c.small && <div style={{ color: "var(--color-warning)", fontSize: 10 }}>az örnek</div>}
+                      </Link>
                     </td>
                   );
                 })}

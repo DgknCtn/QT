@@ -151,7 +151,11 @@ export async function BrokerLogPage({
             title="Seans × Çeyrek"
             hint="Pozisyonun açıldığı ana göre, ET. Renk yoğunluğu net P&L'i gösterir."
           >
-            <QuarterMatrix cells={cells} maxAbs={maxAbs} />
+            <QuarterMatrix
+              cells={cells}
+              maxAbs={maxAbs}
+              cellHref={(session, quarter) => `/analytics/positions?session=${session}&quarter=${quarter}&source=${source}`}
+            />
           </Section>
 
           <Section title="Sembol performansı" hint={`${symbolStats.length} enstrüman`}>

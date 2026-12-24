@@ -51,6 +51,7 @@ model User {
   menteeProfile   MenteeProfile?
   playbookEntries PlaybookEntry[]
   weeklyReviews   WeeklyReview[]
+  experiments     Experiment[]
   mentorNotes     MentorNote[]
   brokerTrades    BrokerTrade[]
   conceptProgress ConceptProgress[]
@@ -935,6 +936,21 @@ model NotionPage {
 }
 
 // ─── Weekly Review ────────────────────────────────────────────────────────────
+
+/// "No trades in this session and/or quarter", watched over the next `targetCount` positions.
+model Experiment {
+  id          String        @id @default(cuid())
+  userId      String
+  session     Session?
+  quarter90   QuarterCycle?
+  targetCount Int           @default(30)
+  startedAt   DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@map("experiments")
+}
 
 model WeeklyReview {
   id            String   @id @default(cuid())

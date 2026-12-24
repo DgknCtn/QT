@@ -24,7 +24,7 @@ type Row = {
 };
 
 /** `showQuarter` yalnızca QT çeyreği doldurulan kaynaklarda (Binance) anlamlı. */
-export function TradeRow({ trade, showQuarter = false }: { trade: Row; showQuarter?: boolean }) {
+export function TradeRow({ trade, showQuarter = false, day }: { trade: Row; showQuarter?: boolean; /** Shown first where the list is not grouped by day. */ day?: string }) {
   const router = useRouter();
 
   return (
@@ -33,6 +33,7 @@ export function TradeRow({ trade, showQuarter = false }: { trade: Row; showQuart
       style={{ borderColor: "var(--color-bg-border)" }}
       onClick={() => router.push(`/trade-log/${trade.id}`)}
     >
+      {day && <td className="px-4 py-2 whitespace-nowrap" style={{ color: "var(--color-text-muted)" }}>{day}</td>}
       <td className="px-4 py-2 font-mono" style={{ color: "var(--color-text-muted)" }}>
         <ZonedTime at={trade.entryTime} />
       </td>
