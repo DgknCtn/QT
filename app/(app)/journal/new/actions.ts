@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
+import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
 import { revalidatePath } from "next/cache";
 import { assertValidTrade } from "@/lib/schemas/trade";
 import { computeProcessScore } from "@/lib/journal/process-score";
@@ -20,6 +21,7 @@ export async function saveTrade(
   // otherwise a client could write trades into someone else's journal.
   const { id: userId } = await ensureUser();
   assertValidTrade(form);
+  const screenshotPaths = assertOwnScreenshotPaths(screenshots.map((s) => s.url), userId);
 
   // Bagli prep'in bu kullaniciya ait oldugu, iliski kurulmadan once dogrulanir.
   // Trade'in kendi userId filtresi bu iliskiyi korumuyor.
@@ -76,12 +78,12 @@ export async function saveTrade(
   }
 
   // Save screenshots
-  for (const { url, type } of screenshots) {
+  for (const [i, { type }] of screenshots.entries()) {
     await tx.screenshot.create({
       data: {
         userId,
         tradeId: trade.id,
-        fileUrl: url,
+        fileUrl: screenshotPaths[i],
         screenshotType: type as "HTF_CONTEXT" | "ENTRY" | "EXIT" | "MISSED_SETUP" | "REVIEW",
       },
     });

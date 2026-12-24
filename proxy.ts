@@ -1,6 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Entry screens: a signed-in visitor has no use for them. */
+const SIGNED_OUT_PAGES = ["/login", "/signup", "/forgot-password"];
+
+/**
+ * Open to everyone, never redirected. The service worker's offline fallback
+ * must render with no session, and an emailed link has to reach the callback
+ * even when this browser is already signed in.
+ */
+const OPEN_PATHS = ["/offline", "/auth/callback"];
+
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -31,14 +41,11 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // The service worker's offline fallback must render with no session and no
-  // network, so it is public and never redirects.
-  if (pathname === "/offline") {
+  if (OPEN_PATHS.includes(pathname)) {
     return supabaseResponse;
   }
 
-  // Public routes
-  if (pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/auth")) {
+  if (SIGNED_OUT_PAGES.includes(pathname)) {
     if (user) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { isCurrentUserAdmin, requireUserId } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
@@ -20,6 +20,7 @@ export default async function ConceptDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
 
   const userId = await requireUserId();
+  const canEdit = await isCurrentUserAdmin();
 
   const concept = await prisma.concept.findUnique({
     where: { id },
@@ -49,10 +50,12 @@ export default async function ConceptDetailPage({ params }: { params: Promise<{ 
         <Link href="/knowledge" className="inline-flex items-center gap-1.5 text-xs hover:underline" style={{ color: "var(--color-text-muted)" }}>
           <ArrowLeft size={12} /> Knowledge Base
         </Link>
-        <Link href={`/knowledge/${id}/edit`} className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg"
-          style={{ background: "var(--color-bg-elevated)", color: "var(--color-text-secondary)", border: "1px solid var(--color-bg-border)" }}>
-          <Pencil size={11} /> Edit
-        </Link>
+        {canEdit && (
+          <Link href={`/knowledge/${id}/edit`} className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg"
+            style={{ background: "var(--color-bg-elevated)", color: "var(--color-text-secondary)", border: "1px solid var(--color-bg-border)" }}>
+            <Pencil size={11} /> Edit
+          </Link>
+        )}
       </div>
 
       {/* Header card */}

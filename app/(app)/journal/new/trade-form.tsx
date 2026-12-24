@@ -6,6 +6,7 @@ import { Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { saveTrade } from "./actions";
 import { updateTrade } from "@/app/(app)/journal/[id]/actions";
+import { SCREENSHOT_ACCEPT } from "@/lib/storage/screenshots";
 import { uploadScreenshot } from "@/lib/supabase/storage";
 import { format } from "date-fns";
 
@@ -396,7 +397,7 @@ export function TradeForm({
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/*"
+                  accept={SCREENSHOT_ACCEPT}
                   multiple
                   className="hidden"
                   onChange={(e) => {

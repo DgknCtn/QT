@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import type { User } from "@prisma/client";
@@ -51,4 +53,41 @@ export async function requireAdmin(): Promise<User> {
   const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
   if (!dbUser || dbUser.role !== "ADMIN") throw new Error("Not authorized");
   return dbUser;
+}
+
+/**
+ * The session's user with their role, or null. Cached for the duration of one
+ * server render, so a page and each query it calls share a single lookup.
+ */
+const getViewer = cache(async () => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
+  return { id: user.id, isAdmin: dbUser?.role === "ADMIN" };
+});
+
+/** For deciding what to show. Not a guard: use `requireAdminPage` for that. */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  return (await getViewer())?.isAdmin ?? false;
+}
+
+/** Guard for pages and the queries behind them: no session goes to /login. */
+export async function requireUserPage() {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login");
+  return viewer;
+}
+
+/**
+ * Same, for admin-only content. Others get a 404 so the page's existence is not
+ * confirmed. Call it in each page and query: a layout check is not enough,
+ * because layouts do not re-run on client-side navigation.
+ */
+export async function requireAdminPage() {
+  const viewer = await requireUserPage();
+  if (!viewer.isAdmin) notFound();
+  return viewer;
 }

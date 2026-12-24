@@ -68,6 +68,14 @@ describe("getNavGroups", () => {
     }
   });
 
+  it("shows admin-only sections to admins and to nobody else", () => {
+    const hrefs = (isAdmin?: boolean) =>
+      getNavGroups({ isAdmin }).flatMap((g) => g.items.map((i) => i.href));
+    expect(hrefs(true)).toContain("/market-research");
+    expect(hrefs(false)).not.toContain("/market-research");
+    expect(hrefs()).not.toContain("/market-research");
+  });
+
   it("still resolves a title for hidden routes", () => {
     expect(findNavItem("/playbook")?.label).toBe("Playbook");
     expect(findNavItem("/goals")?.label).toBe("Goals");

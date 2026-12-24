@@ -10,9 +10,7 @@ import { getNavGroups } from "@/lib/nav";
 import { clearAllPrepDrafts } from "@/lib/use-prep-draft";
 import { clearAppCaches } from "@/lib/offline-cache";
 
-const NAV_GROUPS = getNavGroups();
-
-export function AppSidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) {
+export function AppSidebar({ isAdmin, mobileOpen = false, onClose }: { isAdmin: boolean; mobileOpen?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const router   = useRouter();
   // Derived rather than set from an effect: on narrow screens the sidebar is
@@ -80,7 +78,7 @@ export function AppSidebar({ mobileOpen = false, onClose }: { mobileOpen?: boole
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto" style={{ padding: "8px 8px" }}>
-        {NAV_GROUPS.map(({ label: groupLabel, items }, groupIdx) => (
+        {getNavGroups({ isAdmin }).map(({ label: groupLabel, items }, groupIdx) => (
           <div key={groupLabel}>
             {collapsed ? (
               groupIdx > 0 && (

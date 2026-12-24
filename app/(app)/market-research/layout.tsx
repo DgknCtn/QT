@@ -1,5 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { isCurrentUserAdmin } from "@/lib/auth";
 import { Radar } from "lucide-react";
 import { TabNav } from "@/components/market-research/tab-nav";
 
@@ -8,9 +7,8 @@ import { TabNav } from "@/components/market-research/tab-nav";
 export const dynamic = "force-dynamic";
 
 export default async function MarketResearchLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const dbUser = user ? await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } }) : null;
+  // Only decides which tabs to draw; the pages and queries do the access check.
+  const isAdmin = await isCurrentUserAdmin();
 
   return (
     <div className="space-y-4">
@@ -19,7 +17,7 @@ export default async function MarketResearchLayout({ children }: { children: Rea
           <Radar size={18} style={{ color: "var(--color-accent)" }} />
           <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>Market Research</h1>
         </div>
-        <TabNav isAdmin={dbUser?.role === "ADMIN"} />
+        <TabNav isAdmin={isAdmin} />
       </div>
       {children}
     </div>

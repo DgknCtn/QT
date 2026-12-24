@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { getDayByDate, getSignedUrlsForMessages } from "../../queries";
@@ -11,6 +12,7 @@ export default async function MarketDayDetailPage({
 }: {
   params: Promise<{ date: string }>;
 }) {
+  await requireAdminPage();
   const { date } = await params;
   const parsed = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) notFound();

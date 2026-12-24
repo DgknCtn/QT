@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { ConceptForm } from "../../concept-form";
 
 export default async function EditConceptPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
 
   // Shared content only -- personal notes and confidence are edited per-user

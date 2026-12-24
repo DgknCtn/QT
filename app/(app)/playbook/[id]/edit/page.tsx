@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { signScreenshots } from "@/lib/supabase/screenshot-urls";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export default async function EditPlaybookPage({ params }: { params: Promise<{ i
         <ArrowLeft size={12} /> Geri
       </Link>
       <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>Setup Düzenle</h1>
-      <PlaybookForm entry={entry} userId={user.id} />
+      <PlaybookForm entry={entry} userId={user.id} signedUrls={await signScreenshots(entry.imageUrls, user.id)} />
     </div>
   );
 }

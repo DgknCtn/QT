@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { signScreenshots } from "@/lib/supabase/screenshot-urls";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -23,6 +24,8 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
   });
 
   if (!trade) notFound();
+
+  const screenshotUrls = await signScreenshots(trade.screenshots.map((s) => s.fileUrl), user!.id);
 
   const mistakeTags = trade.tags.filter((tt) => tt.tag.category === "MISTAKE").map((tt) => tt.tag.name);
   const positiveTags = trade.tags.filter((tt) => tt.tag.category === "POSITIVE").map((tt) => tt.tag.name);
@@ -160,8 +163,11 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           <div className="grid grid-cols-2 gap-3">
             {trade.screenshots.map((sc) => (
               <div key={sc.id} className="space-y-1">
-                <a href={sc.fileUrl} target="_blank" rel="noopener noreferrer" className="relative block w-full rounded-lg overflow-hidden" style={{ aspectRatio: "16/9" }}>
-                  <Image src={sc.fileUrl} alt={sc.screenshotType} fill className="object-cover" />
+                <a href={screenshotUrls[sc.fileUrl]} target="_blank" rel="noopener noreferrer" className="relative block w-full rounded-lg overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                  {screenshotUrls[sc.fileUrl] && (
+                    // Unoptimized: the optimizer would cache a private image past its link's expiry.
+                    <Image src={screenshotUrls[sc.fileUrl]} alt={sc.screenshotType} fill unoptimized className="object-cover" />
+                  )}
                 </a>
                 <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{sc.screenshotType.replace(/_/g, " ")}</p>
                 {sc.notes && <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>{sc.notes}</p>}
