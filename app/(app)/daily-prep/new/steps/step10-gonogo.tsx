@@ -18,6 +18,8 @@ type Props = {
   onSave: () => void;
   saving: boolean;
   goContext: GoContext;
+  /** Quick prep: the three decisions, without the summary and general notes. */
+  compact?: boolean;
 };
 
 function buildSummary(data: PrepFormData): string {
@@ -34,15 +36,16 @@ function buildSummary(data: PrepFormData): string {
   return `HTF bias is ${bias}. I am in ${cycle}. SSMT: ${ssmt}. Confirmation: ${conf}. Entry: ${entry}. Target: ${target}. Risk: ${risk}.`;
 }
 
-export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props) {
+export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact = false }: Props) {
   // Kurallar lib/prep/go-rules.ts'te; sunucu kaydetmeden once ayni fonksiyonu
   // calistiriyor, boylece buradaki kilit ile kayit kurali ayrisamiyor.
   const { hardBlocks, softWarnings, canGo } = evaluateGoBlockers(data, goContext);
   const summary = buildSummary(data);
+  const decisions = compact ? DECISIONS.slice(0, 3) : DECISIONS;
 
   return (
     <div className="space-y-4 pt-3">
-      {/* Auto-generated summary */}
+      {!compact && (
       <div className="rounded-lg border p-3" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
         <p className="text-xs font-medium mb-1.5" style={{ color: "var(--color-text-muted)" }}>GO Sentence (auto-generated)</p>
         <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>{summary}</p>
@@ -50,6 +53,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props)
           If you cannot confirm this sentence, consider NO-GO.
         </p>
       </div>
+      )}
 
       {/* Hard blocks */}
       {hardBlocks.length > 0 && (
@@ -74,8 +78,8 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props)
       {/* Decision buttons */}
       <div>
         <label className="step-label">Decision</label>
-        <div className="grid grid-cols-5 gap-2">
-          {DECISIONS.map(({ value, label, color, icon: Icon }) => {
+        <div className={`grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-5"}`}>
+          {decisions.map(({ value, label, color, icon: Icon }) => {
             const isGoBlocked = value === "GO" && !canGo;
             const selected = data.goNoGoStatus === value;
             return (
@@ -113,7 +117,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props)
         />
       </div>
 
-      {/* General notes */}
+      {!compact && (
       <div>
         <label className="step-label">General Notes</label>
         <textarea
@@ -124,12 +128,13 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props)
           className="field-input resize-none"
         />
       </div>
+      )}
 
       {/* Final save */}
       <button
         type="button"
         onClick={onSave}
-        disabled={saving || !data.goNoGoStatus || (data.goNoGoStatus === "GO" && !canGo)}
+        disabled={saving || (data.goNoGoStatus === "GO" && !canGo)}
         className="w-full py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 transition-opacity"
         style={{
           background: data.goNoGoStatus === "GO" ? "var(--color-go)" : data.goNoGoStatus === "NO_GO" ? "var(--color-nogo)" : "var(--color-accent)",
@@ -142,7 +147,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props)
             ? "GO artık geçerli değil — önce blokları gider"
             : data.goNoGoStatus
               ? `Save with ${data.goNoGoStatus.replace("_", "-")}`
-              : "Select a decision first"}
+              : "Karar vermeden taslak kaydet"}
       </button>
     </div>
   );

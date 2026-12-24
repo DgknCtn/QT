@@ -43,11 +43,10 @@ function ChipRow({ values, selected, onSelect }: { values: string[]; selected: s
   );
 }
 
-export function Step2Narrative({ data, update }: Props) {
+export function BiasPicker({ data, update }: Props) {
   const biasColor = { LONG: "var(--color-long)", SHORT: "var(--color-short)", NEUTRAL: "var(--color-text-muted)", WAIT: "var(--color-wait)" };
-
   return (
-    <div className="space-y-4 pt-3">
+    <div className="space-y-4">
       {/* Bias */}
       <div>
         <label className="step-label">HTF Bias</label>
@@ -69,6 +68,37 @@ export function Step2Narrative({ data, update }: Props) {
           ))}
         </div>
       </div>
+
+      {/* Bias explanation */}
+      <div>
+        <label className="step-label">
+          Bias Explanation
+          {(data.htfBias === "LONG" || data.htfBias === "SHORT") && (
+            <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
+          )}
+        </label>
+        <textarea
+          value={data.htfBiasExplanation}
+          onChange={(e) => update({ htfBiasExplanation: e.target.value })}
+          rows={2}
+          placeholder="Why is this the bias? HTF context, liquidity taken, narrative…"
+          className="field-input resize-none"
+        />
+        {(data.htfBias === "LONG" || data.htfBias === "SHORT") && !data.htfBiasExplanation && (
+          <p className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
+            Bias without explanation is incomplete. Define where price is being delivered.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Step2Narrative({ data, update }: Props) {
+
+  return (
+    <div className="space-y-4 pt-3">
+      <BiasPicker data={data} update={update} />
 
       {/* Liquidity target */}
       <div>
@@ -98,28 +128,6 @@ export function Step2Narrative({ data, update }: Props) {
             placeholder="Describe custom target"
             className="field-input mt-2"
           />
-        )}
-      </div>
-
-      {/* Bias explanation */}
-      <div>
-        <label className="step-label">
-          Bias Explanation
-          {(data.htfBias === "LONG" || data.htfBias === "SHORT") && (
-            <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
-          )}
-        </label>
-        <textarea
-          value={data.htfBiasExplanation}
-          onChange={(e) => update({ htfBiasExplanation: e.target.value })}
-          rows={2}
-          placeholder="Why is this the bias? HTF context, liquidity taken, narrative…"
-          className="field-input resize-none"
-        />
-        {(data.htfBias === "LONG" || data.htfBias === "SHORT") && !data.htfBiasExplanation && (
-          <p className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
-            Bias without explanation is incomplete. Define where price is being delivered.
-          </p>
         )}
       </div>
 
