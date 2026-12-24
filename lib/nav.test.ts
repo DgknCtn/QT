@@ -63,7 +63,7 @@ describe("getNavGroups", () => {
 
   it("excludes deliberately hidden routes from the sidebar", () => {
     const visible = getNavGroups().flatMap((g) => g.items.map((i) => i.href));
-    for (const hidden of ["/levels", "/setups", "/playbook", "/knowledge", "/goals", "/weekly-review", "/notion"]) {
+    for (const hidden of ["/mentorship", "/levels", "/setups", "/playbook", "/knowledge", "/goals", "/notion"]) {
       expect(visible).not.toContain(hidden);
     }
   });

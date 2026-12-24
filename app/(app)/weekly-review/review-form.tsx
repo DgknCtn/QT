@@ -17,7 +17,7 @@ const FIELDS = [
   { key: "wentWell"   as const, label: "Bu hafta ne iyi gitti?",         placeholder: "Plana uyan trade'ler, iyi kararlar, güçlü yönler...",     color: "#34c97e" },
   { key: "toImprove"  as const, label: "Ne iyileştirilmeli?",            placeholder: "Hatalar, tekrarlayan sorunlar, kaçırılan fırsatlar...",    color: "#f59e0b" },
   { key: "nextFocus"  as const, label: "Gelecek hafta odak noktası",     placeholder: "Çalışılacak setup, geliştirilecek alışkanlık...",          color: "#6366f1" },
-  { key: "commitment" as const, label: "Taahhüt & Niyet",                placeholder: "Gelecek haftaya dair sözüm...",                            color: "#a78bfa" },
+  { key: "commitment" as const, label: "Tek taahhüdüm",                placeholder: "Gelecek hafta tutacağım tek kural. Hazırlık ekranında karşıma çıkacak.",                            color: "#a78bfa" },
 ];
 
 export function ReviewForm({ weekStart, existing }: { weekStart: string; existing: WeeklyReview | null }) {

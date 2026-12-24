@@ -59,10 +59,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/calendar",   label: "Calendar",   icon: Calendar,        group: "Home" },
 
   { href: "/analytics",  label: "Analytics",  icon: BarChart3,       group: "Analyze" },
+  { href: "/weekly-review", label: "Weekly Review", icon: CalendarCheck, group: "Analyze" },
   { href: "/accounts",   label: "Accounts",   icon: Wallet,          group: "Analyze" },
 
   { href: "/risk-calculator", label: "Risk Calc",  icon: Calculator,     group: "Tools" },
-  { href: "/mentorship",      label: "Mentorship", icon: GraduationCap,  group: "Tools" },
 
   // The Market Research sub-app renders its own <h1> and tab bar.
   { href: "/market-research", label: "Market Research", icon: Radar, group: "Research", hideTopBarTitle: true, adminOnly: true },
@@ -80,7 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/playbook",      label: "Playbook",       icon: NotebookPen },
   { href: "/knowledge",     label: "Knowledge Base", icon: Brain },
   { href: "/goals",         label: "Goals",          icon: Target },
-  { href: "/weekly-review", label: "Weekly Review",  icon: CalendarCheck },
+  { href: "/mentorship",    label: "Mentorship",     icon: GraduationCap },
   { href: "/notion",        label: "Notion",         icon: FileText },
   { href: "/settings",      label: "Settings",       icon: FileText },
 ];
