@@ -13,6 +13,16 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: placeholder
+          POSTGRES_PASSWORD: placeholder
+          POSTGRES_DB: placeholder
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
     env:
       # Placeholders, not secrets. `prisma generate` (run by npm ci) and the
       # build both refuse to start unless these are defined.
@@ -38,6 +48,13 @@ jobs:
       # own dependencies and need the Prisma 8 major upgrade to clear.
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=critical
+
+      # The migrations must build the same database that schema.prisma describes;
+      # `diff --exit-code` fails when a schema change has no migration.
+      - name: Migrations match the schema
+        run: |
+          npx prisma migrate deploy
+          npx prisma migrate diff --from-url "$DIRECT_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
 
       - name: Typecheck
         run: npm run typecheck
