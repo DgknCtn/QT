@@ -110,14 +110,14 @@ describe("computeState — 22.5-minute micro quarters", () => {
   });
 });
 
-describe("computeState — weekend market hours (Fri 18:00 ET → Sun 18:00 ET)", () => {
+describe("computeState — weekend market hours (Fri 17:00 ET → Sun 18:00 ET)", () => {
   it("is open during the trading week", () => {
     expect(at(etTime(10, 12)).marketClosed).toBe(false);
   });
 
-  it("closes at Friday 18:00 ET, not before", () => {
-    expect(at(etTime(14, 17, 59)).marketClosed).toBe(false);
-    expect(at(etTime(14, 18, 0)).marketClosed).toBe(true);
+  it("closes at Friday 17:00 ET, not before", () => {
+    expect(at(etTime(14, 16, 59)).marketClosed).toBe(false);
+    expect(at(etTime(14, 17, 0)).marketClosed).toBe(true);
   });
 
   it("stays closed all Saturday", () => {

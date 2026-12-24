@@ -25,7 +25,7 @@ export function MarketClockPanel() {
     q90Progress, microProgress, microEndLabel, microRemainingMin,
     cycles, toggleTz, tzOffsetHours,
     sessionRemainingLabel, nextSessionName,
-    marketClosed, marketStatusLabel,
+    market, setMarket, marketClosed, marketStatusLabel,
     ready,
   } = useMarketClock();
 
@@ -34,6 +34,28 @@ export function MarketClockPanel() {
       className="rounded-xl border p-5 space-y-4"
       style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
     >
+      <div className="flex items-center gap-1" role="group" aria-label="Piyasa">
+        {(["futures", "crypto"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMarket(m)}
+            aria-pressed={market === m}
+            className="px-2 py-1 rounded border text-xs font-medium transition-colors"
+            style={{
+              background: market === m ? "var(--color-accent)" : "var(--color-bg-surface)",
+              borderColor: market === m ? "var(--color-accent)" : "var(--color-bg-border)",
+              color: market === m ? "#fff" : "var(--color-text-muted)",
+            }}
+          >
+            {m === "futures" ? "Futures" : "Kripto"}
+          </button>
+        ))}
+        {ready && !marketClosed && marketStatusLabel && (
+          <span className="ml-2 text-xs" style={{ color: "var(--color-warning)" }}>{marketStatusLabel}</span>
+        )}
+      </div>
+
       {/* Header row — big clock */}
       <div className="flex items-start justify-between">
         <div>
@@ -41,7 +63,7 @@ export function MarketClockPanel() {
             Aktif Session: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{session.name}</span>
             {ready && marketClosed && (
               <span className="ml-2 text-[9px] font-bold px-1 py-0.5 rounded align-middle" style={{ background: "rgba(90,90,106,0.18)", color: "var(--color-text-muted)" }}>
-                MARKET KAPALI
+                FUTURES KAPALI
               </span>
             )}
           </p>
@@ -88,7 +110,7 @@ export function MarketClockPanel() {
       {/* Q1–Q4 session boxes */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {session.quarters.map((q, idx) => {
-          const isActive = idx === activeQIndex;
+          const isActive = idx === activeQIndex && !marketClosed;
           const colors = Q_COLORS[idx as QIndex];
           const progress = isActive ? q90Progress : null;
           return (

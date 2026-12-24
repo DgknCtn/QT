@@ -20,7 +20,7 @@ export function MarketClockCompact() {
         </p>
         <p className="text-xs leading-none mt-0.5" style={{ color: "var(--color-text-muted)" }} suppressHydrationWarning>
           {ready
-            ? (marketClosed ? "Market kapalı" : `${session.name} · Q${activeQIndex + 1} ${q90?.label}`)
+            ? (marketClosed ? "Futures kapalı" : `${session.name} · Q${activeQIndex + 1} ${q90?.label}`)
             : ""}
         </p>
       </div>
