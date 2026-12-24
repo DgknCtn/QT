@@ -119,9 +119,9 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
         style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}
       >
         <div className="flex items-center gap-2 flex-wrap">
-          <label className="text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
+          <label className="block"><span className="text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
             Şu anki fiyat
-          </label>
+          </span>
           <input
             type="number" inputMode="decimal"
             step="0.01"
@@ -129,7 +129,7 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
             onChange={(e) => setCurrentPrice(e.target.value)}
             placeholder={instrument ? `${instrument} fiyatı` : "Fiyat"}
             className="field-input w-36"
-          />
+          /></label>
           <button
             type="button"
             onClick={fillFromLevels}
@@ -199,7 +199,7 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <input
+              <input aria-label="Price"
                 type="number" inputMode="decimal"
                 step="0.01"
                 value={to.price}
@@ -234,7 +234,7 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
                 ))}
               </div>
 
-              <select
+              <select aria-label="Yorum"
                 value={to.interpretation}
                 onChange={(e) => updateTO(key, "interpretation", e.target.value)}
                 className="field-input"

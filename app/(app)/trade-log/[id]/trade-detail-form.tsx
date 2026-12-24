@@ -74,7 +74,7 @@ export function TradeDetailForm({
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Risk tutarını girin, R otomatik hesaplansın.</p>
         )}
         <div>
-          <label className="step-label">Risk ($)</label>
+          <label className="block"><span className="step-label">Risk ($)</span>
           <input
             type="number" inputMode="decimal"
             step="0.01"
@@ -82,14 +82,14 @@ export function TradeDetailForm({
             onChange={(e) => setRisk(e.target.value)}
             placeholder="Ör: 200"
             className="field-input"
-          />
+          /></label>
         </div>
       </div>
 
       {/* Journal */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Journal</h3>
-        <textarea
+        <textarea aria-label="Bu trade hakkında ne düşünüyorsun? Tıkla ve yaz"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={4}
@@ -101,7 +101,7 @@ export function TradeDetailForm({
       {/* Chart link */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Chart Linki</h3>
-        <input
+        <input aria-label="TradingView veya başka chart linki ekle"
           type="url"
           value={link}
           onChange={(e) => setLink(e.target.value)}
@@ -121,7 +121,7 @@ export function TradeDetailForm({
           onClick={handleSave}
           disabled={pending}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           {pending && <Loader2 size={14} className="animate-spin" />}
           Kaydet

@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tint";
 import { formatDay } from "@/lib/time/format";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -65,7 +66,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
         <div className="ml-auto flex items-center gap-2">
           {gonogo && (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold"
-              style={{ background: `${gonogo.color}22`, color: gonogo.color, border: `1px solid ${gonogo.color}44` }}>
+              style={{ background: tint(gonogo.color, 13), color: gonogo.color, border: `1px solid ${tint(gonogo.color, 27)}` }}>
               <gonogo.Icon size={13} />
               {gonogo.label}
             </div>

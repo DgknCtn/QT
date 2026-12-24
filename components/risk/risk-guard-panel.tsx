@@ -123,7 +123,7 @@ export function RiskGuardPanel({
         {state.remainingUsd != null && (
           <Stat
             label="Limite kalan"
-            value={`$${state.remainingUsd.toFixed(0)}`}
+            value={formatUsd(state.remainingUsd, { decimals: 0 })}
             color={stopped ? "var(--color-danger)" : "var(--color-text-primary)"}
           />
         )}

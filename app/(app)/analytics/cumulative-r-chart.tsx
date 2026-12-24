@@ -47,10 +47,10 @@ export function CumulativeRChart({ points }: Props) {
         <Line
           type="monotone"
           dataKey="cumR"
-          stroke="#6366f1"
+          stroke="var(--color-accent)"
           strokeWidth={2}
           dot={false}
-          activeDot={{ r: 4, fill: "#6366f1" }}
+          activeDot={{ r: 4, fill: "var(--color-accent)" }}
         />
       </LineChart>
     </ResponsiveContainer>

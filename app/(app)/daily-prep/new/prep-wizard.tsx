@@ -330,7 +330,7 @@ export function PrepWizard({
           <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent)" }}
+              style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }}
             />
           </div>
         </div>
@@ -349,7 +349,7 @@ export function PrepWizard({
             onClick={handleSave}
             disabled={saving}
             className="px-4 py-1.5 rounded-lg text-xs font-medium transition-opacity disabled:opacity-40"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             {saving ? "Saving…" : saved ? "Saved ✓" : prepId ? "Update" : "Save as Draft"}
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tint } from "@/lib/tint";
 import Link from "next/link";
 import { updateConfidence } from "./actions";
 import { useTransition } from "react";
@@ -27,11 +28,11 @@ const confColor: Record<ConfLevel, string> = {
 const catColor: Record<string, string> = {
   QT_BASICS:          "var(--color-accent)",
   TRUE_OPENS:         "#8b5cf6",
-  SSMT_CORRELATION:   "#f59e0b",
+  SSMT_CORRELATION:   "var(--color-warning)",
   CONFIRMATION:       "#10b981",
-  DFR:                "#ef4444",
+  DFR:                "var(--color-danger)",
   BIAS_NARRATIVE:     "#3b82f6",
-  RISK_EXECUTION:     "#6366f1",
+  RISK_EXECUTION:     "var(--color-accent)",
 };
 
 export function ConceptCard({ concept }: { concept: Concept }) {
@@ -55,7 +56,7 @@ export function ConceptCard({ concept }: { concept: Concept }) {
         <div className="min-w-0">
           <span
             className="text-xs font-medium px-1.5 py-0.5 rounded mb-1 inline-block"
-            style={{ background: `${catCol}22`, color: catCol }}
+            style={{ background: tint(catCol, 13), color: catCol }}
           >
             {concept.category.replace(/_/g, " ")}
           </span>
@@ -75,7 +76,7 @@ export function ConceptCard({ concept }: { concept: Concept }) {
           style={{
             color,
             borderColor: color,
-            background: `${color}18`,
+            background: tint(color, 9),
             opacity: pending ? 0.5 : 1,
           }}
         >

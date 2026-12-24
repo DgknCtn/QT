@@ -64,48 +64,48 @@ export function ConceptForm({ concept }: { concept?: Concept }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className={labelCls}>Title *</label>
-              <input type="text" name="title" defaultValue={concept?.title ?? ""} required placeholder="e.g. True Open, Silver Bullet, DFR" className={inputCls} />
+              <label className="block"><span className={labelCls}>Title *</span>
+              <input type="text" name="title" defaultValue={concept?.title ?? ""} required placeholder="e.g. True Open, Silver Bullet, DFR" className={inputCls} /></label>
             </div>
             <div>
-              <label className={labelCls}>Category *</label>
+              <label className="block"><span className={labelCls}>Category *</span>
               <select name="category" defaultValue={concept?.category ?? "QT_BASICS"} required className={inputCls}>
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>{c.replace(/_/g, " ")}</option>
                 ))}
-              </select>
+              </select></label>
             </div>
           </div>
 
           <div>
-            <label className={labelCls}>Definition</label>
-            <textarea name="definition" defaultValue={concept?.definition ?? ""} rows={3} placeholder="What is it? One clear paragraph." className={areaCls} style={{ resize: "vertical" }} />
+            <label className="block"><span className={labelCls}>Definition</span>
+            <textarea name="definition" defaultValue={concept?.definition ?? ""} rows={3} placeholder="What is it? One clear paragraph." className={areaCls} style={{ resize: "vertical" }} /></label>
           </div>
 
           <div>
-            <label className={labelCls}>Why It Matters</label>
-            <textarea name="whyItMatters" defaultValue={concept?.whyItMatters ?? ""} rows={2} placeholder="Why does a QT trader care about this?" className={areaCls} style={{ resize: "vertical" }} />
+            <label className="block"><span className={labelCls}>Why It Matters</span>
+            <textarea name="whyItMatters" defaultValue={concept?.whyItMatters ?? ""} rows={2} placeholder="Why does a QT trader care about this?" className={areaCls} style={{ resize: "vertical" }} /></label>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>When to Use</label>
-              <textarea name="whenToUse" defaultValue={concept?.whenToUse ?? ""} rows={3} className={areaCls} style={{ resize: "vertical" }} />
+              <label className="block"><span className={labelCls}>When to Use</span>
+              <textarea name="whenToUse" defaultValue={concept?.whenToUse ?? ""} rows={3} className={areaCls} style={{ resize: "vertical" }} /></label>
             </div>
             <div>
-              <label className={labelCls}>When NOT to Use</label>
-              <textarea name="whenNotToUse" defaultValue={concept?.whenNotToUse ?? ""} rows={3} className={areaCls} style={{ resize: "vertical" }} />
+              <label className="block"><span className={labelCls}>When NOT to Use</span>
+              <textarea name="whenNotToUse" defaultValue={concept?.whenNotToUse ?? ""} rows={3} className={areaCls} style={{ resize: "vertical" }} /></label>
             </div>
           </div>
 
           <div>
-            <label className={labelCls}>Required Conditions</label>
-            <textarea name="requiredConditions" defaultValue={concept?.requiredConditions ?? ""} rows={2} placeholder="What must be true before applying this concept?" className={areaCls} style={{ resize: "vertical" }} />
+            <label className="block"><span className={labelCls}>Required Conditions</span>
+            <textarea name="requiredConditions" defaultValue={concept?.requiredConditions ?? ""} rows={2} placeholder="What must be true before applying this concept?" className={areaCls} style={{ resize: "vertical" }} /></label>
           </div>
 
           <div>
-            <label className={labelCls}>Common Mistakes</label>
-            <textarea name="commonMistakes" defaultValue={concept?.commonMistakes ?? ""} rows={2} placeholder="What do most people get wrong?" className={areaCls} style={{ resize: "vertical" }} />
+            <label className="block"><span className={labelCls}>Common Mistakes</span>
+            <textarea name="commonMistakes" defaultValue={concept?.commonMistakes ?? ""} rows={2} placeholder="What do most people get wrong?" className={areaCls} style={{ resize: "vertical" }} /></label>
           </div>
 
           {error && <p className="text-xs" style={{ color: "var(--color-danger)" }}>{error}</p>}
@@ -115,7 +115,7 @@ export function ConceptForm({ concept }: { concept?: Concept }) {
               type="submit"
               disabled={pending}
               className="flex-1 py-2 rounded-lg text-sm font-medium"
-              style={{ background: "var(--color-accent)", color: "#fff", opacity: pending ? 0.6 : 1 }}
+              style={{ background: "var(--color-accent-strong)", color: "#fff", opacity: pending ? 0.6 : 1 }}
             >
               {pending ? "Saving…" : concept ? "Update Concept" : "Save Concept"}
             </button>

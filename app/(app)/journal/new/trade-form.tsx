@@ -1,5 +1,6 @@
 "use client";
 
+import { tint } from "@/lib/tint";
 import { MISTAKE_TAGS, POSITIVE_TAGS } from "@/lib/journal/tags";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -152,7 +153,7 @@ export function TradeForm({
             onClick={() => setMode(m)}
             className="flex-1 py-2 text-sm font-medium transition-colors"
             style={{
-              background: mode === m ? "var(--color-accent)" : "var(--color-bg-surface)",
+              background: mode === m ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
               color: mode === m ? "#fff" : "var(--color-text-muted)",
             }}
           >
@@ -165,12 +166,12 @@ export function TradeForm({
         {/* ── Core fields (both modes) ── */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="step-label">Date</label>
-            <input type="date" value={form.date} onChange={(e) => upd("date", e.target.value)} className="field-input" />
+            <label className="block"><span className="step-label">Date</span>
+            <input type="date" value={form.date} onChange={(e) => upd("date", e.target.value)} className="field-input" /></label>
           </div>
           <div>
-            <label className="step-label">Instrument <span style={{ color: "var(--color-danger)" }}>*</span></label>
-            <input type="text" value={form.instrument} onChange={(e) => upd("instrument", e.target.value)} placeholder="NQ, ES, EUR/USD…" className="field-input" />
+            <label className="block"><span className="step-label">Instrument <span style={{ color: "var(--color-danger)" }}>*</span></span>
+            <input type="text" value={form.instrument} onChange={(e) => upd("instrument", e.target.value)} placeholder="NQ, ES, EUR/USD…" className="field-input" /></label>
           </div>
         </div>
 
@@ -190,34 +191,34 @@ export function TradeForm({
             </div>
           </div>
           <div>
-            <label className="step-label">Session</label>
+            <label className="block"><span className="step-label">Session</span>
             <select value={form.session} onChange={(e) => upd("session", e.target.value)} className="field-input">
               <option value="">—</option>
               {["LONDON", "NY_AM", "NY_PM", "ASIA"].map((s) => (
                 <option key={s} value={s}>{s.replace("_", " ")}</option>
               ))}
-            </select>
+            </select></label>
           </div>
           <div>
-            <label className="step-label">Triad</label>
+            <label className="block"><span className="step-label">Triad</span>
             <select value={form.triad} onChange={(e) => upd("triad", e.target.value)} className="field-input">
               <option value="">—</option>
               <option value="NQ_ES_YM">NQ / ES / YM</option>
               <option value="EU_GU_DXY">EU / GU / DXY</option>
               <option value="BTC_ETH_TOTAL3">BTC / ETH / TOTAL3</option>
-            </select>
+            </select></label>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="step-label">Setup Type</label>
+            <label className="block"><span className="step-label">Setup Type</span>
             <select value={form.setupType} onChange={(e) => upd("setupType", e.target.value)} className="field-input">
               <option value="">—</option>
               {["REVERSAL", "CONTINUATION", "EXPANSION", "RETRACEMENT", "MISSED", "CUSTOM"].map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
-            </select>
+            </select></label>
           </div>
           <div>
             <label className="step-label">Result <span style={{ color: "var(--color-danger)" }}>*</span></label>
@@ -229,7 +230,7 @@ export function TradeForm({
                   <button key={r} type="button" onClick={() => upd("result", r)}
                     className="px-2.5 py-1 rounded-md border text-xs font-bold transition-colors"
                     style={{
-                      background: form.result === r ? `${c}22` : "var(--color-bg-surface)",
+                      background: form.result === r ? tint(c, 13) : "var(--color-bg-surface)",
                       borderColor: form.result === r ? c : "var(--color-bg-border)",
                       color: form.result === r ? c : "var(--color-text-muted)",
                     }}>{r}</button>
@@ -248,9 +249,9 @@ export function TradeForm({
             { key: "riskPercent",label: "Risk %" },
           ].map(({ key, label }) => (
             <div key={key}>
-              <label className="step-label">{label}</label>
+              <label className="block"><span className="step-label">{label}</span>
               <input type="number" inputMode="decimal" step="0.01" value={form[key as keyof typeof form] as string}
-                onChange={(e) => upd(key, e.target.value)} placeholder="—" className="field-input" />
+                onChange={(e) => upd(key, e.target.value)} placeholder="—" className="field-input" /></label>
             </div>
           ))}
         </div>
@@ -258,19 +259,19 @@ export function TradeForm({
         {/* R result */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
-            <label className="step-label">R Result</label>
-            <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" />
+            <label className="block"><span className="step-label">R Result</span>
+            <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" /></label>
           </div>
           <div>
-            <label className="step-label">PnL Points</label>
-            <input type="number" inputMode="decimal" step="0.25" value={form.pnlPoints} onChange={(e) => upd("pnlPoints", e.target.value)} placeholder="—" className="field-input" />
+            <label className="block"><span className="step-label">PnL Points</span>
+            <input type="number" inputMode="decimal" step="0.25" value={form.pnlPoints} onChange={(e) => upd("pnlPoints", e.target.value)} placeholder="—" className="field-input" /></label>
           </div>
           <div>
-            <label className="step-label">PnL ($)</label>
-            <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" />
+            <label className="block"><span className="step-label">PnL ($)</span>
+            <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" /></label>
           </div>
           <div>
-            <label className="step-label">Link to Daily Prep</label>
+            <label className="block"><span className="step-label">Link to Daily Prep</span>
             <select value={form.dailyPrepId} onChange={(e) => upd("dailyPrepId", e.target.value)} className="field-input">
               <option value="">— None —</option>
               {recentPreps.map((p) => (
@@ -278,7 +279,7 @@ export function TradeForm({
                   {formatDay(p.date, "MMM d")} · {p.triad?.replace(/_/g, "/")} · {p.htfBias}
                 </option>
               ))}
-            </select>
+            </select></label>
           </div>
         </div>
 
@@ -294,7 +295,7 @@ export function TradeForm({
                       <button key={v} type="button" onClick={() => upd("planFollowed", v)}
                         className="flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors"
                         style={{
-                          background: form.planFollowed === v ? "var(--color-accent)" : "var(--color-bg-surface)",
+                          background: form.planFollowed === v ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                           borderColor: form.planFollowed === v ? "var(--color-accent)" : "var(--color-bg-border)",
                           color: form.planFollowed === v ? "#fff" : "var(--color-text-muted)",
                         }}>{v}</button>
@@ -302,14 +303,14 @@ export function TradeForm({
                   </div>
                 </div>
                 <div>
-                  <label className="step-label">GO Status at Entry</label>
+                  <label className="block"><span className="step-label">GO Status at Entry</span>
                   <select value={form.goStatusAtEntry} onChange={(e) => upd("goStatusAtEntry", e.target.value)} className="field-input">
                     <option value="">—</option>
                     <option value="GO">GO</option>
                     <option value="NO_GO_BUT_ENTERED">NO-GO but entered</option>
                     <option value="WAIT_BUT_ENTERED">WAIT but entered</option>
                     <option value="NO_CHECKLIST">No checklist</option>
-                  </select>
+                  </select></label>
                 </div>
               </div>
 
@@ -355,7 +356,7 @@ export function TradeForm({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={sc.preview} alt="" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <select value={sc.type}
+                        <select aria-label="Ekran görüntüsü türü" value={sc.type}
                           onChange={(e) => setScreenshots((s) => s.map((x, j) => j === i ? { ...x, type: e.target.value } : x))}
                           className="text-xs rounded px-1 py-0.5"
                           style={{ background: "var(--color-bg-surface)", color: "var(--color-text-primary)", border: "none" }}
@@ -401,10 +402,10 @@ export function TradeForm({
 
         {/* Notes */}
         <div>
-          <label className="step-label">Notes / Reflection</label>
+          <label className="block"><span className="step-label">Notes / Reflection</span>
           <textarea value={form.notes} onChange={(e) => upd("notes", e.target.value)} rows={3}
             placeholder="What happened? What did you learn? What would you do differently?"
-            className="field-input resize-none" />
+            className="field-input resize-none" /></label>
         </div>
       </div>
 
@@ -415,7 +416,7 @@ export function TradeForm({
       <div className="flex gap-2">
         <button type="button" onClick={handleSubmit} disabled={saving}
           className="flex-1 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition-opacity"
-          style={{ background: "var(--color-accent)", color: "#fff" }}>
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
           {saving ? "Saving…" : tradeId ? "Güncelle" : "Save Trade"}
         </button>
         <button type="button" onClick={() => router.back()}

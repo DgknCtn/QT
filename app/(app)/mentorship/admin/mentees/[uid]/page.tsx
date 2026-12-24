@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tint";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
@@ -47,7 +48,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
   const profile    = mentee.menteeProfile;
   const approvedAt = profile.approvedAt ? formatEt(profile.approvedAt, "dd MMM yyyy") : "—";
 
-  const statusColor = profile.status === "ACTIVE" ? "#34c97e" : profile.status === "PENDING" ? "#f59e0b" : "#ef4444";
+  const statusColor = profile.status === "ACTIVE" ? "var(--color-success)" : profile.status === "PENDING" ? "var(--color-warning)" : "var(--color-danger)";
   const statusLabel = profile.status === "ACTIVE" ? "Aktif" : profile.status === "PENDING" ? "Bekliyor" : "Reddedildi";
 
   const cardStyle = { background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" };
@@ -62,7 +63,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
           </Link>
           <h1 className="text-xl font-bold truncate" style={{ color: "var(--color-text-primary)" }}>{mentee.email}</h1>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded" style={{ color: statusColor, background: `${statusColor}20` }}>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded" style={{ color: statusColor, background: tint(statusColor, 13) }}>
               {statusLabel}
             </span>
             <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Onay: {approvedAt}</span>
@@ -72,7 +73,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
           {profile.status !== "ACTIVE" && (
             <form action={approveMentee.bind(null, uid)}>
               <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-medium"
-                style={{ background: "rgba(52,201,126,0.15)", color: "#34c97e" }}>
+                style={{ background: "rgba(52,201,126,0.15)", color: "var(--color-success)" }}>
                 Onayla
               </button>
             </form>
@@ -80,7 +81,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
           {profile.status === "ACTIVE" && (
             <form action={rejectMentee.bind(null, uid)}>
               <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-medium"
-                style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+                style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
                 Erişimi Kaldır
               </button>
             </form>
@@ -93,13 +94,13 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>Kurs İlerlemesi</p>
           <div className="text-right">
-            <p className="text-2xl font-bold" style={{ color: overallPct === 100 ? "#34c97e" : "var(--color-accent)" }}>%{overallPct}</p>
+            <p className="text-2xl font-bold" style={{ color: overallPct === 100 ? "var(--color-success)" : "var(--color-accent)" }}>%{overallPct}</p>
             <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{doneLessons}/{totalLessons} ders</p>
           </div>
         </div>
         <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
           <div className="h-full rounded-full transition-all"
-            style={{ width: `${overallPct}%`, background: overallPct === 100 ? "#34c97e" : "var(--color-accent)" }} />
+            style={{ width: `${overallPct}%`, background: overallPct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }} />
         </div>
       </div>
 
@@ -121,7 +122,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
         {/* Add note form */}
         <div className="p-4 border-b" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
           <form action={addMentorNote.bind(null, uid)} className="flex gap-2">
-            <textarea
+            <textarea aria-label="Not ekle"
               name="content"
               rows={2}
               placeholder="Not ekle… (trade feedback, gözlem, öneri)"
@@ -131,7 +132,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
             />
             <button type="submit"
               className="px-4 py-2 rounded-lg text-sm font-medium self-end shrink-0"
-              style={{ background: "var(--color-accent)", color: "#fff" }}>
+              style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
               Ekle
             </button>
           </form>
@@ -183,12 +184,12 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
                   <span className="text-sm font-semibold truncate" style={{ color: "var(--color-text-primary)" }}>{course.title}</span>
                   {!course.isPublished && (
                     <span className="text-xs px-1.5 py-0.5 rounded shrink-0"
-                      style={{ color: "#f59e0b", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
+                      style={{ color: "var(--color-warning)", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0 ml-4">
                   <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${cPct}%`, background: cPct === 100 ? "#34c97e" : "var(--color-accent)" }} />
+                    <div className="h-full rounded-full" style={{ width: `${cPct}%`, background: cPct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }} />
                   </div>
                   <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{cDone}/{cTotal}</span>
                 </div>
@@ -206,7 +207,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
                         <div key={lesson.id} className="flex items-center gap-3 px-4 py-2.5"
                           style={{ borderTop: idx > 0 ? "1px solid var(--color-bg-border)" : undefined }}>
                           {done
-                            ? <CheckCircle2 size={14} style={{ color: "#34c97e", flexShrink: 0 }} />
+                            ? <CheckCircle2 size={14} style={{ color: "var(--color-success)", flexShrink: 0 }} />
                             : <Circle       size={14} style={{ color: "var(--color-bg-border)", flexShrink: 0 }} />}
                           <span className="flex-1 text-sm" style={{ color: done ? "var(--color-text-secondary)" : "var(--color-text-muted)" }}>
                             {lesson.title}

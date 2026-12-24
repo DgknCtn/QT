@@ -12,24 +12,28 @@
   --color-bg-border:    #2a2a32;
 
   --color-text-primary:   #f0f0f3;
-  --color-text-secondary: #9090a0;
-  --color-text-muted:     #5a5a6a;
+  --color-text-secondary: #b0b0be;
+  --color-text-muted:     #8a8a9a;
 
   --color-accent:        #4f8ef7;
   --color-accent-dim:    #1e3a6e;
+  /* Behind white text: the accent itself is too light for that (3.2:1). */
+  --color-accent-strong: #2563eb;
   --color-success:       #34c97e;
   --color-warning:       #f59e0b;
-  --color-danger:        #ef4444;
+  --color-danger:        #f26060;
 
   --color-go:    #34c97e;
-  --color-nogo:  #ef4444;
+  --color-nogo:  #f26060;
   --color-wait:  #f59e0b;
 
   /* Distinct from --color-wait: used for account risk-limit proximity warnings, not trading bias state */
   --color-risk-warning: #f97316;
 
+  --color-violet: #a78bfa;
+
   --color-long:  #34c97e;
-  --color-short: #ef4444;
+  --color-short: #f26060;
 }
 
 :root {
@@ -239,22 +243,24 @@ body {
 
   --color-text-primary:   #0d0d0f;
   --color-text-secondary: #4a4a5a;
-  --color-text-muted:     #8888a0;
+  --color-text-muted:     #62627a;
 
-  --color-accent:      #3b7ef0;
+  --color-accent:      #1d5fd0;
   --color-accent-dim:  #dce8fd;
-  --color-success:     #16a34a;
-  --color-warning:     #d97706;
-  --color-danger:      #dc2626;
+  --color-success:     #11632f;
+  --color-warning:     #a34a08;
+  --color-danger:      #b91c1c;
 
-  --color-go:    #16a34a;
-  --color-nogo:  #dc2626;
-  --color-wait:  #d97706;
+  --color-go:    #11632f;
+  --color-nogo:  #b91c1c;
+  --color-wait:  #a34a08;
 
-  --color-risk-warning: #ea580c;
+  --color-risk-warning: #a34a08;
 
-  --color-long:  #16a34a;
-  --color-short: #dc2626;
+  --color-violet: #6d28d9;
+
+  --color-long:  #11632f;
+  --color-short: #b91c1c;
 }
 
 [data-theme="light"] .field-input {

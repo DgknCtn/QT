@@ -34,7 +34,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
             href={quickAdd.href}
             aria-label={quickAdd.label}
             className="flex items-center justify-center max-md:size-11 gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-80"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             <Plus size={14} aria-hidden="true" />
             <span className="max-md:hidden">{quickAdd.label}</span>

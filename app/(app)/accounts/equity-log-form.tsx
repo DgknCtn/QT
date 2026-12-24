@@ -22,22 +22,22 @@ export function EquityLogForm({ accountId, currentEquity }: { accountId: string;
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="flex items-end gap-3">
       <div className="flex-1">
-        <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Güncel Equity ($)</label>
-        <input name="equity" type="number" inputMode="decimal" step="0.01" defaultValue={currentEquity} required className={field} style={fs} />
+        <label className="block"><span className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Güncel Equity ($)</span>
+        <input name="equity" type="number" inputMode="decimal" step="0.01" defaultValue={currentEquity} required className={field} style={fs} /></label>
       </div>
       <div className="flex-1">
-        <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&L ($)</label>
-        <input name="pnlToday" type="number" inputMode="decimal" step="0.01" placeholder="120 veya -80" className={field} style={fs} />
+        <label className="block"><span className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&L ($)</span>
+        <input name="pnlToday" type="number" inputMode="decimal" step="0.01" placeholder="120 veya -80" className={field} style={fs} /></label>
       </div>
       <div className="flex-1">
-        <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Not</label>
-        <input name="note" type="text" placeholder="opsiyonel" className={field} style={fs} />
+        <label className="block"><span className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Not</span>
+        <input name="note" type="text" placeholder="opsiyonel" className={field} style={fs} /></label>
       </div>
       <button
         type="submit"
         disabled={pending}
         className="px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50 whitespace-nowrap"
-        style={{ background: "var(--color-accent)", color: "#fff" }}
+        style={{ background: "var(--color-accent-strong)", color: "#fff" }}
       >
         {pending ? "…" : "Kaydet"}
       </button>

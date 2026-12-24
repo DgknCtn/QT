@@ -18,9 +18,9 @@ function getProfiles() {
 type Profile = Awaited<ReturnType<typeof getProfiles>>[number];
 
 function statusBadge(s: string) {
-  if (s === "ACTIVE")  return { label: "Aktif",      color: "#34c97e", bg: "rgba(52,201,126,0.12)" };
-  if (s === "PENDING") return { label: "Bekliyor",   color: "#f59e0b", bg: "rgba(245,158,11,0.12)" };
-  return                      { label: "Reddedildi", color: "#ef4444", bg: "rgba(239,68,68,0.12)" };
+  if (s === "ACTIVE")  return { label: "Aktif",      color: "var(--color-success)", bg: "rgba(52,201,126,0.12)" };
+  if (s === "PENDING") return { label: "Bekliyor",   color: "var(--color-warning)", bg: "rgba(245,158,11,0.12)" };
+  return                      { label: "Reddedildi", color: "var(--color-danger)", bg: "rgba(239,68,68,0.12)" };
 }
 
 /** Defined at module scope: declaring a component inside another component
@@ -67,7 +67,7 @@ function Section({ title, items, showProgress, totalLessons }: {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2.5 min-w-[120px]">
                           <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-                            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct === 100 ? "#34c97e" : "var(--color-accent)" }} />
+                            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }} />
                           </div>
                           <span className="text-xs shrink-0" style={{ color: "var(--color-text-muted)" }}>
                             {done}/{totalLessons}
@@ -93,13 +93,13 @@ function Section({ title, items, showProgress, totalLessons }: {
                           <>
                             <form action={approveMentee.bind(null, p.userId)}>
                               <button type="submit" className="px-3 py-1 rounded text-xs font-medium"
-                                style={{ background: "rgba(52,201,126,0.15)", color: "#34c97e" }}>
+                                style={{ background: "rgba(52,201,126,0.15)", color: "var(--color-success)" }}>
                                 Onayla
                               </button>
                             </form>
                             <form action={rejectMentee.bind(null, p.userId)}>
                               <button type="submit" className="px-3 py-1 rounded text-xs font-medium"
-                                style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+                                style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
                                 Reddet
                               </button>
                             </form>
@@ -108,7 +108,7 @@ function Section({ title, items, showProgress, totalLessons }: {
                         {p.status === "ACTIVE" && (
                           <form action={rejectMentee.bind(null, p.userId)}>
                             <button type="submit" className="px-3 py-1 rounded text-xs font-medium"
-                              style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+                              style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
                               Erişimi Kaldır
                             </button>
                           </form>
@@ -116,7 +116,7 @@ function Section({ title, items, showProgress, totalLessons }: {
                         {p.status === "REJECTED" && (
                           <form action={approveMentee.bind(null, p.userId)}>
                             <button type="submit" className="px-3 py-1 rounded text-xs font-medium"
-                              style={{ background: "rgba(52,201,126,0.15)", color: "#34c97e" }}>
+                              style={{ background: "rgba(52,201,126,0.15)", color: "var(--color-success)" }}>
                               Onayla
                             </button>
                           </form>

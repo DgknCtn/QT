@@ -81,7 +81,7 @@ export function RiskLimitsForm({
           type="submit"
           disabled={pending}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           {pending && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
           Limitleri kaydet

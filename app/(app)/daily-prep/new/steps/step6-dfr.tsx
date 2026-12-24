@@ -57,7 +57,7 @@ export function Step6DFR({ data, update }: Props) {
               onClick={() => upd("dfrType", t.value)}
               className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: dfr.dfrType === t.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: dfr.dfrType === t.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: dfr.dfrType === t.value ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: dfr.dfrType === t.value ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -72,16 +72,16 @@ export function Step6DFR({ data, update }: Props) {
       {/* DFR Levels */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label className="step-label">DFR High</label>
-          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Price" className="field-input" />
+          <label className="block"><span className="step-label">DFR High</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Price" className="field-input" /></label>
         </div>
         <div>
-          <label className="step-label">DFR Low</label>
-          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Price" className="field-input" />
+          <label className="block"><span className="step-label">DFR Low</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Price" className="field-input" /></label>
         </div>
         <div>
-          <label className="step-label">DFR 0.5 (auto)</label>
-          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" />
+          <label className="block"><span className="step-label">DFR 0.5 (auto)</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" /></label>
         </div>
       </div>
 
@@ -97,7 +97,7 @@ export function Step6DFR({ data, update }: Props) {
                 onClick={() => upd("q1Quality", q)}
                 className="flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors"
                 style={{
-                  background: dfr.q1Quality === q ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: dfr.q1Quality === q ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: dfr.q1Quality === q ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: dfr.q1Quality === q ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -117,7 +117,7 @@ export function Step6DFR({ data, update }: Props) {
                 onClick={() => upd("highLowEqualsQ1", s)}
                 className="flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors"
                 style={{
-                  background: dfr.highLowEqualsQ1 === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: dfr.highLowEqualsQ1 === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: dfr.highLowEqualsQ1 === s ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: dfr.highLowEqualsQ1 === s ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -157,8 +157,8 @@ export function Step6DFR({ data, update }: Props) {
       )}
 
       <div>
-        <label className="step-label">Notes</label>
-        <textarea value={dfr.notes} onChange={(e) => upd("notes", e.target.value)} rows={2} placeholder="DFR context notes…" className="field-input resize-none" />
+        <label className="block"><span className="step-label">Notes</span>
+        <textarea value={dfr.notes} onChange={(e) => upd("notes", e.target.value)} rows={2} placeholder="DFR context notes…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

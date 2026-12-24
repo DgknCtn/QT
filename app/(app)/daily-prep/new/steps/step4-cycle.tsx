@@ -52,7 +52,7 @@ function ChipRow({ items, selected, onSelect }: { items: { value: string; label:
           onClick={() => onSelect(item.value)}
           className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
           style={{
-            background: selected === item.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+            background: selected === item.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
             borderColor: selected === item.value ? "var(--color-accent)" : "var(--color-bg-border)",
             color: selected === item.value ? "#fff" : "var(--color-text-secondary)",
           }}
@@ -140,7 +140,7 @@ export function Step4Cycle({ data, update }: Props) {
               onClick={() => update({ expectedBehavior: b })}
               className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: data.expectedBehavior === b ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: data.expectedBehavior === b ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: data.expectedBehavior === b ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: data.expectedBehavior === b ? "#fff" : "var(--color-text-secondary)",
               }}

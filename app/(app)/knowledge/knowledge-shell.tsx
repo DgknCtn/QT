@@ -54,7 +54,7 @@ export function KnowledgeShell({ concepts, canEdit }: { concepts: Concept[]; can
           <Link
             href="/knowledge/new"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             <Plus size={12} /> New Concept
           </Link>
@@ -65,7 +65,7 @@ export function KnowledgeShell({ concepts, canEdit }: { concepts: Concept[]; can
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-48">
           <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--color-text-muted)" }} />
-          <input
+          <input aria-label="Search concepts"
             type="text"
             placeholder="Search concepts…"
             value={search}
@@ -80,7 +80,7 @@ export function KnowledgeShell({ concepts, canEdit }: { concepts: Concept[]; can
               onClick={() => setCat(c)}
               className="text-xs px-2.5 py-1 rounded-lg border transition-colors"
               style={{
-                background: cat === c ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                background: cat === c ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                 color: cat === c ? "#fff" : "var(--color-text-muted)",
                 borderColor: cat === c ? "var(--color-accent)" : "var(--color-bg-border)",
               }}

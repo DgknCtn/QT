@@ -1,5 +1,6 @@
 "use client";
 
+import { tint } from "@/lib/tint";
 import { useState } from "react";
 import { saveWeeklyReview } from "./actions";
 import type { WeeklyReview } from "@prisma/client";
@@ -10,14 +11,14 @@ const RATING_LABELS: Record<number, string> = {
   1: "Çok kötü", 2: "Kötü", 3: "Orta", 4: "İyi", 5: "Harika",
 };
 const RATING_COLORS: Record<number, string> = {
-  1: "#ef4444", 2: "#f97316", 3: "#f59e0b", 4: "#84cc16", 5: "#34c97e",
+  1: "var(--color-danger)", 2: "var(--color-risk-warning)", 3: "var(--color-warning)", 4: "var(--color-success)", 5: "var(--color-success)",
 };
 
 const FIELDS = [
-  { key: "wentWell"   as const, label: "Bu hafta ne iyi gitti?",         placeholder: "Plana uyan trade'ler, iyi kararlar, güçlü yönler...",     color: "#34c97e" },
-  { key: "toImprove"  as const, label: "Ne iyileştirilmeli?",            placeholder: "Hatalar, tekrarlayan sorunlar, kaçırılan fırsatlar...",    color: "#f59e0b" },
-  { key: "nextFocus"  as const, label: "Gelecek hafta odak noktası",     placeholder: "Çalışılacak setup, geliştirilecek alışkanlık...",          color: "#6366f1" },
-  { key: "commitment" as const, label: "Tek taahhüdüm",                placeholder: "Gelecek hafta tutacağım tek kural. Hazırlık ekranında karşıma çıkacak.",                            color: "#a78bfa" },
+  { key: "wentWell"   as const, label: "Bu hafta ne iyi gitti?",         placeholder: "Plana uyan trade'ler, iyi kararlar, güçlü yönler...",     color: "var(--color-success)" },
+  { key: "toImprove"  as const, label: "Ne iyileştirilmeli?",            placeholder: "Hatalar, tekrarlayan sorunlar, kaçırılan fırsatlar...",    color: "var(--color-warning)" },
+  { key: "nextFocus"  as const, label: "Gelecek hafta odak noktası",     placeholder: "Çalışılacak setup, geliştirilecek alışkanlık...",          color: "var(--color-accent)" },
+  { key: "commitment" as const, label: "Tek taahhüdüm",                placeholder: "Gelecek hafta tutacağım tek kural. Hazırlık ekranında karşıma çıkacak.",                            color: "var(--color-violet)" },
 ];
 
 export function ReviewForm({ weekStart, existing }: { weekStart: string; existing: WeeklyReview | null }) {
@@ -69,7 +70,7 @@ export function ReviewForm({ weekStart, existing }: { weekStart: string; existin
               <button key={r} type="button" onClick={() => upd("overallRating", active ? null : r)}
                 className="flex-1 py-2 rounded-lg text-sm font-bold border transition-colors"
                 style={{
-                  background: active ? `${color}25` : "var(--color-bg-surface)",
+                  background: active ? tint(color, 15) : "var(--color-bg-surface)",
                   borderColor: active ? color : "var(--color-bg-border)",
                   color: active ? color : "var(--color-text-muted)",
                 }}
@@ -90,7 +91,7 @@ export function ReviewForm({ weekStart, existing }: { weekStart: string; existin
       {/* Text sections */}
       {FIELDS.map(({ key, label, placeholder, color }) => (
         <div key={key} className="rounded-xl border p-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <label className="text-xs font-semibold block mb-2" style={{ color }}>{label}</label>
+          <label className="block"><span className="text-xs font-semibold block mb-2" style={{ color }}>{label}</span>
           <textarea
             value={form[key] as string}
             onChange={(e) => upd(key, e.target.value)}
@@ -98,7 +99,7 @@ export function ReviewForm({ weekStart, existing }: { weekStart: string; existin
             placeholder={placeholder}
             className="w-full rounded-lg px-3 py-2 text-sm outline-none border resize-none leading-relaxed"
             style={inputStyle}
-          />
+          /></label>
         </div>
       ))}
 
@@ -108,7 +109,7 @@ export function ReviewForm({ weekStart, existing }: { weekStart: string; existin
 
       <button type="button" onClick={handleSave} disabled={saving}
         className="w-full py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
-        style={{ background: saved ? "#34c97e" : "var(--color-accent)", color: "#fff" }}>
+        style={{ background: saved ? "var(--color-success)" : "var(--color-accent-strong)", color: "#fff" }}>
         {saved ? <><CheckCircle size={14} /> Kaydedildi</> : saving ? "Kaydediliyor…" : "Kaydet"}
       </button>
     </div>

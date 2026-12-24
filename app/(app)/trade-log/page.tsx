@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/money";
 import { ApproxMark } from "@/components/broker-log/approx-mark";
 import { ImportHistory } from "@/components/broker-log/import-history";
 import { tradingDayKey } from "@/lib/time/trading-day";
@@ -68,7 +69,7 @@ export default async function TradeLogPage({
           <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>
             {totalCount} trade · {winRate != null ? `${winRate}% win rate` : "—"} ·{" "}
             <span style={{ color: totalNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-              {totalNet >= 0 ? "+" : ""}${totalNet.toFixed(2)}
+              {formatUsd(totalNet, { signed: true })}
             </span>
             {approxCount > 0 && <ApproxMark count={approxCount} />}
           </p>
@@ -114,7 +115,7 @@ export default async function TradeLogPage({
                     {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} trade
                   </span>
                   <span className="text-xs font-mono font-semibold" style={{ color: dayNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-                    {dayNet >= 0 ? "+" : ""}${dayNet.toFixed(2)}
+                    {formatUsd(dayNet, { signed: true })}
                   </span>
                 </div>
                 <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">

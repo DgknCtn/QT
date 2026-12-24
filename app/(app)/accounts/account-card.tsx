@@ -1,7 +1,8 @@
 "use client";
 
+import { ConfirmButton } from "@/components/ui-kit/confirm-button";
+import { tint } from "@/lib/tint";
 import Link from "next/link";
-import { useTransition } from "react";
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Trophy } from "lucide-react";
 import { deleteAccount, advancePhase } from "./actions";
 import type { DrawdownMode } from "@prisma/client";
@@ -16,16 +17,15 @@ interface Props {
 }
 
 export function AccountCard({ account }: Props) {
-  const [pending, startTransition] = useTransition();
 
   const { state } = account;
   const { profit } = state;
   const profitPct = (profit / account.base) * 100;
 
   const STATUS_COLORS: Record<string, string> = {
-    ACTIVE: "#34c97e", PASSED: "#6366f1", FAILED: "#ef4444", REVIEW: "#f59e0b",
+    ACTIVE: "var(--color-success)", PASSED: "var(--color-accent)", FAILED: "var(--color-danger)", REVIEW: "var(--color-warning)",
   };
-  const statusColor = STATUS_COLORS[account.status] ?? "#5a5a6a";
+  const statusColor = STATUS_COLORS[account.status] ?? "var(--color-text-muted)";
 
   // Warn at 70% of daily limit, 70% of total drawdown limit
   const dailyUsedPct = account.maxDailyLoss > 0 ? state.dayLoss / account.maxDailyLoss : 0;
@@ -38,7 +38,7 @@ export function AccountCard({ account }: Props) {
       className="rounded-xl border p-5 space-y-4 relative overflow-hidden"
       style={{
         background: "var(--color-bg-elevated)",
-        borderColor: isAtRisk ? "#ef4444" : isWarning ? "var(--color-risk-warning)" : "var(--color-bg-border)",
+        borderColor: isAtRisk ? "var(--color-danger)" : isWarning ? "var(--color-risk-warning)" : "var(--color-bg-border)",
         boxShadow: isAtRisk ? "0 0 0 1px #ef4444" : isWarning ? "0 0 0 1px var(--color-risk-warning)" : undefined,
       }}
     >
@@ -46,7 +46,7 @@ export function AccountCard({ account }: Props) {
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="inline-flex px-2 py-0.5 rounded text-xs font-bold" style={{ background: `${statusColor}22`, color: statusColor }}>
+            <span className="inline-flex px-2 py-0.5 rounded text-xs font-bold" style={{ background: tint(statusColor, 13), color: statusColor }}>
               {account.status}
             </span>
             <span className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>
@@ -62,7 +62,7 @@ export function AccountCard({ account }: Props) {
           <p className="text-2xl font-mono font-bold" style={{ color: "var(--color-text-primary)" }}>
             ${state.equity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
-          <p className="text-sm flex items-center justify-end gap-1 mt-0.5" style={{ color: profit >= 0 ? "#34c97e" : "#ef4444" }}>
+          <p className="text-sm flex items-center justify-end gap-1 mt-0.5" style={{ color: profit >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
             {profit >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
             {profit >= 0 ? "+" : ""}{profit.toFixed(2)} ({profitPct >= 0 ? "+" : ""}{profitPct.toFixed(2)}%)
           </p>
@@ -80,12 +80,12 @@ export function AccountCard({ account }: Props) {
           const active = account.phase === step;
           return (
             <div key={step} className="flex items-center gap-1">
-              {i > 0 && <div className="w-6 h-px" style={{ background: done ? "#34c97e" : "var(--color-bg-border)" }} />}
+              {i > 0 && <div className="w-6 h-px" style={{ background: done ? "var(--color-success)" : "var(--color-bg-border)" }} />}
               <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
                 style={{
                   background: done ? "rgba(52,201,126,0.15)" : active ? "rgba(99,102,241,0.15)" : "var(--color-bg-surface)",
-                  color: done ? "#34c97e" : active ? "var(--color-accent)" : "var(--color-text-muted)",
-                  border: `1px solid ${done ? "#34c97e" : active ? "var(--color-accent)" : "var(--color-bg-border)"}`,
+                  color: done ? "var(--color-success)" : active ? "var(--color-accent)" : "var(--color-text-muted)",
+                  border: `1px solid ${done ? "var(--color-success)" : active ? "var(--color-accent)" : "var(--color-bg-border)"}`,
                 }}>
                 {done && "✓ "}{label}
               </div>
@@ -100,11 +100,11 @@ export function AccountCard({ account }: Props) {
           <div>
             <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
               <span>Phase {account.phase} hedefi</span>
-              <span style={{ color: profit >= account.profitTarget ? "#34c97e" : "var(--color-text-secondary)" }}>
+              <span style={{ color: profit >= account.profitTarget ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                 {formatUsd(profit, { decimals: 0, signed: true })} / {formatUsd(account.profitTarget, { decimals: 0 })}
               </span>
             </div>
-            <ProgressBar value={Math.max(profit, 0)} max={account.profitTarget} color="#34c97e" />
+            <ProgressBar value={Math.max(profit, 0)} max={account.profitTarget} color="var(--color-success)" />
             <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
               {account.minTradingDays != null && `İşlem günü ${state.tradingDays}/${account.minTradingDays}`}
               {account.minTradingDays != null && account.consistencyPct != null && " · "}
@@ -117,22 +117,22 @@ export function AccountCard({ account }: Props) {
         <div>
           <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
             <span>Bugünkü Kayıp</span>
-            <span style={{ color: state.dayLoss >= account.maxDailyLoss * 0.8 ? "#ef4444" : "var(--color-text-secondary)" }}>
-              ${state.dayLoss.toFixed(0)} / ${account.maxDailyLoss.toFixed(0)} limitten
+            <span style={{ color: state.dayLoss >= account.maxDailyLoss * 0.8 ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
+              {formatUsd(state.dayLoss, { decimals: 0 })} / {formatUsd(account.maxDailyLoss, { decimals: 0 })} limitten
             </span>
           </div>
-          <ProgressBar value={state.dayLoss} max={account.maxDailyLoss} color="#f59e0b" danger />
+          <ProgressBar value={state.dayLoss} max={account.maxDailyLoss} color="var(--color-warning)" danger />
         </div>
 
         {/* Max Drawdown */}
         <div>
           <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
             <span>Drawdown ({DRAWDOWN_LABELS[account.drawdownMode]})</span>
-            <span style={{ color: totalUsedPct >= 0.8 ? "#ef4444" : "var(--color-text-secondary)" }}>
+            <span style={{ color: totalUsedPct >= 0.8 ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
               {account.maxTotalLoss > 0 ? `Taban ${formatUsd(state.floor, { decimals: 0 })}, kalan ${formatUsd(state.drawdownLeft, { decimals: 0 })}` : "limit yok"}
             </span>
           </div>
-          <ProgressBar value={state.drawdownUsed} max={account.maxTotalLoss} color="#f59e0b" danger />
+          <ProgressBar value={state.drawdownUsed} max={account.maxTotalLoss} color="var(--color-warning)" danger />
         </div>
         <p className="text-xs" style={{ color: account.needsPhaseStart ? "var(--color-warning)" : "var(--color-text-muted)" }}>
           {account.needsPhaseStart
@@ -144,7 +144,7 @@ export function AccountCard({ account }: Props) {
       </div>
 
       {state.breach && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
           <AlertTriangle size={14} />
           {state.breach === "TOTAL" ? "Toplam drawdown limiti aşıldı." : "Günlük kayıp limiti aşıldı."}
         </div>
@@ -152,7 +152,7 @@ export function AccountCard({ account }: Props) {
 
       {/* Warning */}
       {isAtRisk && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "#ef444420", color: "#ef4444" }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "#ef444420", color: "var(--color-danger)" }}>
           <AlertTriangle size={14} />
           Limit sınırına çok yakın (%90) — bugün işlem yapma!
         </div>
@@ -164,7 +164,7 @@ export function AccountCard({ account }: Props) {
         </div>
       )}
       {account.phase === 3 && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "rgba(234,179,8,0.15)", color: "#eab308" }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "rgba(234,179,8,0.15)", color: "var(--color-warning)" }}>
           <Trophy size={14} />
           Tebrikler! Funded hesabına geçtin.
         </div>
@@ -179,7 +179,7 @@ export function AccountCard({ account }: Props) {
           <button
             type="submit"
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors"
-            style={{ background: "rgba(52,201,126,0.2)", color: "#34c97e", border: "1px solid #34c97e" }}
+            style={{ background: "rgba(52,201,126,0.2)", color: "var(--color-success)", border: "1px solid #34c97e" }}
           >
             <CheckCircle size={14} />
             Phase 2&apos;ye Geç
@@ -191,7 +191,7 @@ export function AccountCard({ account }: Props) {
           <button
             type="submit"
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors"
-            style={{ background: "rgba(234,179,8,0.2)", color: "#eab308", border: "1px solid #eab308" }}
+            style={{ background: "rgba(234,179,8,0.2)", color: "var(--color-warning)", border: "1px solid #eab308" }}
           >
             <Trophy size={14} />
             Funded Ol!
@@ -204,7 +204,7 @@ export function AccountCard({ account }: Props) {
         <Link
           href={`/accounts/${account.id}`}
           className="flex-1 flex items-center justify-center py-1.5 rounded-lg text-xs font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           Detay & Equity Log
         </Link>
@@ -215,17 +215,15 @@ export function AccountCard({ account }: Props) {
         >
           Düzenle
         </Link>
-        <button
-          disabled={pending}
-          onClick={() => {
-            if (!confirm("Bu hesap silinsin mi? Tüm equity logları da silinir.")) return;
-            startTransition(() => deleteAccount(account.id));
-          }}
+        <ConfirmButton
+          question="Bu hesap silinsin mi?"
+          detail="Tüm equity kayıtları da silinir."
+          onConfirm={() => deleteAccount(account.id)}
           className="px-3 py-1.5 rounded-lg text-xs disabled:opacity-50"
-          style={{ background: "var(--color-bg-surface)", color: "#ef4444", border: "1px solid var(--color-bg-border)" }}
+          style={{ background: "var(--color-bg-surface)", color: "var(--color-danger)", border: "1px solid var(--color-bg-border)" }}
         >
-          {pending ? "…" : "Sil"}
-        </button>
+          Sil
+        </ConfirmButton>
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ export function NotionHub({ pages, isAdmin }: Props) {
                   <form action={deleteNotionPage.bind(null, page.id)}
                     className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button type="submit" className="text-xs px-2 py-1 rounded"
-                      style={{ color: "#ef4444", background: "rgba(239,68,68,0.12)" }}>
+                      style={{ color: "var(--color-danger)", background: "rgba(239,68,68,0.12)" }}>
                       Sil
                     </button>
                   </form>

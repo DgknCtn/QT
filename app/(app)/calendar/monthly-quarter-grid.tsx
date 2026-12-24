@@ -6,7 +6,7 @@ import { tradingDayKey } from "@/lib/time/trading-day";
 const QUARTER_COLOR: Record<1 | 2 | 3 | 4, string> = {
   1: "var(--color-accent)",
   2: "var(--color-long)",
-  3: "#f97316",
+  3: "var(--color-risk-warning)",
   4: "var(--color-danger)",
 };
 

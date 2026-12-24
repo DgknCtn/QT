@@ -61,7 +61,7 @@ export function PwaInstall() {
       <button
         onClick={install}
         className="px-3 py-1 rounded-lg text-xs font-medium shrink-0"
-        style={{ background: "var(--color-accent)", color: "#fff" }}
+        style={{ background: "var(--color-accent-strong)", color: "#fff" }}
       >
         Yükle
       </button>

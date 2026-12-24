@@ -1,24 +1,19 @@
 "use client";
 
-import { useTransition } from "react";
 import { Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/ui-kit/confirm-button";
 import { deleteBrokerTrade } from "./actions";
 
 export function DeleteBrokerTradeButton({ id }: { id: string }) {
-  const [pending, startTransition] = useTransition();
   return (
-    <button
-      type="button"
-      disabled={pending}
-      onClick={() => {
-        if (!confirm("Bu trade silinsin mi?")) return;
-        startTransition(() => deleteBrokerTrade(id));
-      }}
-      className="p-1 rounded transition-colors hover:text-red-500 disabled:opacity-50"
+    <ConfirmButton
+      question="Bu işlem silinsin mi?"
+      onConfirm={() => deleteBrokerTrade(id)}
+      aria-label="İşlemi sil"
+      className="p-1 max-md:px-3 rounded transition-colors hover:text-red-500 disabled:opacity-50"
       style={{ color: "var(--color-text-muted)" }}
-      title="Sil"
     >
-      <Trash2 size={12} />
-    </button>
+      <Trash2 size={12} aria-hidden="true" />
+    </ConfirmButton>
   );
 }

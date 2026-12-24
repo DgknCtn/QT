@@ -105,28 +105,28 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
 
       {/* GO reason */}
       <div>
-        <label className="step-label">
+        <label className="block"><span className="step-label">
           {data.goNoGoStatus === "GO" ? "GO Confirmation Note" : "Reason / Override Note"}
-        </label>
+        </span>
         <textarea
           value={data.goNoGoReason}
           onChange={(e) => update({ goNoGoReason: e.target.value })}
           rows={2}
           placeholder={data.goNoGoStatus === "NO_GO" ? "Why NO-GO? What's missing?" : "Confirm the plan in your own words…"}
           className="field-input resize-none"
-        />
+        /></label>
       </div>
 
       {!compact && (
       <div>
-        <label className="step-label">General Notes</label>
+        <label className="block"><span className="step-label">General Notes</span>
         <textarea
           value={data.notes}
           onChange={(e) => update({ notes: e.target.value })}
           rows={2}
           placeholder="Any additional context for today's prep…"
           className="field-input resize-none"
-        />
+        /></label>
       </div>
       )}
 
@@ -137,7 +137,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
         disabled={saving || (data.goNoGoStatus === "GO" && !canGo)}
         className="w-full py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 transition-opacity"
         style={{
-          background: data.goNoGoStatus === "GO" ? "var(--color-go)" : data.goNoGoStatus === "NO_GO" ? "var(--color-nogo)" : "var(--color-accent)",
+          background: data.goNoGoStatus === "GO" ? "var(--color-go)" : data.goNoGoStatus === "NO_GO" ? "var(--color-nogo)" : "var(--color-accent-strong)",
           color: "#fff",
         }}
       >

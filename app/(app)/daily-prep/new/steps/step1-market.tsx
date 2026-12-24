@@ -57,7 +57,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
               onClick={() => update({ session: s })}
               className="py-2 rounded-lg text-xs font-medium border transition-colors"
               style={{
-                background: data.session === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: data.session === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: data.session === s ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: data.session === s ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -106,7 +106,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
                 }}
                 className="px-4 py-2 rounded-lg border text-sm font-medium transition-colors"
                 style={{
-                  background: data.primaryInstrument === inst ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: data.primaryInstrument === inst ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: data.primaryInstrument === inst ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: data.primaryInstrument === inst ? "#fff" : "var(--color-text-secondary)",
                 }}

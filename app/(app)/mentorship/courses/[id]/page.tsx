@@ -50,12 +50,12 @@ export default async function MenteeCourseDetailPage({ params }: { params: Promi
       <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>İlerleme</span>
-          <span className="text-sm font-semibold" style={{ color: pct === 100 ? "#34c97e" : "var(--color-accent)" }}>
+          <span className="text-sm font-semibold" style={{ color: pct === 100 ? "var(--color-success)" : "var(--color-accent)" }}>
             {pct}% · {doneLessons}/{totalLessons} ders
           </span>
         </div>
         <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-          <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct === 100 ? "#34c97e" : "var(--color-accent)" }} />
+          <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }} />
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default async function MenteeCourseDetailPage({ params }: { params: Promi
                     className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--color-bg-hover)] transition-colors"
                     style={{ borderTop: idx > 0 ? "1px solid var(--color-bg-border)" : undefined }}>
                     {done
-                      ? <CheckCircle2 size={16} style={{ color: "#34c97e", flexShrink: 0 }} />
+                      ? <CheckCircle2 size={16} style={{ color: "var(--color-success)", flexShrink: 0 }} />
                       : <Circle      size={16} style={{ color: "var(--color-text-muted)", flexShrink: 0 }} />}
                     <span className="flex-1 text-sm" style={{ color: done ? "var(--color-text-secondary)" : "var(--color-text-primary)" }}>
                       {lesson.title}

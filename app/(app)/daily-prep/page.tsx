@@ -13,7 +13,7 @@ const SESSION_LABEL: Record<string, string> = {
   LONDON: "London", NY_AM: "NY AM", NY_PM: "NY PM", ASIA: "Asia",
 };
 const BIAS_COLOR: Record<string, string> = {
-  LONG: "#34c97e", SHORT: "#ef4444", WAIT: "#f59e0b", NEUTRAL: "#6b7280",
+  LONG: "var(--color-success)", SHORT: "var(--color-danger)", WAIT: "var(--color-warning)", NEUTRAL: "var(--color-text-muted)",
 };
 
 export default async function DailyPrepPage() {
@@ -55,7 +55,7 @@ export default async function DailyPrepPage() {
           )}
           <Link href="/daily-prep/new"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             <Plus size={12} /> New Prep
           </Link>
         </div>
@@ -68,7 +68,7 @@ export default async function DailyPrepPage() {
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz prep yok</p>
           <Link href="/daily-prep/new"
             className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             İlk prep&apos;i oluştur
           </Link>
         </div>
@@ -101,7 +101,7 @@ export default async function DailyPrepPage() {
                         </span>
                         {prep.isDraft && (
                           <span className="text-xs px-1.5 py-0.5 rounded"
-                            style={{ color: "#f59e0b", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
+                            style={{ color: "var(--color-warning)", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
                         )}
                       </div>
                     </td>
@@ -123,7 +123,7 @@ export default async function DailyPrepPage() {
                       <div className="flex items-center gap-2">
                         <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
                           <div className="h-full rounded-full"
-                            style={{ width: `${pct}%`, background: pct >= 80 ? "#34c97e" : pct >= 50 ? "#f59e0b" : "var(--color-accent)" }} />
+                            style={{ width: `${pct}%`, background: pct >= 80 ? "var(--color-success)" : pct >= 50 ? "var(--color-warning)" : "var(--color-accent-strong)" }} />
                         </div>
                         <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{pct}%</span>
                       </div>

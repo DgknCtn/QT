@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/ui-kit/modal";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Upload, Loader2, AlertTriangle } from "lucide-react";
@@ -179,7 +180,7 @@ export function ImportUploader({
         onClick={() => fileRef.current?.click()}
         disabled={loading}
         className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
-        style={{ background: "var(--color-accent)", color: "#fff" }}
+        style={{ background: "var(--color-accent-strong)", color: "#fff" }}
       >
         {loading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
         {buttonLabel}
@@ -197,17 +198,7 @@ export function ImportUploader({
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.6)" }}>
-          <div
-            className="rounded-xl border w-full max-w-4xl max-h-[85vh] overflow-y-auto p-5 space-y-4"
-            style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                Önizleme — {rows.length} pozisyon bulundu
-              </h3>
-              <button onClick={close} className="text-xs" style={{ color: "var(--color-text-muted)" }}>Kapat</button>
-            </div>
+        <Modal title={`Önizleme: ${rows.length} pozisyon bulundu`} onClose={close} className="max-w-4xl">
 
               <div
                 className="rounded-lg border px-3 py-2 flex flex-wrap items-center gap-2"
@@ -290,7 +281,7 @@ export function ImportUploader({
                   {rows.map((r) => (
                     <tr key={r.key} className="border-t" style={{ borderColor: "var(--color-bg-border)" }}>
                       <td className="py-1.5 pr-2">
-                        <input type="checkbox" checked={selected.has(r.key)} onChange={() => toggle(r.key)} />
+                        <input aria-label="Bu pozisyonu içe aktar" type="checkbox" checked={selected.has(r.key)} onChange={() => toggle(r.key)} />
                       </td>
                       <td className="py-1.5 pr-3" style={{ color: "var(--color-text-secondary)" }}>
                         <ZonedTime at={r.entryTime} pattern="dd.MM HH:mm" />
@@ -357,14 +348,13 @@ export function ImportUploader({
                 onClick={() => handleImport()}
                 disabled={saving || selected.size === 0 || replaces !== null}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50"
-                style={{ background: "var(--color-accent)", color: "#fff" }}
+                style={{ background: "var(--color-accent-strong)", color: "#fff" }}
               >
                 {saving && <Loader2 size={12} className="animate-spin" />}
                 {selected.size} pozisyonu İçe Aktar
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

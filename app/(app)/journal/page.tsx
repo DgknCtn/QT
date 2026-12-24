@@ -103,7 +103,7 @@ export default async function JournalPage({
           <Link
             href="/journal/new"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             <Plus size={12} /> Log Trade
           </Link>
@@ -138,7 +138,7 @@ export default async function JournalPage({
             {hasFilters ? "Filtreye uyan trade bulunamadı" : "Henüz trade eklenmedi"}
           </p>
           {!hasFilters && (
-            <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
+            <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
               İlk trade&apos;i ekle
             </Link>
           )}

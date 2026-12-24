@@ -17,9 +17,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 function statusDot(status: LevelStatus) {
   const colors: Record<LevelStatus, string> = {
-    ACTIVE: "#34c97e", INACTIVE: "#5a5a6a", REACHED: "#f59e0b",
+    ACTIVE: "var(--color-success)", INACTIVE: "var(--color-text-muted)", REACHED: "var(--color-warning)",
   };
-  return colors[status] ?? "#5a5a6a";
+  return colors[status] ?? "var(--color-text-muted)";
 }
 
 export default async function LevelsPage() {
@@ -57,7 +57,7 @@ export default async function LevelsPage() {
         <Link
           href="/levels/new"
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           <Plus size={14} /> Level Ekle
         </Link>
@@ -73,7 +73,7 @@ export default async function LevelsPage() {
           <Link
             href="/levels/new"
             className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             İlk leveli ekle
           </Link>

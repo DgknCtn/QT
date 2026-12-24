@@ -212,7 +212,7 @@ export function ReviewQueue({ cards, total }: { cards: ReviewCard[]; total: numb
         <button type="button" onClick={() => next(card)} disabled={saving} className="text-xs px-3 py-2" style={{ color: "var(--color-text-muted)" }}>
           Şimdilik geç <kbd className="opacity-60 hidden md:inline">N</kbd>
         </button>
-        <button type="button" onClick={save} disabled={!ready || saving} className="text-xs font-medium px-4 py-2 rounded-lg disabled:opacity-50" style={{ background: "var(--color-accent)", color: "#fff" }}>
+        <button type="button" onClick={save} disabled={!ready || saving} className="text-xs font-medium px-4 py-2 rounded-lg disabled:opacity-50" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
           {saving ? "Kaydediliyor…" : "Günlüğe yaz"} <kbd className="opacity-60 hidden md:inline">Enter</kbd>
         </button>
       </div>

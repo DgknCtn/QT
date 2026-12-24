@@ -17,7 +17,7 @@ export function TextField({
 }) {
   return (
     <div>
-      <label className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>{label}</label>
+      <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>{label}</span>
       <input
         name={name}
         type={type}
@@ -27,7 +27,7 @@ export function TextField({
         minLength={minLength}
         placeholder={placeholder}
         className="auth-input"
-      />
+      /></label>
     </div>
   );
 }

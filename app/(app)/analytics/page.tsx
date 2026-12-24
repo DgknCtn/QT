@@ -83,7 +83,7 @@ export default async function AnalyticsPage({
         <div className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
-          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
+          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             Log trade
           </Link>
         </div>
@@ -118,7 +118,7 @@ export default async function AnalyticsPage({
         <div className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
-          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
+          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             Log trade
           </Link>
         </div>
@@ -240,7 +240,7 @@ export default async function AnalyticsPage({
                 href={`/analytics?${pageQuery({ period: p.value, source })}`}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                 style={{
-                  background: period === p.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                  background: period === p.value ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                   borderColor: period === p.value ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: period === p.value ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -274,7 +274,7 @@ export default async function AnalyticsPage({
           label="Max Drawdown"
           value={rCurve.length > 0 ? `${mdd.toFixed(1)}R` : null}
           sub="kümülatif R eğrisinden"
-          valueColor={mdd > 0 ? "#ef4444" : undefined}
+          valueColor={mdd > 0 ? "var(--color-danger)" : undefined}
         />
       </div>
 
@@ -289,7 +289,7 @@ export default async function AnalyticsPage({
             href={`/analytics?${pageQuery({ period, source: s.value })}`}
             className="px-3 py-1.5 rounded-lg text-xs font-medium border"
             style={{
-              background: source === s.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+              background: source === s.value ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
               borderColor: source === s.value ? "var(--color-accent)" : "var(--color-bg-border)",
               color: source === s.value ? "#fff" : "var(--color-text-secondary)",
             }}
@@ -370,13 +370,13 @@ export default async function AnalyticsPage({
                 <tr key={row.instrument} className="border-t" style={{ borderColor: "var(--color-bg-border)" }}>
                   <td className="py-2 pr-4 font-semibold" style={{ color: "var(--color-text-primary)" }}>{row.instrument}</td>
                   <td className="py-2 px-3 text-right" style={{ color: "var(--color-text-secondary)" }}>{row.activeCount}</td>
-                  <td className="py-2 px-3 text-right font-medium" style={{ color: (row.wr ?? 0) >= 50 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right font-medium" style={{ color: (row.wr ?? 0) >= 50 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {row.wr != null ? `${row.wr}%` : "—"}
                   </td>
-                  <td className="py-2 px-3 text-right" style={{ color: parseFloat(row.ar ?? "0") >= 0 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right" style={{ color: parseFloat(row.ar ?? "0") >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {row.ar != null ? `${parseFloat(row.ar) >= 0 ? "+" : ""}${row.ar}R` : "—"}
                   </td>
-                  <td className="py-2 px-3 text-right font-medium" style={{ color: row.totalPnl >= 0 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right font-medium" style={{ color: row.totalPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {formatUsd(row.totalPnl, { decimals: 0, signed: true })}
                   </td>
                   <td className="py-2 px-3 text-right" style={{ color: "var(--color-text-muted)" }}>

@@ -49,7 +49,7 @@ function Chip({ value, selected, onClick }: { value: string; selected: boolean; 
       onClick={onClick}
       className="px-2.5 py-1 rounded-md border text-xs font-medium transition-colors"
       style={{
-        background: selected ? "var(--color-accent)" : "var(--color-bg-surface)",
+        background: selected ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
         borderColor: selected ? "var(--color-accent)" : "var(--color-bg-border)",
         color: selected ? "#fff" : "var(--color-text-secondary)",
       }}
@@ -123,7 +123,7 @@ export function Step7SSMT({ data, update }: Props) {
                   onClick={() => upd(data, update, "locationType", l.value)}
                   className="px-2.5 py-1 rounded-md border text-xs transition-colors"
                   style={{
-                    background: ssmt.locationType === l.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+                    background: ssmt.locationType === l.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                     borderColor: ssmt.locationType === l.value ? "var(--color-accent)" : "var(--color-bg-border)",
                     color: ssmt.locationType === l.value ? "#fff" : "var(--color-text-secondary)",
                   }}
@@ -132,7 +132,7 @@ export function Step7SSMT({ data, update }: Props) {
                 </button>
               ))}
             </div>
-            <input
+            <input aria-label="Location price"
               type="number" inputMode="decimal"
               step="0.01"
               value={ssmt.locationPrice}
@@ -170,7 +170,7 @@ export function Step7SSMT({ data, update }: Props) {
                           onClick={() => upd(data, update, field, current === b.value ? "" : b.value)}
                           className="px-2 py-1 rounded-md border text-xs transition-colors"
                           style={{
-                            background: current === b.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+                            background: current === b.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                             borderColor: current === b.value ? "var(--color-accent)" : "var(--color-bg-border)",
                             color: current === b.value ? "#fff" : "var(--color-text-secondary)",
                           }}
@@ -281,8 +281,8 @@ export function Step7SSMT({ data, update }: Props) {
       )}
 
       <div>
-        <label className="step-label">Notes</label>
-        <textarea value={ssmt.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="SSMT context notes…" className="field-input resize-none" />
+        <label className="block"><span className="step-label">Notes</span>
+        <textarea value={ssmt.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="SSMT context notes…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

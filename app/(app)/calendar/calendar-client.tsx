@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmButton } from "@/components/ui-kit/confirm-button";
+import { tint } from "@/lib/tint";
 import { useState } from "react";
 import { formatDay } from "@/lib/time/format";
 import { tradingDayKey } from "@/lib/time/trading-day";
@@ -68,7 +70,6 @@ export function CalendarClient({
   const sortedDates = Object.keys(grouped).sort();
 
   async function handleDelete(eventId: string) {
-    if (!confirm("Delete this event?")) return;
     setDeleting(eventId);
     try {
       await deleteEvent(eventId);
@@ -92,7 +93,7 @@ export function CalendarClient({
         <button
           onClick={() => { setEditEvent(null); setShowForm(true); }}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           <Plus size={12} /> Add Event
         </button>
@@ -132,7 +133,7 @@ export function CalendarClient({
                     {formatDay(dateKey, "EEEE, MMMM d")}
                   </p>
                   {isToday && (
-                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent)", color: "#fff" }}>
+                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
                       today
                     </span>
                   )}
@@ -157,7 +158,7 @@ export function CalendarClient({
                             </span>
                             <span
                               className="text-xs font-bold px-1.5 py-0.5 rounded"
-                              style={{ background: `${impactColor[ev.impact]}22`, color: impactColor[ev.impact] }}
+                              style={{ background: tint(impactColor[ev.impact], 13), color: impactColor[ev.impact] }}
                             >
                               {ev.currency}
                             </span>
@@ -168,7 +169,7 @@ export function CalendarClient({
                               <span
                                 className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded"
                                 style={{
-                                  background: `${riskTagColor[ev.userRiskTag]}22`,
+                                  background: tint(riskTagColor[ev.userRiskTag], 13),
                                   color: riskTagColor[ev.userRiskTag] ?? "var(--color-text-muted)",
                                 }}
                               >
@@ -203,19 +204,22 @@ export function CalendarClient({
                           <>
                             <button
                               onClick={() => { setEditEvent(ev); setShowForm(true); }}
+                              aria-label="Etkinliği düzenle"
                               className="p-1 rounded hover:bg-white/5 transition-colors"
                               style={{ color: "var(--color-text-muted)" }}
                             >
                               <Pencil size={12} />
                             </button>
-                            <button
-                              onClick={() => handleDelete(ev.id)}
+                            <ConfirmButton
+                              question="Bu etkinlik silinsin mi?"
+                              aria-label="Etkinliği sil"
+                              onConfirm={() => handleDelete(ev.id)}
                               disabled={deleting === ev.id}
                               className="p-1 rounded hover:bg-white/5 transition-colors"
                               style={{ color: "var(--color-text-muted)", opacity: deleting === ev.id ? 0.5 : 1 }}
                             >
                               <Trash2 size={12} />
-                            </button>
+                            </ConfirmButton>
                           </>
                         )}
                       </div>

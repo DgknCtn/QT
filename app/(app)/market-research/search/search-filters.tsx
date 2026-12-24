@@ -41,7 +41,7 @@ export function SearchFilters({
     >
       <div className="relative">
         <SearchIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--color-text-muted)" }} />
-        <input
+        <input aria-label="örn. liquidity, ssmt, PDL"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="örn. liquidity, ssmt, PDL..."
@@ -63,7 +63,7 @@ export function SearchFilters({
               }}
               className="text-xs font-bold px-2 py-1.5 rounded-lg border"
               style={{
-                background: instrument === i ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                background: instrument === i ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                 borderColor: "var(--color-bg-border)",
                 color: instrument === i ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -84,7 +84,7 @@ export function SearchFilters({
               }}
               className="text-xs font-medium px-2 py-1.5 rounded-lg border"
               style={{
-                background: analysisType === t.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                background: analysisType === t.value ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                 borderColor: "var(--color-bg-border)",
                 color: analysisType === t.value ? "#fff" : "var(--color-text-secondary)",
               }}

@@ -1,3 +1,4 @@
+import { Money } from "@/components/ui-kit/money";
 import { SMALL_SAMPLE } from "@/lib/broker/edge";
 import { StatCard } from "@/components/ui-kit/stat-card";
 import type { Performance } from "@/lib/risk/performance";
@@ -109,8 +110,7 @@ export function DiagnosticsPanel({
         <div
           className="rounded-xl border px-4 py-3 flex flex-col gap-1"
           style={{
-            opacity: afterLoss.count < SMALL_SAMPLE ? 0.6 : 1,
-            background: afterLoss.avgAfterLoss < afterLoss.avgOverall
+            background: afterLoss.count >= SMALL_SAMPLE && afterLoss.avgAfterLoss < afterLoss.avgOverall
               ? "rgba(245,158,11,0.08)"
               : "var(--color-bg-elevated)",
             borderColor: afterLoss.avgAfterLoss < afterLoss.avgOverall
@@ -124,7 +124,7 @@ export function DiagnosticsPanel({
           <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
             ${afterLoss.threshold} üstü bir kayıp gerçekleştikten sonraki{" "}
             {afterLoss.windowMin / 60} saat içinde açtığın {afterLoss.count} işlemin
-            ortalaması <strong style={{ color: "var(--color-danger)" }}>{money(afterLoss.avgAfterLoss)}</strong>.
+            ortalaması <strong><Money value={afterLoss.avgAfterLoss} /></strong>.
             Genel ortalaman {money(afterLoss.avgOverall)}.
             {/* Iddianin gucu ornekleme bagli. Kucuk ornekte kesin konusmak,
                 kullaniciyi olmayan bir kalibi duzeltmeye yonlendirir. */}

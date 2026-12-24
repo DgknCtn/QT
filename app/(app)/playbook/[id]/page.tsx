@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tint";
 import { createClient } from "@/lib/supabase/server";
 import { signScreenshots } from "@/lib/supabase/screenshot-urls";
 import { prisma } from "@/lib/prisma";
@@ -8,19 +9,19 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { DeletePlaybookButton } from "./delete-button";
 
 const CAT_COLORS: Record<string, string> = {
-  REVERSAL:    "#ef4444",
-  SSMT:        "#6366f1",
-  DFR:         "#f59e0b",
-  TRUE_OPEN:   "#34c97e",
+  REVERSAL:    "var(--color-danger)",
+  SSMT:        "var(--color-accent)",
+  DFR:         "var(--color-warning)",
+  TRUE_OPEN:   "var(--color-success)",
   CONTINUATION:"#3b82f6",
-  EXPANSION:   "#a78bfa",
-  CUSTOM:      "#6b7280",
+  EXPANSION:   "var(--color-violet)",
+  CUSTOM:      "var(--color-text-muted)",
 };
 
 const SECTIONS = [
-  { key: "conditions"   as const, label: "Giriş Koşulları",  color: "#34c97e" },
-  { key: "management"   as const, label: "Trade Yönetimi",   color: "#6366f1" },
-  { key: "invalidation" as const, label: "İptal Koşulları",  color: "#ef4444" },
+  { key: "conditions"   as const, label: "Giriş Koşulları",  color: "var(--color-success)" },
+  { key: "management"   as const, label: "Trade Yönetimi",   color: "var(--color-accent)" },
+  { key: "invalidation" as const, label: "İptal Koşulları",  color: "var(--color-danger)" },
 ];
 
 export default async function PlaybookDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +35,7 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
 
   const imageUrls = await signScreenshots(entry.imageUrls, user.id);
 
-  const color = CAT_COLORS[entry.category] ?? "#6b7280";
+  const color = CAT_COLORS[entry.category] ?? "var(--color-text-muted)";
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-5">
@@ -59,7 +60,7 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
         <div className="flex items-start justify-between mb-2">
           <div>
             <span className="inline-flex px-2 py-0.5 rounded text-xs font-bold mb-2"
-              style={{ background: `${color}20`, color }}>
+              style={{ background: tint(color, 13), color }}>
               {entry.category}
             </span>
             <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{entry.title}</h1>
@@ -70,7 +71,7 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
           <span className="text-xs px-2 py-0.5 rounded shrink-0"
             style={{
               background: entry.isActive ? "rgba(52,201,126,0.12)" : "rgba(107,114,128,0.12)",
-              color: entry.isActive ? "#34c97e" : "#6b7280",
+              color: entry.isActive ? "var(--color-success)" : "var(--color-text-muted)",
             }}>
             {entry.isActive ? "Aktif" : "Pasif"}
           </span>
@@ -92,7 +93,7 @@ export default async function PlaybookDetailPage({ params }: { params: Promise<{
                   {rules.map((rule, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
                       <span className="mt-0.5 shrink-0 w-4 h-4 rounded flex items-center justify-center text-xs font-bold"
-                        style={{ background: `${sColor}20`, color: sColor }}>
+                        style={{ background: tint(sColor, 13), color: sColor }}>
                         {i + 1}
                       </span>
                       <span style={{ color: "var(--color-text-secondary)" }}>{rule}</span>

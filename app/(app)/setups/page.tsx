@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tint";
 import { journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -8,31 +9,31 @@ import { formatDay } from "@/lib/time/format";
 
 const SETUP_META: Record<string, { color: string; desc: string; when: string; conditions: string }> = {
   REVERSAL: {
-    color: "#ef4444",
+    color: "var(--color-danger)",
     desc: "Trend tersine dönerken alınan setup. Liquidity sweep + SMT divergence + DFR sınırında structure shift.",
     when: "HTF yapısı döngü tamamladığında, sweep sonrası SMT divergence oluştuğunda.",
     conditions: "HTF likidite süpürüldü · SMT iki asset arasında · DFR high/low bölgesinde · M5+ structure shift",
   },
   CONTINUATION: {
-    color: "#4f8ef7",
+    color: "var(--color-accent)",
     desc: "Mevcut trend yönünde devam setupu. Pullback sonrası OB/FVG'den devam girişi.",
     when: "HTF bias netleştiğinde, retracement tamamlandığında, DFR mid tarafında.",
     conditions: "HTF bias net · Retracement kısmi (%38-62) · OB/FVG fresh · Momentum tarafta",
   },
   EXPANSION: {
-    color: "#34c97e",
+    color: "var(--color-success)",
     desc: "Kırılım sonrası genişleme fazında alınan setup. PO3 distribution veya strong trend continuation.",
     when: "Q2 manipulation sonrası Q3 distribution başladığında, range kırıldığında.",
     conditions: "Range kırıldı · Volume artışı · DFR mid cleared · Session Q3+ içinde",
   },
   RETRACEMENT: {
-    color: "#f59e0b",
+    color: "var(--color-warning)",
     desc: "Premium/discount seviyelere retracement sonrası giriş. Silver Bullet veya kill zone modeli.",
     when: "NY AM kill zone içinde (10:00–11:00), Silver Bullet modeli oluştuğunda.",
     conditions: "Kill zone içinde · Liquidity sweep · FVG oluştu · HTF yönünde",
   },
   MISSED: {
-    color: "#6366f1",
+    color: "var(--color-accent)",
     desc: "Görülen ama girişi kaçırılan setup. Analiz ve öğrenme amaçlı loglanır.",
     when: "Geçerli bir setup oluştu ama giriş yapılamadı.",
     conditions: "Belgeleme amaçlı — puan hesaplamasına dahil edilmez",
@@ -172,7 +173,7 @@ export default async function SetupsPage() {
                   <span
                     key={cond}
                     className="text-xs px-2 py-0.5 rounded"
-                    style={{ background: `${meta.color}18`, color: meta.color }}
+                    style={{ background: tint(meta.color, 9), color: meta.color }}
                   >
                     {cond}
                   </span>

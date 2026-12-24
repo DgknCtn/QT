@@ -84,7 +84,7 @@ export function NotificationSettings() {
           type="button"
           onClick={requestPermission}
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           <Bell size={14} /> Bildirim İzni Ver
         </button>
@@ -112,13 +112,13 @@ export function NotificationSettings() {
         </label>
         {prefs.dailyEnabled && (
           <div className="ml-6">
-            <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</label>
+            <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
             <input
               type="time"
               value={prefs.dailyTime}
               onChange={(e) => update({ dailyTime: e.target.value })}
               className="field-input w-32"
-            />
+            /></label>
           </div>
         )}
       </div>
@@ -172,7 +172,7 @@ export function NotificationSettings() {
         {prefs.weeklyEnabled && (
           <div className="ml-6 flex gap-3">
             <div>
-              <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Gün</label>
+              <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Gün</span>
               <select
                 value={prefs.weeklyDay}
                 onChange={(e) => update({ weeklyDay: parseInt(e.target.value) })}
@@ -181,16 +181,16 @@ export function NotificationSettings() {
                 {DAYS.map((d, i) => (
                   <option key={i} value={i}>{d}</option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <div>
-              <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</label>
+              <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
               <input
                 type="time"
                 value={prefs.weeklyTime}
                 onChange={(e) => update({ weeklyTime: e.target.value })}
                 className="field-input w-32"
-              />
+              /></label>
             </div>
           </div>
         )}
@@ -201,7 +201,7 @@ export function NotificationSettings() {
           type="button"
           onClick={handleSave}
           className="px-4 py-2 rounded-lg text-sm font-medium transition-opacity"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           Kaydet
         </button>

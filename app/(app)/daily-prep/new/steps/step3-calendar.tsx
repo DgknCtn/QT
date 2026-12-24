@@ -137,7 +137,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
                     onClick={() => updateEvent(evt.id, "riskTag", tag)}
                     className="px-2 py-0.5 rounded text-xs border transition-colors"
                     style={{
-                      background: evt.riskTag === tag ? "var(--color-accent)" : "transparent",
+                      background: evt.riskTag === tag ? "var(--color-accent-strong)" : "transparent",
                       borderColor: evt.riskTag === tag ? "var(--color-accent)" : "var(--color-bg-border)",
                       color: evt.riskTag === tag ? "#fff" : "var(--color-text-muted)",
                     }}
@@ -156,7 +156,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
         <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Add Economic Event</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="col-span-2">
-            <input
+            <input aria-label="Event name"
               type="text"
               value={form.eventName}
               onChange={(e) => setForm((f) => ({ ...f, eventName: e.target.value }))}
@@ -164,7 +164,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
               className="field-input"
             />
           </div>
-          <input
+          <input aria-label="Haber saati (ET)"
             type="time"
             value={form.time}
             onChange={(e) => setForm((f) => ({ ...f, time: e.target.value }))}
@@ -172,17 +172,17 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <input
+          <input aria-label="USD / EUR"
             type="text"
             value={form.currency}
             onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}
             placeholder="USD / EUR…"
             className="field-input"
           />
-          <select value={form.impact} onChange={(e) => setForm((f) => ({ ...f, impact: e.target.value }))} className="field-input">
+          <select aria-label="Etki" value={form.impact} onChange={(e) => setForm((f) => ({ ...f, impact: e.target.value }))} className="field-input">
             {IMPACTS.map((i) => <option key={i} value={i}>{i}</option>)}
           </select>
-          <select value={form.riskTag} onChange={(e) => setForm((f) => ({ ...f, riskTag: e.target.value }))} className="field-input">
+          <select aria-label="Risk etiketi" value={form.riskTag} onChange={(e) => setForm((f) => ({ ...f, riskTag: e.target.value }))} className="field-input">
             {RISK_TAGS.map((t) => <option key={t} value={t}>{RISK_LABELS[t]}</option>)}
           </select>
         </div>
@@ -191,7 +191,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
           onClick={addEvent}
           disabled={!form.eventName || !form.time}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 transition-opacity"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           <Plus size={12} /> Add Event
         </button>

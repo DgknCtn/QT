@@ -51,7 +51,7 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "confirmationType", t)}
               className="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.confirmationType === t ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.confirmationType === t ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.confirmationType === t ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.confirmationType === t ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -73,7 +73,7 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "timeframe", tf)}
               className="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.timeframe === tf ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.timeframe === tf ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.timeframe === tf ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.timeframe === tf ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -103,7 +103,7 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "tfAlignmentValid", s)}
               className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.tfAlignmentValid === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.tfAlignmentValid === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.tfAlignmentValid === s ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.tfAlignmentValid === s ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -115,8 +115,8 @@ export function Step8Confirmation({ data, update }: Props) {
       </div>
 
       <div>
-        <label className="step-label">Notes</label>
-        <textarea value={conf.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="Confirmation details…" className="field-input resize-none" />
+        <label className="block"><span className="step-label">Notes</span>
+        <textarea value={conf.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="Confirmation details…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

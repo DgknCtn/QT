@@ -141,7 +141,7 @@ function MasterOzet() {
 
       <Callout variant="warn">
         <div className="flex gap-2">
-          <Info size={14} className="flex-shrink-0 mt-0.5" style={{ color: "#f59e0b" }} />
+          <Info size={14} className="flex-shrink-0 mt-0.5" style={{ color: "var(--color-warning)" }} />
           <p className="text-xs leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>
             Bu sistem strateji sorununu çözer, execution sorununu çözmez. Asıl iş: bu zinciri her seans AYNI disiplinle uygulamak.
             İzlenen metrik &quot;kaç işlem&quot; değil → <strong>8 soruyu geçen setup kalitesi + bias/narrative isabeti.</strong>
@@ -214,7 +214,7 @@ function Katman1() {
             <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>Q1 dar / akumüle → Q2&apos;de <strong>expansion</strong> bekle</p>
           </div>
           <div className="flex-1 min-w-[180px] rounded-lg p-3" style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.2)" }}>
-            <p className="text-xs font-semibold mb-1" style={{ color: "#f59e0b" }}>⚠ Dikkat</p>
+            <p className="text-xs font-semibold mb-1" style={{ color: "var(--color-warning)" }}>⚠ Dikkat</p>
             <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>Q1 overextended → Q2&apos;de <strong>konsolidasyon</strong> bekle</p>
           </div>
         </div>
@@ -395,7 +395,7 @@ function Katman3() {
       <Card id="k3-tf-alignment" title="TF Alignment — İki Ayrı Tablo">
         <Callout variant="warn">
           <div className="flex gap-2">
-            <AlertTriangle size={13} className="flex-shrink-0 mt-0.5" style={{ color: "#f59e0b" }} />
+            <AlertTriangle size={13} className="flex-shrink-0 mt-0.5" style={{ color: "var(--color-warning)" }} />
             <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
               QT TF uyumu ile MMxM TF uyumu <strong>iki AYRI tablo</strong>. MMxM için olan QT için geçerli DEĞİL.
             </p>
@@ -673,7 +673,7 @@ function Katman4() {
             <span style={{ color: "var(--color-text-secondary)" }}> LTF&apos;de CISD sonrası FVG/IFVG ile market emri</span>
           </div>
           <div className="text-xs px-3 py-2 rounded-lg" style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)" }}>
-            <span className="font-semibold" style={{ color: "#f59e0b" }}>Agresif:</span>
+            <span className="font-semibold" style={{ color: "var(--color-warning)" }}>Agresif:</span>
             <span style={{ color: "var(--color-text-secondary)" }}> PSP sonrası direkt market (yeni başlayan kullanmasın)</span>
           </div>
           <div className="text-xs px-3 py-2 rounded-lg" style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)" }}>
@@ -876,7 +876,7 @@ function SearchBox({ onJump }: { onJump: (s: EduSection) => void }) {
       <div className="flex items-center gap-2 rounded-lg border px-3 py-2"
         style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
         <Search size={14} style={{ color: "var(--color-text-muted)" }} />
-        <input
+        <input aria-label="Ara: SSMT, DFR, checklist, entry"
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
@@ -1035,7 +1035,7 @@ export default function KatmanlarPage() {
                   onClick={() => setActive(tab.id)}
                   className="px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap flex-shrink-0 flex items-center gap-1.5"
                   style={{
-                    background: isActive ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                    background: isActive ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                     color: isActive ? "#fff" : "var(--color-text-secondary)",
                     border: `1px solid ${isActive ? "var(--color-accent)" : "var(--color-bg-border)"}`,
                   }}
@@ -1045,7 +1045,7 @@ export default function KatmanlarPage() {
                     className="text-[10px] px-1 rounded"
                     suppressHydrationWarning
                     style={{
-                      background: isActive ? "rgba(255,255,255,0.2)" : "var(--color-bg-surface)",
+                      background: isActive ? "rgba(0,0,0,0.2)" : "var(--color-bg-surface)",
                       color: isActive ? "#fff" : (r === secs.length && r > 0 ? "var(--color-success)" : "var(--color-text-muted)"),
                     }}
                   >

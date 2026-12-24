@@ -43,7 +43,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
             defaultValue={initialEmail}
             type="email"
             disabled
-            className="field-input opacity-50 cursor-not-allowed"
+            className="field-input cursor-not-allowed"
           />
         </Field>
       </Section>
@@ -122,7 +122,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
         type="submit"
         disabled={pending}
         className="px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60 transition-opacity"
-        style={{ background: "var(--color-accent)", color: "#fff" }}
+        style={{ background: "var(--color-accent-strong)", color: "#fff" }}
       >
         {pending ? "Saving…" : "Save settings"}
       </button>
@@ -141,9 +141,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <label className="block text-xs mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{label}</label>
+    <label className="block">
+      <span className="block text-xs mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

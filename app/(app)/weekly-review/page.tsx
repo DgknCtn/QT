@@ -1,3 +1,4 @@
+import { tint } from "@/lib/tint";
 import { BrokerWeek } from "./broker-week";
 import { CommitmentNote } from "@/components/commitment-note";
 import { lastCommitment } from "@/lib/journal/last-commitment";
@@ -13,13 +14,13 @@ import { ReviewForm } from "./review-form";
 import { formatUsd } from "@/lib/money";
 
 const GRADE_COLORS: Record<string, string> = {
-  A_PLUS: "#34c97e", B: "#6366f1", C: "#f59e0b", RULE_BREAK: "#ef4444", UNREVIEWED: "#6b7280",
+  A_PLUS: "var(--color-success)", B: "var(--color-accent)", C: "var(--color-warning)", RULE_BREAK: "var(--color-danger)", UNREVIEWED: "var(--color-text-muted)",
 };
 const RESULT_COLORS: Record<string, string> = {
-  WIN: "#34c97e", LOSS: "#ef4444", BE: "#f59e0b", PARTIAL: "#6366f1",
+  WIN: "var(--color-success)", LOSS: "var(--color-danger)", BE: "var(--color-warning)", PARTIAL: "var(--color-accent)",
 };
 const RATING_COLORS: Record<number, string> = {
-  1: "#ef4444", 2: "#f97316", 3: "#f59e0b", 4: "#84cc16", 5: "#34c97e",
+  1: "var(--color-danger)", 2: "var(--color-risk-warning)", 3: "var(--color-warning)", 4: "var(--color-success)", 5: "var(--color-success)",
 };
 
 export default async function WeeklyReviewPage({
@@ -93,16 +94,16 @@ export default async function WeeklyReviewPage({
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Haftalık Review</h1>
           <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
             {formatDay(weekStart, "d MMM", { locale: tr })} – {formatDay(weekEnd, "d MMM yyyy", { locale: tr })}
-            {isCurrentWeek && <span className="ml-2 px-1.5 py-0.5 rounded text-xs" style={{ background: "rgba(99,102,241,0.15)", color: "var(--color-accent)" }}>Bu hafta</span>}
+            {isCurrentWeek && <span className="ml-2 px-1.5 py-0.5 rounded text-xs" style={{ background: tint("var(--color-accent)", 8), color: "var(--color-accent)" }}>Bu hafta</span>}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <Link href={prevLink}
+          <Link href={prevLink} aria-label="Önceki hafta"
             className="p-2 rounded-lg border transition-colors"
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)", background: "var(--color-bg-elevated)" }}>
             <ChevronLeft size={14} />
           </Link>
-          <Link href={nextLink}
+          <Link href={nextLink} aria-label="Sonraki hafta"
             className="p-2 rounded-lg border transition-colors"
             style={{
               borderColor: "var(--color-bg-border)",
@@ -138,7 +139,7 @@ export default async function WeeklyReviewPage({
           {netPnl !== 0 && (
             <div className="rounded-xl border p-3 text-center" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
               <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Net P&L</p>
-              <p className="text-2xl font-black" style={{ color: netPnl >= 0 ? "#34c97e" : "#ef4444" }}>
+              <p className="text-2xl font-black" style={{ color: netPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                 {formatUsd(netPnl, { decimals: 0, signed: true })}
               </p>
             </div>
@@ -152,11 +153,11 @@ export default async function WeeklyReviewPage({
               <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Process Grade</p>
               {Object.entries(gradeCounts).map(([grade, count]) => (
                 <div key={grade} className="flex items-center gap-2">
-                  <span className="text-xs font-bold w-20" style={{ color: GRADE_COLORS[grade] ?? "#6b7280" }}>
+                  <span className="text-xs font-bold w-20" style={{ color: GRADE_COLORS[grade] ?? "var(--color-text-muted)" }}>
                     {grade.replace("_", "+")}
                   </span>
                   <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(count / taken.length) * 100}%`, background: GRADE_COLORS[grade] ?? "#6b7280" }} />
+                    <div className="h-full rounded-full" style={{ width: `${(count / taken.length) * 100}%`, background: GRADE_COLORS[grade] ?? "var(--color-text-muted)" }} />
                   </div>
                   <span className="text-xs w-4 text-right" style={{ color: "var(--color-text-muted)" }}>{count}</span>
                 </div>
@@ -170,16 +171,16 @@ export default async function WeeklyReviewPage({
               <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Otomatik Özet</p>
               <ul className="space-y-1.5 text-xs" style={{ color: "var(--color-text-secondary)" }}>
                 {bestTrade && (
-                  <li>🏆 En iyi: <span style={{ color: "var(--color-text-primary)" }}>{bestTrade.instrument} {bestTrade.setupType?.replace(/_/g, " ")}</span> <span style={{ color: "#34c97e" }}>+{(bestTrade.rResult ?? 0).toFixed(1)}R</span></li>
+                  <li>🏆 En iyi: <span style={{ color: "var(--color-text-primary)" }}>{bestTrade.instrument} {bestTrade.setupType?.replace(/_/g, " ")}</span> <span style={{ color: "var(--color-success)" }}>+{(bestTrade.rResult ?? 0).toFixed(1)}R</span></li>
                 )}
                 {worstTrade && (worstTrade.rResult ?? 0) < 0 && (
-                  <li>⚠️ En kötü: <span style={{ color: "var(--color-text-primary)" }}>{worstTrade.instrument} {worstTrade.setupType?.replace(/_/g, " ")}</span> <span style={{ color: "#ef4444" }}>{(worstTrade.rResult ?? 0).toFixed(1)}R</span></li>
+                  <li>⚠️ En kötü: <span style={{ color: "var(--color-text-primary)" }}>{worstTrade.instrument} {worstTrade.setupType?.replace(/_/g, " ")}</span> <span style={{ color: "var(--color-danger)" }}>{(worstTrade.rResult ?? 0).toFixed(1)}R</span></li>
                 )}
                 {topMistake && (
-                  <li>🔁 En çok tekrar eden hata: <span style={{ color: "#ef4444" }}>{topMistake[0]}</span> ({topMistake[1]}x)</li>
+                  <li>🔁 En çok tekrar eden hata: <span style={{ color: "var(--color-danger)" }}>{topMistake[0]}</span> ({topMistake[1]}x)</li>
                 )}
                 {adherencePct != null && (
-                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "#34c97e" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{taken.length} trade)</li>
+                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "var(--color-success)" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{taken.length} trade)</li>
                 )}
               </ul>
             </div>
@@ -203,30 +204,30 @@ export default async function WeeklyReviewPage({
                           {formatDay(t.date, "EEE dd", { locale: tr })}
                         </span>
                         <span className="text-xs font-bold"
-                          style={{ color: t.direction === "LONG" ? "#34c97e" : "#ef4444" }}>
+                          style={{ color: t.direction === "LONG" ? "var(--color-success)" : "var(--color-danger)" }}>
                           {t.direction?.slice(0, 1)}
                         </span>
                         <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>{t.instrument}</span>
                         {mistakeCount > 0 && (
-                          <span className="text-xs px-1 rounded" style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+                          <span className="text-xs px-1 rounded" style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>
                             {mistakeCount} hata
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
                         {t.processGrade && (
-                          <span className="text-xs font-bold" style={{ color: GRADE_COLORS[t.processGrade] ?? "#6b7280" }}>
+                          <span className="text-xs font-bold" style={{ color: GRADE_COLORS[t.processGrade] ?? "var(--color-text-muted)" }}>
                             {t.processGrade.replace("_", "+")}
                           </span>
                         )}
                         {t.rResult != null && (
-                          <span className="text-xs font-mono" style={{ color: t.rResult >= 0 ? "#34c97e" : "#ef4444" }}>
+                          <span className="text-xs font-mono" style={{ color: t.rResult >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                             {t.rResult >= 0 ? "+" : ""}{t.rResult.toFixed(1)}R
                           </span>
                         )}
                         {t.result && (
                           <span className="text-xs px-1.5 py-0.5 rounded font-bold"
-                            style={{ background: `${RESULT_COLORS[t.result] ?? "#6b7280"}20`, color: RESULT_COLORS[t.result] ?? "#6b7280" }}>
+                            style={{ background: tint(RESULT_COLORS[t.result] ?? "var(--color-text-muted)", 13), color: RESULT_COLORS[t.result] ?? "var(--color-text-muted)" }}>
                             {t.result}
                           </span>
                         )}
@@ -249,7 +250,7 @@ export default async function WeeklyReviewPage({
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>Yansıma & Notlar</h2>
             {existing && (
-              <span className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.1)", color: "#34c97e" }}>
+              <span className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.1)", color: "var(--color-success)" }}>
                 Kaydedilmiş review var
               </span>
             )}

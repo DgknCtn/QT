@@ -111,7 +111,7 @@ export async function BrokerLogPage({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <StatCard
               label="Net P&L"
-              value={`${fee.net >= 0 ? "+" : ""}$${fee.net.toFixed(2)}`}
+              value={formatUsd(fee.net, { signed: true })}
               valueColor={fee.net >= 0 ? "var(--color-success)" : "var(--color-danger)"}
               sub={`${totalCount} pozisyon${approxCount > 0 ? ` · yaklaşık, ${approxCount} tanesinde maliyet eksik` : ""}`}
             />
@@ -136,7 +136,7 @@ export async function BrokerLogPage({
             ) : (
               <StatCard
                 label="Ödenen fee"
-                value={`$${fee.fees.toFixed(2)}`}
+                value={formatUsd(fee.fees)}
                 valueColor="var(--color-warning)"
                 sub={
                   fee.feeRatio != null
@@ -184,7 +184,7 @@ export async function BrokerLogPage({
                       {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} pozisyon
                     </span>
                     <span className="text-xs font-mono font-semibold" style={{ color: dayNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-                      {dayNet >= 0 ? "+" : ""}${dayNet.toFixed(2)}
+                      {formatUsd(dayNet, { signed: true })}
                     </span>
                   </div>
                   <div className="overflow-x-auto">
@@ -286,7 +286,7 @@ function CostBreakdown({
             />
           </div>
           <span className="text-xs font-mono font-semibold w-24 text-right" style={{ color: r.color }}>
-            {r.value >= 0 ? "+" : ""}${r.value.toFixed(2)}
+            {formatUsd(r.value, { signed: true })}
           </span>
         </div>
       ))}

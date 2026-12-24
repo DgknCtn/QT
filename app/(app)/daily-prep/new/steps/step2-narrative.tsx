@@ -31,7 +31,7 @@ function ChipRow({ values, selected, onSelect }: { values: string[]; selected: s
           onClick={() => onSelect(v)}
           className="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors"
           style={{
-            background: selected === v ? "var(--color-accent)" : "var(--color-bg-surface)",
+            background: selected === v ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
             borderColor: selected === v ? "var(--color-accent)" : "var(--color-bg-border)",
             color: selected === v ? "#fff" : "var(--color-text-secondary)",
           }}
@@ -71,19 +71,19 @@ export function BiasPicker({ data, update }: Props) {
 
       {/* Bias explanation */}
       <div>
-        <label className="step-label">
+        <label className="block"><span className="step-label">
           Bias Explanation
           {(data.htfBias === "LONG" || data.htfBias === "SHORT") && (
             <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
           )}
-        </label>
+        </span>
         <textarea
           value={data.htfBiasExplanation}
           onChange={(e) => update({ htfBiasExplanation: e.target.value })}
           rows={2}
           placeholder="Why is this the bias? HTF context, liquidity taken, narrative…"
           className="field-input resize-none"
-        />
+        /></label>
         {(data.htfBias === "LONG" || data.htfBias === "SHORT") && !data.htfBiasExplanation && (
           <p className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
             Bias without explanation is incomplete. Define where price is being delivered.
@@ -111,7 +111,7 @@ export function Step2Narrative({ data, update }: Props) {
               onClick={() => update({ mainLiquidityTarget: t })}
               className="px-2.5 py-1 rounded-md text-xs border transition-colors"
               style={{
-                background: data.mainLiquidityTarget === t ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: data.mainLiquidityTarget === t ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: data.mainLiquidityTarget === t ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: data.mainLiquidityTarget === t ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -121,7 +121,7 @@ export function Step2Narrative({ data, update }: Props) {
           ))}
         </div>
         {data.mainLiquidityTarget === "CUSTOM" && (
-          <input
+          <input aria-label="Describe custom target"
             type="text"
             value={data.customLiqTarget}
             onChange={(e) => update({ customLiqTarget: e.target.value })}

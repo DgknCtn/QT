@@ -74,7 +74,7 @@ export default async function LessonViewerPage({ params }: { params: Promise<{ i
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{lesson.title}</h1>
         </div>
         {isDone && (
-          <span className="flex items-center gap-1 text-xs font-medium shrink-0" style={{ color: "#34c97e" }}>
+          <span className="flex items-center gap-1 text-xs font-medium shrink-0" style={{ color: "var(--color-success)" }}>
             <CheckCircle2 size={14} /> Tamamlandı
           </span>
         )}
@@ -137,7 +137,7 @@ export default async function LessonViewerPage({ params }: { params: Promise<{ i
           <form action={markLessonComplete.bind(null, lid)}>
             <button type="submit"
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium"
-              style={{ background: "rgba(52,201,126,0.15)", color: "#34c97e" }}>
+              style={{ background: "rgba(52,201,126,0.15)", color: "var(--color-success)" }}>
               <CheckCircle2 size={15} /> Tamamlandı Olarak İşaretle
             </button>
           </form>

@@ -26,7 +26,7 @@ export function DayFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input
+      <input aria-label="Başlangıç tarihi"
         type="date"
         value={dateFrom}
         onChange={(e) => {
@@ -37,7 +37,7 @@ export function DayFilters({
         style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)", color: "var(--color-text-primary)" }}
       />
       <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>—</span>
-      <input
+      <input aria-label="Bitiş tarihi"
         type="date"
         value={dateTo}
         onChange={(e) => {
@@ -58,7 +58,7 @@ export function DayFilters({
             }}
             className="text-xs font-bold px-2 py-1.5 rounded-lg border"
             style={{
-              background: instrument === i ? "var(--color-accent)" : "var(--color-bg-elevated)",
+              background: instrument === i ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
               borderColor: "var(--color-bg-border)",
               color: instrument === i ? "#fff" : "var(--color-text-secondary)",
             }}
