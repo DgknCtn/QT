@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "QT" },
   icons: {
-    icon: "/qtlogo.png",
-    apple: "/qtlogo.png",
+    icon: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
   },
 };
 

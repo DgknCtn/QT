@@ -1,11 +1,11 @@
 "use client";
 
+import { DEFAULT_PREFS, type NotifPrefs } from "@/lib/notifications/reminders";
+import { showNotification } from "@/lib/notifications/show";
 import { useMemo, useState } from "react";
 import { useIsHydrated, useStoredValue } from "@/lib/use-stored-value";
 import { Bell, CheckCircle } from "lucide-react";
 import {
-  type NotifPrefs,
-  DEFAULT_PREFS,
   PREFS_STORAGE_KEY,
   savePrefs,
 } from "@/components/notification-scheduler";
@@ -123,6 +123,38 @@ export function NotificationSettings() {
         )}
       </div>
 
+      <div className="space-y-2">
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.newsEnabled}
+            onChange={(e) => update({ newsEnabled: e.target.checked })}
+            className="w-3.5 h-3.5 rounded accent-blue-500"
+            disabled={permission !== "granted"}
+          />
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>Yüksek etkili habere 15 dakika kala</span>
+        </label>
+      </div>
+
+      <div className="space-y-2">
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.reviewEnabled}
+            onChange={(e) => update({ reviewEnabled: e.target.checked })}
+            className="w-3.5 h-3.5 rounded accent-blue-500"
+            disabled={permission !== "granted"}
+          />
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>İnceleme bekleyen işlem varsa</span>
+        </label>
+        {prefs.reviewEnabled && (
+          <label className="ml-6 block">
+            <span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
+            <input type="time" value={prefs.reviewTime} onChange={(e) => update({ reviewTime: e.target.value })} className="field-input w-32" />
+          </label>
+        )}
+      </div>
+
       {/* Weekly review reminder */}
       <div className="space-y-2">
         <label className="flex items-center gap-2.5 cursor-pointer">
@@ -177,10 +209,7 @@ export function NotificationSettings() {
           <button
             type="button"
             onClick={() => {
-              new Notification("QT — Test Bildirimi", {
-                body: "Bildirimler çalışıyor!",
-                icon: "/qtlogo.png",
-              });
+              void showNotification("QT: test bildirimi", "Bildirimler çalışıyor.", "/settings");
             }}
             className="px-3 py-2 rounded-lg text-sm border transition-colors"
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)" }}

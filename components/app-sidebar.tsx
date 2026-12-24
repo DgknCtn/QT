@@ -90,7 +90,7 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
         }}
       >
         <Image
-          src="/qtlogo.png"
+          src="/icon-192.png"
           alt="QT"
           width={28}
           height={28}
