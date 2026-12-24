@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { getDayByDate, getSignedUrlsForMessages } from "../../queries";
 import { MarketTimeline } from "@/components/market-research/market-timeline";
 import { AnalysisTypeBadge } from "@/components/market-research/analysis-type-badge";
@@ -38,7 +38,7 @@ export default async function MarketDayDetailPage({
           color: "var(--color-text-primary)",
         }}
       >
-        <span>{format(day.date, "d MMMM yyyy")}</span>
+        <span>{formatDay(day.date, "d MMMM yyyy")}</span>
         {instruments.map((i) => (
           <span key={i} style={{ color: "var(--color-text-muted)" }}>{i}</span>
         ))}
@@ -46,9 +46,9 @@ export default async function MarketDayDetailPage({
 
       <div className="rounded-xl border p-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
-          {format(day.date, "d MMMM yyyy")}
+          {formatDay(day.date, "d MMMM yyyy")}
         </h1>
-        <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>{format(day.date, "EEEE")}</p>
+        <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>{formatDay(day.date, "EEEE")}</p>
 
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {instruments.map((i) => (
@@ -58,7 +58,7 @@ export default async function MarketDayDetailPage({
           ))}
           {day.marketWeek && (
             <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-              Week of {format(day.marketWeek.weekStart, "d MMM")}
+              Week of {formatDay(day.marketWeek.weekStart, "d MMM")}
             </span>
           )}
         </div>

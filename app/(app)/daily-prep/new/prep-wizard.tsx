@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { ChevronDown, ChevronRight, CheckCircle2, Circle, AlertCircle, Clock, RotateCcw, Trash2 } from "lucide-react";
 import { useIsHydrated } from "@/lib/use-stored-value";
 import { usePrepDraft, prepDraftKey } from "@/lib/use-prep-draft";
+import { useClockTz } from "@/components/market-clock/clock-tz-context";
 import { computePrepAutoFill, describeAutoFill, type PrepAutoFill } from "@/lib/prep/clock-autofill";
 import { applyCarryOver, carriedFieldKeys, type PrepCarryOver } from "@/lib/prep/carry-over";
 import { Step1Market } from "./steps/step1-market";
@@ -14,6 +15,7 @@ import { Step5TrueOpens } from "./steps/step5-true-opens";
 import { Step6DFR } from "./steps/step6-dfr";
 import { Step7SSMT } from "./steps/step7-ssmt";
 import { Step8Confirmation } from "./steps/step8-confirmation";
+import type { GoContext } from "@/lib/prep/go-rules";
 import { Step9Entry } from "./steps/step9-entry";
 import { Step10GoNoGo } from "./steps/step10-gonogo";
 import { saveDailyPrep, updateDailyPrep, type CalendarEventItem, type TrueOpenLevel } from "./actions";
@@ -70,6 +72,7 @@ export function PrepWizard({
   carryOver = null,
   applyCarryOverOnLoad = false,
   trueOpenLevels = {},
+  goContext,
 }: {
   calendarEvents?: CalendarEventItem[];
   initialData?: PrepFormData;
@@ -79,6 +82,7 @@ export function PrepWizard({
   carryOver?: PrepCarryOver | null;
   applyCarryOverOnLoad?: boolean;
   trueOpenLevels?: Record<string, TrueOpenLevel[]>;
+  goContext: GoContext;
 }) {
   const isEdit = Boolean(prepId);
 
@@ -133,8 +137,11 @@ export function PrepWizard({
   // Mount'ta bir kez hesaplanır (her render'da hesaplansa dakika değiştikçe
   // zıplardı). Sunucuda `null`; `hydrated` kapısı sayesinde hidrasyon render'ı
   // da öneriyi kullanmaz, yani sunucu markup'ıyla çakışma olmaz.
-  const [clockSuggestion] = useState<PrepAutoFill | null>(() =>
-    typeof window === "undefined" ? null : computePrepAutoFill(new Date()),
+  const { market } = useClockTz();
+  const [openedAt] = useState(() => new Date());
+  const clockSuggestion = useMemo<PrepAutoFill | null>(
+    () => (typeof window === "undefined" ? null : computePrepAutoFill(openedAt, market)),
+    [openedAt, market],
   );
   const suggestion =
     !hydrated || isEdit || suggestionsOff || (draft && !draftHandled) ? null : clockSuggestion;
@@ -199,10 +206,12 @@ export function PrepWizard({
     setSaving(true);
     setError("");
     try {
-      if (prepId) {
-        await updateDailyPrep(prepId, effectiveData);
-      } else {
-        await saveDailyPrep(effectiveData);
+      const result = prepId
+        ? await updateDailyPrep(prepId, effectiveData)
+        : await saveDailyPrep(effectiveData);
+      if (!result.ok) {
+        setError(`GO kaydedilemez: ${result.blocks.join("; ")}`);
+        return;
       }
       // Kalıcı kayıt başarılı: taslak artık gereksiz, dönüşte sorulmasın.
       clearDraft();
@@ -373,7 +382,7 @@ export function PrepWizard({
                 {step.id === 7 && <Step7SSMT data={effectiveData} update={update} />}
                 {step.id === 8 && <Step8Confirmation data={effectiveData} update={update} />}
                 {step.id === 9 && <Step9Entry data={effectiveData} update={update} />}
-                {step.id === 10 && <Step10GoNoGo data={effectiveData} update={update} onSave={handleSave} saving={saving} />}
+                {step.id === 10 && <Step10GoNoGo goContext={goContext} data={effectiveData} update={update} onSave={handleSave} saving={saving} />}
               </div>
             )}
           </div>

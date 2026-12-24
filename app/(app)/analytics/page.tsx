@@ -1,6 +1,8 @@
+import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format, subDays, startOfMonth, startOfWeek } from "date-fns";
+import { addDaysToColumn, dayColumnKey, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
+import { MARKET_TIME_ZONE, startOfZonedDay, zonedParts } from "@/lib/time/trading-day";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { CumulativeRChart } from "./cumulative-r-chart";
@@ -25,7 +27,7 @@ type Trade = Awaited<ReturnType<typeof loadTrades>>[number];
 async function loadTrades(userId: string, since: Date | null) {
   return prisma.trade.findMany({
     where: { userId, ...(since ? { date: { gte: since } } : {}) },
-    orderBy: { date: "desc" },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     take: 5000,
     select: {
       id: true,
@@ -44,26 +46,15 @@ async function loadTrades(userId: string, since: Date | null) {
   });
 }
 
-function winRate(trades: Trade[]) {
-  const active = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  if (!active.length) return null;
-  return Math.round((active.filter((t) => t.result === "WIN").length / active.length) * 100);
-}
-
-function avgR(trades: Trade[]) {
-  const active = trades.filter((t) => t.rResult != null);
-  if (!active.length) return null;
-  return (active.reduce((s, t) => s + (t.rResult ?? 0), 0) / active.length).toFixed(2);
-}
-
 type Period = "all" | "week" | "month" | "30d" | "90d";
 
+/** First ET day of the period, as a calendar day column value. */
 function periodStart(period: Period): Date | null {
-  const now = new Date();
-  if (period === "week")  return startOfWeek(now, { weekStartsOn: 1 });
-  if (period === "month") return startOfMonth(now);
-  if (period === "30d")   return subDays(now, 30);
-  if (period === "90d")   return subDays(now, 90);
+  const today = tradingDateColumn(new Date());
+  if (period === "week")  return weekStartColumn(today);
+  if (period === "month") return addDaysToColumn(today, 1 - today.getUTCDate());
+  if (period === "30d")   return addDaysToColumn(today, -30);
+  if (period === "90d")   return addDaysToColumn(today, -90);
   return null;
 }
 
@@ -73,18 +64,6 @@ function groupBy<T>(arr: T[], key: (t: T) => string): Record<string, T[]> {
     (acc[k] ??= []).push(t);
     return acc;
   }, {});
-}
-
-function statsFor(trades: Trade[]) {
-  const active = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const wins = active.filter((t) => t.result === "WIN").length;
-  const wr = active.length ? Math.round((wins / active.length) * 100) : null;
-  const rTrades = trades.filter((t) => t.rResult != null);
-  const ar = rTrades.length
-    ? (rTrades.reduce((s, t) => s + (t.rResult ?? 0), 0) / rTrades.length).toFixed(1)
-    : null;
-  const totalPnl = trades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
-  return { count: active.length, wins, wr, ar, totalPnl };
 }
 
 // ─── components ────────────────────────────────────────────────────────────
@@ -125,7 +104,7 @@ export default async function AnalyticsPage({
   const [trades, brokerTrades] = await Promise.all([
     loadTrades(user.id, pStart),
     prisma.brokerTrade.findMany({
-      where: { userId: user.id, ...(pStart ? { exitTime: { gte: pStart } } : {}) },
+      where: { userId: user.id, ...(pStart ? { exitTime: { gte: startOfZonedDay(dayColumnKey(pStart), MARKET_TIME_ZONE) } } : {}) },
       // entryTime de cekiliyor: "kayiptan sonra acilan islem" olcumu acilis
       // anina bakmadan dogru olamaz (bkz. lib/risk/performance.ts).
       select: { netPnl: true, exitTime: true, entryTime: true },
@@ -153,11 +132,7 @@ export default async function AnalyticsPage({
   const ft = trades;
 
   // ── Overall stats (filtered) ──
-  const wr = winRate(ft);
-  const ar = avgR(ft);
-  const active = ft.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const totalR = ft.filter((t) => t.rResult != null).reduce((s, t) => s + (t.rResult ?? 0), 0);
-  const totalPnl = ft.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
+  const stats = journalStats(ft);
 
   // ── Cumulative R curve (chronological, filtered) ──
   const chronoTrades = [...ft].reverse();
@@ -166,7 +141,7 @@ export default async function AnalyticsPage({
   // The running total stays unrounded; only the emitted value is rounded, so
   // rounding never compounds across the curve.
   const rCurve = chronoTrades
-    .filter((t) => t.rResult != null)
+    .filter((t) => isTakenTrade(t) && t.rResult != null)
     .reduce<{ rows: { label: string; r: number; cumR: number }[]; cum: number }>(
       (acc, t, i) => {
         const cum = acc.cum + (t.rResult ?? 0);
@@ -185,21 +160,21 @@ export default async function AnalyticsPage({
 
   // ── Grade distribution (filtered) ──
   const gradeMap = { A_PLUS: 0, B: 0, C: 0, RULE_BREAK: 0, UNREVIEWED: 0 };
-  ft.forEach((t) => { if (t.processGrade) gradeMap[t.processGrade as keyof typeof gradeMap]++; });
+  ft.filter(isTakenTrade).forEach((t) => { if (t.processGrade) gradeMap[t.processGrade as keyof typeof gradeMap]++; });
 
   // ── Instrument breakdown (filtered) ──
   const byInstrument = groupBy(ft, (t) => t.instrument);
   const instrumentRows = Object.entries(byInstrument)
     .map(([instrument, ts]) => {
-      const s = statsFor(ts);
+      const s = journalStats(ts);
       return {
         instrument,
         count: ts.length,
         activeCount: s.count,
         wins: s.wins,
-        wr: s.wr,
-        ar: s.ar,
-        totalPnl: s.totalPnl,
+        wr: s.winRate,
+        ar: s.avgR?.toFixed(2) ?? null,
+        totalPnl: s.netPnl,
         longs: ts.filter((t) => t.direction === "LONG").length,
         shorts: ts.filter((t) => t.direction === "SHORT").length,
       };
@@ -208,15 +183,14 @@ export default async function AnalyticsPage({
 
 
   // ── P&L Heatmap (Feature 2) ──
-  const now = new Date();
-  const hmYear  = parseInt(sp.heatmapYear  ?? String(now.getFullYear()), 10);
-  const hmMonth = parseInt(sp.heatmapMonth ?? String(now.getMonth() + 1), 10);
+  const now = zonedParts(new Date(), MARKET_TIME_ZONE);
+  const hmYear  = parseInt(sp.heatmapYear  ?? String(now.y), 10);
+  const hmMonth = parseInt(sp.heatmapMonth ?? String(now.mo), 10);
 
   const heatmapDays: Record<string, { pnl: number; count: number; trades: { id: string; instrument: string; direction: string | null; result: string | null; pnlCurrency: number | null; rResult: number | null; session: string | null }[] }> = {};
   trades.forEach((t) => {
-    const d = new Date(t.date);
-    if (d.getFullYear() === hmYear && d.getMonth() + 1 === hmMonth) {
-      const key = format(d, "yyyy-MM-dd");
+    const key = dayColumnKey(t.date);
+    if (key.startsWith(`${hmYear}-${String(hmMonth).padStart(2, "0")}-`)) {
       if (!heatmapDays[key]) heatmapDays[key] = { pnl: 0, count: 0, trades: [] };
       heatmapDays[key].pnl   += t.pnlCurrency ?? 0;
       heatmapDays[key].count += 1;
@@ -238,7 +212,7 @@ export default async function AnalyticsPage({
   const nextHmDate = new Date(hmYear, hmMonth, 1);
   const prevHmLink = `/analytics?heatmapYear=${prevHmDate.getFullYear()}&heatmapMonth=${prevHmDate.getMonth() + 1}`;
   const nextHmLink = `/analytics?heatmapYear=${nextHmDate.getFullYear()}&heatmapMonth=${nextHmDate.getMonth() + 1}`;
-  const isCurrentMonth = hmYear === now.getFullYear() && hmMonth === now.getMonth() + 1;
+  const isCurrentMonth = hmYear === now.y && hmMonth === now.mo;
 
 
   const monthNames = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -302,9 +276,9 @@ export default async function AnalyticsPage({
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Win Rate" value={wr != null ? `${wr}%` : null} sub={`${active.length} trade`} />
-        <StatCard label="Avg R" value={ar} sub={`Toplam: ${totalR >= 0 ? "+" : ""}${totalR.toFixed(1)}R`} />
-        <StatCard label="Net P&L" value={formatUsd(totalPnl, { decimals: 0, signed: true })} sub={`${ft.length} toplam trade`} />
+        <StatCard label="Win Rate" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} trade`} />
+        <StatCard label="Avg R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
+        <StatCard label="Net P&L" value={formatUsd(stats.netPnl, { decimals: 0, signed: true })} sub={`${ft.length} kayıt`} />
         <StatCard
           label="Max Drawdown"
           value={rCurve.length > 0 ? `${mdd.toFixed(1)}R` : null}

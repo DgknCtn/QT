@@ -136,7 +136,7 @@ export default async function LevelsPage() {
                     {/* Validity */}
                     <td className="px-4 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>
                       {l.dateValidFrom || l.dateValidTo
-                        ? `${l.dateValidFrom ? l.dateValidFrom.toLocaleDateString("tr-TR", { day:"2-digit", month:"short" }) : "–"} → ${l.dateValidTo ? l.dateValidTo.toLocaleDateString("tr-TR", { day:"2-digit", month:"short" }) : "∞"}`
+                        ? `${l.dateValidFrom ? l.dateValidFrom.toLocaleDateString("tr-TR", { timeZone: "UTC", day:"2-digit", month:"short" }) : "–"} → ${l.dateValidTo ? l.dateValidTo.toLocaleDateString("tr-TR", { timeZone: "UTC", day:"2-digit", month:"short" }) : "∞"}`
                         : "—"}
                     </td>
                     {/* Notes */}

@@ -1,3 +1,5 @@
+import { isTakenTrade } from "./stats";
+
 /**
  * Süreç puanı — tek kaynak.
  *
@@ -18,9 +20,9 @@
  */
 
 export type ProcessScore = {
-  /** Geriye dönük uyumlu toplam. */
-  score: number;
-  grade: "A_PLUS" | "B" | "C" | "RULE_BREAK";
+  /** Geriye dönük uyumlu toplam. Gerçek bir işlem yoksa null. */
+  score: number | null;
+  grade: "A_PLUS" | "B" | "C" | "RULE_BREAK" | "UNREVIEWED";
   /** Kaydın ne kadar eksiksiz doldurulduğu (0–5). Karar kalitesi DEĞİL. */
   completeness: number;
   /** Kurallara uyumun net etkisi. Ceza aldıysa negatif olabilir. */
@@ -51,6 +53,11 @@ export function computeProcessScore(
   if (mistakeTags.includes("News ignored")) compliance -= 3;
   if (mistakeTags.includes("No HTF narrative")) compliance -= 2;
   if (mistakeTags.includes("Wrong TF alignment")) compliance -= 2;
+
+  // NO_TRADE ve MISSED birer kayıttır, işlem değil: stop'ları olmadığı için
+  // kural ihlali sayılmamalı. Eski kayıtların notu toplu değiştirilmez.
+  if (typeof form.result === "string" && form.result !== "" && !isTakenTrade({ result: form.result }))
+    return { score: null, grade: "UNREVIEWED", completeness, compliance: 0 };
 
   const score = completeness + compliance;
 

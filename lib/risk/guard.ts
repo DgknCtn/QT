@@ -11,7 +11,7 @@
  * (Daily Prep), girdikten sonrakini hiç. Burası o boşluk.
  */
 
-import { tradingDayKey } from "@/lib/time/trading-day";
+import { isSameTradingDay, tradingDayKey } from "@/lib/time/trading-day";
 
 export type GuardTrade = {
   entryTime: Date;
@@ -33,6 +33,8 @@ export type GuardState = {
   todayPnl: number;
   /** Bugün kapanan pozisyon sayısı. */
   todayCount: number;
+  /** Sonucu bilinmeyen (netPnl boş) bugünkü pozisyonlar; toplam bunlar kadar belirsiz. */
+  unknownPnlCount: number;
   /** Günün sonundan geriye doğru kesintisiz kayıp serisi. */
   consecutiveLosses: number;
   /** Limite kalan mesafe (USD). Kural kapalıysa null. */
@@ -78,9 +80,11 @@ export function computeGuardState(
   const todayPnl = todays.reduce((s, t) => s + (t.netPnl ?? 0), 0);
 
   // Seri günün sonundan geriye sayılır; ilk kayıp olmayan işlemde durur.
+  // Sonucu bilinmeyen işlem atlanır: kayıp sayılmaz ama seriyi de bitirmez.
+  const known = todays.filter((t) => t.netPnl != null);
   let consecutiveLosses = 0;
-  for (let i = todays.length - 1; i >= 0; i--) {
-    if ((todays[i].netPnl ?? 0) < 0) consecutiveLosses++;
+  for (let i = known.length - 1; i >= 0; i--) {
+    if (known[i].netPnl! < 0) consecutiveLosses++;
     else break;
   }
 
@@ -98,6 +102,7 @@ export function computeGuardState(
   return {
     todayPnl,
     todayCount: todays.length,
+    unknownPnlCount: todays.length - known.length,
     consecutiveLosses,
     remainingUsd: lossLimit === null ? null : Math.max(0, lossLimit - lossSoFar),
     usedRatio: lossLimit === null ? null : Math.min(1, lossSoFar / lossLimit),
@@ -105,4 +110,31 @@ export function computeGuardState(
     shouldStop: breaches.length > 0,
     disabled: lossLimit === null && streakLimit === null,
   };
+}
+
+/**
+ * Panelin ve GO kapısının baktığı tek durum:
+ *
+ *   ERROR    — veri alınamadı; hiçbir şey söylenemez.
+ *   DISABLED — kullanıcı limit koymamış.
+ *   STOPPED  — bir kural aşıldı. Eksik veri bunu geri almaz.
+ *   STALE    — veri bugünü kapsamıyor; bugünkü risk bilinmiyor.
+ *   WARNING  — limite yaklaşıldı ya da bazı sonuçlar bilinmiyor.
+ *   OPEN     — veri bugünü kapsıyor ve kurallar içinde. Yeşil yalnızca bu.
+ */
+export type GuardStatus = "ERROR" | "DISABLED" | "STOPPED" | "STALE" | "WARNING" | "OPEN";
+
+/** Günlük limitin bu kadarı kullanılınca uyarı başlar. */
+const WARNING_RATIO = 0.6;
+
+export function guardStatus(
+  state: GuardState,
+  { failed, coveredUntil, now }: { failed: boolean; coveredUntil: Date | null; now: Date }
+): GuardStatus {
+  if (failed) return "ERROR";
+  if (state.disabled) return "DISABLED";
+  if (state.shouldStop) return "STOPPED";
+  if (!coveredUntil || !isSameTradingDay(coveredUntil, now)) return "STALE";
+  if (state.unknownPnlCount > 0 || (state.usedRatio ?? 0) >= WARNING_RATIO) return "WARNING";
+  return "OPEN";
 }

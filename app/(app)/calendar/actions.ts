@@ -1,5 +1,7 @@
 "use server";
 
+import { MARKET_TIME_ZONE } from "@/lib/time/trading-day";
+import { zonedInputToUtc } from "@/lib/time/format";
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import {
@@ -37,7 +39,7 @@ export async function saveEvent(form: FormData): Promise<void> {
 
   const date = requiredString(form, "date", "Tarih");
   const time = requiredString(form, "time", "Saat");
-  const dateTime = new Date(`${date}T${time}:00`);
+  const dateTime = zonedInputToUtc(date, time, MARKET_TIME_ZONE);
   if (Number.isNaN(dateTime.getTime())) {
     throw new FormValidationError(`Tarih/saat geçersiz: "${date} ${time}".`);
   }

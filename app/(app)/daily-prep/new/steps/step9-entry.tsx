@@ -1,5 +1,6 @@
 "use client";
 
+import { planRewardToRisk } from "@/lib/prep/go-rules";
 import type { PrepFormData } from "../types";
 
 const ENTRY_MODELS = [
@@ -32,17 +33,8 @@ function upd(data: PrepFormData, update: Props["update"], field: string, value: 
 export function Step9Entry({ data, update }: Props) {
   const entry = data.entry;
 
-  // Calculate RR
-  let rrDisplay = "—";
-  if (entry.entryPrice && entry.stopPrice && entry.tp1) {
-    const e = parseFloat(entry.entryPrice);
-    const s = parseFloat(entry.stopPrice);
-    const t = parseFloat(entry.tp1);
-    if (s !== e && t !== e) {
-      const rr = Math.abs(t - e) / Math.abs(s - e);
-      rrDisplay = `1:${rr.toFixed(1)}`;
-    }
-  }
+  const rr = planRewardToRisk(data);
+  const rrDisplay = rr === null ? "—" : rr === "invalid" ? "Geçersiz plan" : `1:${rr.toFixed(1)}`;
 
   // Warn if no stop
   const noStop = !entry.stopPrice;

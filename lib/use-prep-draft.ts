@@ -19,7 +19,8 @@ import type { PrepFormData } from "@/app/(app)/daily-prep/new/types";
  * (aynı sekmedeki dinleyicilere haber vermesi için).
  */
 
-const DRAFT_VERSION = 1;
+// 2: event times switched from server (UTC) to ET; older drafts would be misread.
+const DRAFT_VERSION = 2;
 /** Bundan eski taslak yok sayılır: geçmiş bir seansın fiyatları bugüne sızmasın. */
 const MAX_AGE_MS = 36 * 60 * 60 * 1000;
 const DEBOUNCE_MS = 800;

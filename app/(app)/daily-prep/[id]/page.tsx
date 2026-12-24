@@ -1,8 +1,8 @@
+import { formatDay } from "@/lib/time/format";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
 import { ArrowLeft, Pencil, CheckCircle2, XCircle, Clock, AlertCircle, MinusCircle } from "lucide-react";
 
 const SESSION_LABEL: Record<string, string> = {
@@ -56,7 +56,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
         </Link>
         <div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {format(new Date(prep.date), "EEEE, MMMM d, yyyy")}
+            {formatDay(prep.date, "EEEE, MMMM d, yyyy")}
           </p>
           <h2 className="text-base font-semibold" style={{ color: "var(--color-text-primary)" }}>
             {prep.triad?.replace(/_/g, " ")} · {SESSION_LABEL[prep.session] ?? prep.session}

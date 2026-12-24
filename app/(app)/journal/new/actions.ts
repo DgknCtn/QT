@@ -1,5 +1,6 @@
 "use server";
 
+import { replaceTradeTags } from "@/lib/journal/trade-tags";
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
@@ -62,34 +63,19 @@ export async function saveTrade(
     },
   });
 
-  // Save tags
-  const allTags = [
-    ...mistakeTags.map((name) => ({ name, category: "MISTAKE" as const })),
-    ...positiveTags.map((name) => ({ name, category: "POSITIVE" as const })),
-  ];
+  await replaceTradeTags(tx, userId, trade.id, { mistakes: mistakeTags, positives: positiveTags });
 
-  for (const { name, category } of allTags) {
-    const tag = await tx.tag.upsert({
-      where: { userId_name: { userId, name } },
-      update: {},
-      create: { userId, name, category },
-    });
-    await tx.tradeTag.create({ data: { tradeId: trade.id, tagId: tag.id } });
-  }
-
-  // Save screenshots
-  for (const [i, { type }] of screenshots.entries()) {
-    await tx.screenshot.create({
-      data: {
+  await tx.screenshot.createMany({
+      data: screenshots.map(({ type }, i) => ({
         userId,
         tradeId: trade.id,
         fileUrl: screenshotPaths[i],
         screenshotType: type as "HTF_CONTEXT" | "ENTRY" | "EXIT" | "MISSED_SETUP" | "REVIEW",
-      },
+      })),
     });
-  }
   });
 
   revalidatePath("/journal");
   revalidatePath("/dashboard");
+  revalidatePath("/analytics");
 }

@@ -11,6 +11,8 @@ import {
   type QIndex,
   type SessionInfo,
 } from "@/lib/market-clock/quarters";
+import { futuresStatus, type ClockMarket } from "@/lib/market-clock/calendar";
+import { formatInZone } from "@/lib/time/format";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -56,8 +58,11 @@ export interface MarketClockState {
   sessionRemainingLabel: string;
   nextSessionName: string;
 
-  // Market open/closed (weekend)
+  // Futures hours, holidays included; crypto is never closed
+  market: ClockMarket;
   marketClosed: boolean;
+  /** Closed only for the daily hour between two sessions. */
+  dailyBreak: boolean;
   marketStatusLabel: string;
 
   // TR offset from ET in hours (7 in summer EDT, 8 in winter EST)
@@ -102,8 +107,8 @@ function getWeekOfMonth(date: Date): number {
   return Math.ceil((dayOfMonth - mondayOffset + 1) / 7);
 }
 
-/** Exported for tests: pure function of (instant, display timezone). */
-export function computeState(now: Date, displayTz: DisplayTz): MarketClockState {
+/** Pure function of (instant, display timezone, market). */
+export function computeState(now: Date, displayTz: DisplayTz, market: ClockMarket = "futures"): MarketClockState {
   const et = getEtParts(now);
   const etTotalMinutes = et.h * 60 + et.min;
 
@@ -163,29 +168,21 @@ export function computeState(now: Date, displayTz: DisplayTz): MarketClockState 
   const weekQ = dow === 5 ? 4 : dow === 6 || dow === 0 ? 0 : dow;
   const weekLabel = DOW_NAMES[dow] ?? "?";
 
-  // ── Market açık/kapalı (hafta sonu): Cuma 18:00 ET → Pazar 18:00 ET ──
-  const marketClosed =
-    dow === 6 ||                                 // Cumartesi (tüm gün)
-    (dow === 5 && etTotalMinutes >= 18 * 60) ||  // Cuma 18:00 sonrası
-    (dow === 0 && etTotalMinutes < 18 * 60);     // Pazar 18:00 öncesi
-
-  // Açılışa kalan süre — Pazar 18:00 ET
-  let marketStatusLabel = "Hafta sonu · Market kapalı";
-  let marketReopenLabel = "";
-  if (marketClosed) {
-    const reopenMin = dow === 0
-      ? 18 * 60 - etTotalMinutes
-      : (7 - dow) * 24 * 60 + 18 * 60 - etTotalMinutes; // Cuma/Cumartesi
-    if (reopenMin >= 24 * 60) {
-      const d = Math.floor(reopenMin / (24 * 60));
-      const h = Math.floor((reopenMin % (24 * 60)) / 60);
-      marketReopenLabel = h > 0 ? `${d}g ${h}sa` : `${d}g`;
-    } else {
-      const h = Math.floor(reopenMin / 60);
-      const m = reopenMin % 60;
-      marketReopenLabel = h > 0 ? `${h}sa ${m}dk` : `${m}dk`;
-    }
-    marketStatusLabel = `Market kapalı · Açılışa ${marketReopenLabel} (Paz 18:00 ET)`;
+  // ── Futures açık/kapalı: kural lib/market-clock/calendar.ts içinde ──
+  const futures = market === "futures" ? futuresStatus(now) : null;
+  const marketClosed = futures !== null && !futures.open;
+  let marketStatusLabel = "";
+  if (futures?.reopensAt) {
+    const reopenMin = Math.ceil((futures.reopensAt.getTime() - now.getTime()) / 60_000);
+    const d = Math.floor(reopenMin / (24 * 60));
+    const h = Math.floor((reopenMin % (24 * 60)) / 60);
+    const m = reopenMin % 60;
+    const wait = d > 0 ? (h > 0 ? `${d}g ${h}sa` : `${d}g`) : h > 0 ? `${h}sa ${m}dk` : `${m}dk`;
+    const DAYS_TR = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    const opens = Number(formatInZone(futures.reopensAt, "America/New_York", "i")) % 7;
+    marketStatusLabel = `Futures kapalı: ${futures.reason} · Açılışa ${wait} (${DAYS_TR[opens]} 18:00 ET)`;
+  } else if (futures && !futures.holidaysKnown) {
+    marketStatusLabel = "Bu tarih için tatil takvimi yok";
   }
 
   // ── Remaining time calculations ──
@@ -275,7 +272,9 @@ export function computeState(now: Date, displayTz: DisplayTz): MarketClockState 
     sessionRemainingLabel,
     nextSessionName,
     tzOffsetHours,
+    market,
     marketClosed,
+    dailyBreak: futures?.dailyBreak ?? false,
     marketStatusLabel,
   };
 }
@@ -285,8 +284,8 @@ export function computeState(now: Date, displayTz: DisplayTz): MarketClockState 
 /** Stand-in date used for the server render and the first client render. */
 const PREHYDRATION_DATE = new Date(0);
 
-export function useMarketClock(): MarketClockState & { toggleTz: () => void; ready: boolean } {
-  const { displayTz, toggleTz } = useClockTz();
+export function useMarketClock(): MarketClockState & { toggleTz: () => void; setMarket: (m: ClockMarket) => void; ready: boolean } {
+  const { displayTz, toggleTz, market, setMarket } = useClockTz();
   const [now, setNow] = useState<Date | null>(null);
 
   // Tick every second. The clock only starts after mount: the server render and
@@ -301,9 +300,9 @@ export function useMarketClock(): MarketClockState & { toggleTz: () => void; rea
   }, []);
 
   // Derived on each render, so switching timezone updates without waiting a tick.
-  const state = computeState(now ?? PREHYDRATION_DATE, displayTz);
+  const state = computeState(now ?? PREHYDRATION_DATE, displayTz, market);
 
   // Consumers must withhold every time-dependent value (text *and* attributes
   // such as `title`) until this is true.
-  return { ...state, ready: now !== null, toggleTz };
+  return { ...state, ready: now !== null, toggleTz, setMarket };
 }

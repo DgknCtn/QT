@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { TradeForm } from "./trade-form";
-import { format } from "date-fns";
+import { formatEt } from "@/lib/time/format";
 
 export default async function NewTradePage() {
   const supabase = await createClient();
@@ -20,7 +20,7 @@ export default async function NewTradePage() {
   return (
     <div className="max-w-2xl mx-auto">
       <p className="text-xs mb-5" style={{ color: "var(--color-text-muted)" }}>
-        {format(new Date(), "EEEE, MMMM d, yyyy")}
+        {formatEt(new Date(), "EEEE, MMMM d, yyyy")}
       </p>
       <TradeForm userId={user!.id} recentPreps={recentPreps} />
     </div>

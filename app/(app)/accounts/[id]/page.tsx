@@ -1,3 +1,4 @@
+import { MARKET_TIME_ZONE } from "@/lib/time/trading-day";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -10,7 +11,7 @@ function fmt$(n: number) {
   return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function fmtDate(d: Date) {
-  return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric", timeZone: MARKET_TIME_ZONE });
 }
 
 export default async function AccountDetailPage({ params }: { params: Promise<{ id: string }> }) {

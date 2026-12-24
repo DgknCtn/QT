@@ -97,7 +97,7 @@ export default async function DailyPrepPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span style={{ color: "var(--color-text-primary)" }}>
-                          {new Date(prep.date).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" })}
+                          {new Date(prep.date).toLocaleDateString("tr-TR", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" })}
                         </span>
                         {prep.isDraft && (
                           <span className="text-xs px-1.5 py-0.5 rounded"

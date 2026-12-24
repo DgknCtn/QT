@@ -3,17 +3,23 @@
 import { prisma } from "@/lib/prisma";
 import { ensureUser, requireUserId } from "@/lib/auth";
 import { economicEventScope } from "@/lib/economic-events";
-import { tradingDayRange } from "@/lib/time/trading-day";
+import { formatEt, tradingDateColumn } from "@/lib/time/format";
+import { MARKET_TIME_ZONE, endOfZonedDay, startOfZonedDay } from "@/lib/time/trading-day";
 import type { PrepFormData } from "./types";
 import type { PrepCarryOver } from "@/lib/prep/carry-over";
-import { assertDecisionAllowed } from "@/lib/prep/go-rules";
+import { decisionBlocks } from "@/lib/prep/go-rules";
+import { loadGoContext } from "@/lib/prep/load-go-context";
 import type { LevelType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 export type CalendarEventItem = {
   id: string;
   eventName: string;
+  /** ET wall time, the zone the whole prep is written in. */
   timeStr: string;
+  dateTime: string;
+  noTradeBeforeMinutes: number | null;
+  noTradeAfterMinutes: number | null;
   currency: string;
   impact: string;
   userRiskTag: string | null;
@@ -25,11 +31,12 @@ export type CalendarEventItem = {
  * herhangi biri başkasının id'sini geçip onun takvim kayıtlarını okuyabiliyordu.
  * Kimlik artık oturumdan türetiliyor; her iki çağıran da zaten oturumdaydı.
  */
-export async function getCalendarEventsForDate(date: Date): Promise<CalendarEventItem[]> {
+export async function getCalendarEventsForDate(dayKey: string): Promise<CalendarEventItem[]> {
   const userId = await requireUserId();
   // Haberin hangi gune dustugu piyasa gunune gore belirlenir; `setHours`
   // sunucunun saat dilimine bagliydi ve DST gecislerinde ayrica kayiyordu.
-  const { start, end } = tradingDayRange(date);
+  const start = startOfZonedDay(dayKey, MARKET_TIME_ZONE);
+  const end = endOfZonedDay(dayKey, MARKET_TIME_ZONE);
 
   const events = await prisma.economicEvent.findMany({
     where: { ...economicEventScope(userId), dateTime: { gte: start, lte: end } },
@@ -39,7 +46,10 @@ export async function getCalendarEventsForDate(date: Date): Promise<CalendarEven
   return events.map((e) => ({
     id: e.id,
     eventName: e.eventName,
-    timeStr: e.dateTime.toTimeString().slice(0, 5),
+    timeStr: formatEt(e.dateTime, "HH:mm"),
+    dateTime: e.dateTime.toISOString(),
+    noTradeBeforeMinutes: e.noTradeBeforeMinutes,
+    noTradeAfterMinutes: e.noTradeAfterMinutes,
     currency: e.currency,
     impact: e.impact,
     userRiskTag: e.userRiskTag ?? null,
@@ -173,14 +183,25 @@ function computeCompletionScore(data: PrepFormData): number {
   return Math.min(score, 100);
 }
 
-export async function updateDailyPrep(prepId: string, data: PrepFormData): Promise<void> {
+/** `blocks` says why the server refused the decision; nothing was saved then. */
+export type SavePrepResult = { ok: true } | { ok: false; blocks: string[] };
+
+export async function updateDailyPrep(prepId: string, data: PrepFormData): Promise<SavePrepResult> {
   // Derive userId from the authenticated session, not a client-supplied argument.
   const userId = await requireUserId();
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
   // state'te kaliyor, ayrica "use server" action'i dogrudan cagrilabiliyor.
-  if (data.goNoGoStatus) assertDecisionAllowed(data, data.goNoGoStatus);
+  const existing = await prisma.dailyPrep.findFirst({
+    where: { id: prepId, userId },
+    select: { date: true, goNoGoStatus: true },
+  });
+  if (!existing) throw new Error("Prep not found");
+  if (data.goNoGoStatus) {
+    const blocks = decisionBlocks(data, data.goNoGoStatus, await loadGoContext(userId, existing));
+    if (blocks.length > 0) return { ok: false, blocks };
+  }
 
   const completionScore = computeCompletionScore(data);
 
@@ -225,22 +246,26 @@ export async function updateDailyPrep(prepId: string, data: PrepFormData): Promi
   revalidatePath("/daily-prep");
   revalidatePath("/dashboard");
   revalidatePath(`/daily-prep/${prepId}`);
+  return { ok: true };
 }
 
-export async function saveDailyPrep(data: PrepFormData): Promise<void> {
+export async function saveDailyPrep(data: PrepFormData): Promise<SavePrepResult> {
   const { id: userId } = await ensureUser();
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
   // state'te kaliyor, ayrica "use server" action'i dogrudan cagrilabiliyor.
-  if (data.goNoGoStatus) assertDecisionAllowed(data, data.goNoGoStatus);
+  if (data.goNoGoStatus) {
+    const blocks = decisionBlocks(data, data.goNoGoStatus, await loadGoContext(userId));
+    if (blocks.length > 0) return { ok: false, blocks };
+  }
 
   const completionScore = computeCompletionScore(data);
 
   await prisma.dailyPrep.create({
     data: {
       userId,
-      date: new Date(),
+      date: tradingDateColumn(new Date()),
       session: e(data.session) ?? "NY_AM",
       marketGroup: e(data.marketGroup) ?? "INDICES",
       triad: e(data.triad) ?? "NQ_ES_YM",
@@ -278,4 +303,5 @@ export async function saveDailyPrep(data: PrepFormData): Promise<void> {
 
   revalidatePath("/daily-prep");
   revalidatePath("/dashboard");
+  return { ok: true };
 }

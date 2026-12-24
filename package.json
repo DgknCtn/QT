@@ -14,6 +14,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-dialog": "^1.1.16",
     "@supabase/ssr": "^0.12.0",

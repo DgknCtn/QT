@@ -1,8 +1,10 @@
+import { ZonedTime } from "@/components/zoned-time";
+import { MARKET_TIME_ZONE, zonedParts } from "@/lib/time/trading-day";
+import { formatInZone, tradingDateColumn } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { economicEventScope } from "@/lib/economic-events";
 import Link from "next/link";
-import { format } from "date-fns";
 import { tradingDayRange } from "@/lib/time/trading-day";
 import {
   TrendingUp,
@@ -12,80 +14,45 @@ import {
 import { MarketClockPanel } from "@/components/market-clock/market-clock-panel";
 import { GoNoGoBadge } from "@/components/ui-kit/badge";
 import { RiskGuardPanel } from "@/components/risk/risk-guard-panel";
-import { computeGuardState } from "@/lib/risk/guard";
+import { loadGuard } from "@/lib/risk/load-guard";
 import { formatUsd } from "@/lib/money";
-import { tracked, failed } from "@/lib/data-quality";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const greeting = getGreeting();
-
   const now = new Date();
+  const zone: string = user?.user_metadata?.timezone ?? MARKET_TIME_ZONE;
+  const greeting = getGreeting(zonedParts(now, zone).h);
+
   // Gun siniri piyasa gunune (ET) gore. `startOfDay` sunucunun saat dilimini
   // kullaniyordu: sunucu UTC'de, kullanici UTC+3'te, piyasa ET'de oldugu icin
   // ayni islem uc farkli "bugun"e dusebiliyordu.
   const { start: todayStart, end: todayEnd } = tradingDayRange(now);
+  // `@db.Date` columns hold a calendar day, not a moment inside that range.
+  const todayColumn = tradingDateColumn(now);
 
   const [
     todayPrep,
     todayTrades,
     todayEvents,
-    guardTrades,
-    limits,
+    guard,
   ] = user
     ? await Promise.all([
         prisma.dailyPrep.findFirst({
-          where: { userId: user.id, date: { gte: todayStart, lte: todayEnd } },
+          where: { userId: user.id, date: todayColumn },
           orderBy: { createdAt: "desc" },
         }).catch(() => null),
         prisma.trade.findMany({
-          where: { userId: user.id, date: { gte: todayStart, lte: todayEnd }, result: { notIn: ["NO_TRADE", "MISSED"] } },
+          where: { userId: user.id, date: todayColumn, result: { notIn: ["NO_TRADE", "MISSED"] } },
           select: { pnlCurrency: true },
         }).catch(() => []),
         prisma.economicEvent.findMany({
           where: { ...economicEventScope(user.id), dateTime: { gte: todayStart, lte: todayEnd } },
           orderBy: { dateTime: "asc" },
         }).catch(() => []),
-        // Risk Guard gerçek broker P&L'ine bakar, manuel günlüğe değil:
-        // durma kararı gerçekleşen zarara göre verilmeli.
-        // Risk Guard'in verisi hata yutmadan geliyor: "islem yok" ile
-        // "veri alinamadi" ayni sey degil ve ikincisinde panel guvenli
-        // durum gostermemeli.
-        tracked(
-          prisma.brokerTrade.findMany({
-            where: { userId: user.id, exitTime: { gte: todayStart, lte: todayEnd } },
-            select: { entryTime: true, exitTime: true, netPnl: true },
-          }),
-          [] as { entryTime: Date; exitTime: Date; netPnl: number | null }[],
-        ),
-        prisma.user.findUnique({
-          where: { id: user.id },
-          select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true },
-        }).catch(() => null),
+        loadGuard(user.id, now),
       ])
-    : [null, [], [], failed<{ entryTime: Date; exitTime: Date; netPnl: number | null }[]>([]), null];
-
-  // Risk panelinin kapsadigi son an. CSV ile beslenen veride son import'tan
-  // sonraki islemler sistemde yok; kullanici neye baktigini bilmeli.
-  const lastImported = user
-    ? await prisma.brokerTrade
-        .findFirst({
-          where: { userId: user.id },
-          orderBy: { exitTime: "desc" },
-          select: { exitTime: true },
-        })
-        .catch(() => null)
-    : null;
-
-  const guardState = computeGuardState(
-    guardTrades.value,
-    {
-      dailyLossLimitUsd: limits?.dailyLossLimitUsd ?? 0,
-      maxConsecutiveLosses: limits?.maxConsecutiveLosses ?? 0,
-    },
-    now
-  );
+    : [null, [], [], null];
 
   const todayPnl = todayTrades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
   const hasTodayTrades = todayTrades.length > 0;
@@ -94,16 +61,12 @@ export default async function DashboardPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <RiskGuardPanel
-        state={guardState}
-        dataStatus={guardTrades.status}
-        coveredUntil={lastImported?.exitTime ?? null}
-      />
+      {guard && <RiskGuardPanel {...guard} />}
 
       {/* Header */}
       <div>
         <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {format(now, "EEEE, MMMM d, yyyy")}
+          {formatInZone(now, zone, "EEEE, MMMM d, yyyy")}
         </p>
         <h2 className="text-xl font-semibold" style={{ color: "var(--color-text-primary)" }}>
           {greeting}, {user?.user_metadata?.name || user?.email?.split("@")[0] || "Trader"}
@@ -124,7 +87,7 @@ export default async function DashboardPage() {
             <div className="flex flex-wrap gap-2">
               {highRiskEvents.map((ev) => (
                 <span key={ev.id} className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
-                  {format(new Date(ev.dateTime), "HH:mm")} · {ev.currency} {ev.eventName}
+                  <ZonedTime at={ev.dateTime} /> · {ev.currency} {ev.eventName}
                 </span>
               ))}
             </div>
@@ -189,8 +152,8 @@ export default async function DashboardPage() {
                 const isRisky = ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(ev.userRiskTag ?? "") || ev.impact === "HIGH";
                 return (
                   <div key={ev.id} className="flex items-center gap-2">
-                    <span className="text-xs font-mono w-10 flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
-                      {format(new Date(ev.dateTime), "HH:mm")}
+                    <span className="text-xs font-mono w-16 flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
+                      <ZonedTime at={ev.dateTime} />
                     </span>
                     {isRisky && <Ban size={10} style={{ color: "var(--color-danger)" }} />}
                     <span className="text-xs truncate" style={{ color: isRisky ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
@@ -226,8 +189,7 @@ export default async function DashboardPage() {
   );
 }
 
-function getGreeting() {
-  const h = new Date().getHours();
+function getGreeting(h: number) {
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   return "Good evening";

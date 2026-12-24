@@ -10,10 +10,14 @@ do $$ declare t record; begin
   end loop;
 end $$;
 
-revoke all on all tables in schema public from anon, authenticated;
-
-revoke all on all sequences in schema public from anon, authenticated;
-
-alter default privileges in schema public revoke all on tables from anon, authenticated;
-
-alter default privileges in schema public revoke all on sequences from anon, authenticated;
+-- anon and authenticated exist on Supabase only, not on the plain Postgres that
+-- CI and Prisma's shadow database use.
+do $$ begin
+  if exists (select from pg_roles where rolname = 'anon')
+     and exists (select from pg_roles where rolname = 'authenticated') then
+    revoke all on all tables in schema public from anon, authenticated;
+    revoke all on all sequences in schema public from anon, authenticated;
+    alter default privileges in schema public revoke all on tables from anon, authenticated;
+    alter default privileges in schema public revoke all on sequences from anon, authenticated;
+  end if;
+end $$;

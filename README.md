@@ -34,24 +34,33 @@ npm run dev          # http://localhost:3000
 | Değişken | Ne işe yarar |
 | --- | --- |
 | `DATABASE_URL` | Postgres bağlantısı (Supabase pooler). Prisma runtime bunu kullanır. |
-| `DIRECT_URL` | Havuzsuz doğrudan bağlantı. Şema işlemleri (`db push`) bunu kullanır. |
+| `DIRECT_URL` | Havuzsuz doğrudan bağlantı. Şema işlemleri (`migrate`) bunu kullanır. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL'i. Tarayıcıya gider. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon anahtarı. Tarayıcıya gider. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sunucu tarafı yönetim işlemleri. **Asla** istemciye sızmamalı. |
 
 ### Veritabanı
 
-Şema `prisma/schema.prisma`. Proje versiyonlanmış migration geçmişi tutmuyor,
-`prisma db push` kullanıyor:
+Şema `prisma/schema.prisma`, değişiklikleri `prisma/migrations` altında sırayla
+durur. `prisma db push` kullanma: geçmişe yazmaz, CI şema ile migration'ların
+ayrıştığını görünce hata verir.
 
 ```bash
-npx prisma db push       # şemayı veritabanına uygula
-npx prisma studio        # veriyi görsel incele
+npx prisma migrate deploy   # bekleyen migration'ları uygula
+npx prisma migrate status   # neyin uygulandığını göster
 ```
 
-> Bu, tek geliştiricili geliştirme için pratik ama **production için eksik**:
-> geri alma yolu ve değişiklik geçmişi yok. Çok kullanıcılı yayına geçmeden
-> önce `prisma migrate` akışına taşınması gerekir.
+Yeni bir değişiklik için `schema.prisma` düzenlenir, SQL'i üretilir ve okunur:
+
+```bash
+npx prisma migrate diff --from-migrations prisma/migrations \
+  --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$SHADOW_URL" --script
+```
+
+`SHADOW_URL` boş, geçici bir Postgres olmalı; üretim adresi **asla** verilmez.
+Yeni tablo ekleyen migration, o tabloda RLS'i de açmalıdır.
+
+Üretimde sıra: yedek al, SQL'i gözden geçir, `migrate deploy`, sonra yeni kodu yayınla.
 
 ## İçe aktarma (CSV)
 
@@ -100,7 +109,6 @@ npm run build
 
 Devralacak kişinin bilmesi gerekenler — bunlar repoda **yok**:
 
-- Versiyonlanmış migration geçmişi ve rollback yaklaşımı (yukarıya bakınız).
 - Staging / production ortam ayrımı.
 - Yedekleme ve geri yükleme tatbikatı.
 - Hata takibi ve başarısız import alarmı.

@@ -1,3 +1,4 @@
+import type { ClockMarket } from "@/lib/market-clock/calendar";
 import { computeState } from "@/components/market-clock/use-market-clock";
 import type { Session, WeeklyCycle, DailyCycle, QuarterCycle } from "@prisma/client";
 
@@ -82,14 +83,15 @@ function quarterFromIndex(index: number): QuarterCycle | null {
   return QUARTERS[index] ?? null;
 }
 
-export function computePrepAutoFill(now: Date): PrepAutoFill {
-  const state = computeState(now, "ET");
+export function computePrepAutoFill(now: Date, market: ClockMarket = "futures"): PrepAutoFill {
+  const state = computeState(now, "ET", market);
 
-  if (state.marketClosed) {
+  // The daily hour between sessions still belongs to the day being planned.
+  if (state.marketClosed && !state.dailyBreak) {
     return {
       ...NOTHING,
       marketClosed: true,
-      note: "Market kapalı — otomatik doldurma yapılmadı. Alanları elle seç.",
+      note: "Futures kapalı — otomatik doldurma yapılmadı. Alanları elle seç.",
     };
   }
 

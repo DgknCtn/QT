@@ -1,29 +1,9 @@
 import { z } from "zod";
+import { parseNumberInput, stopSideError } from "@/lib/risk/plan-geometry";
 
 /** Validates the risk-critical numeric integrity of a trade form.
  * Only enforces rules when the relevant fields are present — empty optional
  * fields are allowed (e.g. NO_TRADE / MISSED rows, or partial drafts). */
-
-/** Alan gercekten bos mu (opsiyonel ve girilmemis). */
-const EMPTY = Symbol("empty");
-
-/**
- * Form degerini sayiya cevirir.
- *
- * Onemli ayrim: **bos alan** ile **gecersiz deger** ayni sey degil. Eskiden
- * ikisi de `null` oluyordu, yani `"abc"` ve `"100abc"` sessizce "girilmemis"
- * sayilip kabul ediliyordu — risk-kritik bir formda bir stop fiyatinin
- * kaybolmasi demek. Bos -> EMPTY, gecersiz -> NaN, gecerli -> sayi.
- */
-function numFromForm(v: unknown): number | typeof EMPTY | null {
-  if (v === undefined || v === null || (typeof v === "string" && v.trim() === "")) return EMPTY;
-  if (typeof v === "number") return Number.isFinite(v) ? v : null;
-  const raw = String(v).trim();
-  // parseFloat "100abc"i 100 olarak okur; tam sayisal olmayan girdi reddedilir.
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(raw)) return null;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : null;
-}
 
 // `.optional()` matters: without it a *missing* key fails with zod's internal
 // "expected nonoptional, received undefined" message, which contradicts the
@@ -31,11 +11,8 @@ function numFromForm(v: unknown): number | typeof EMPTY | null {
 const num = z
   .unknown()
   .optional()
-  .transform(numFromForm)
-  .refine((n) => n !== null, "Geçersiz sayı")
-  // Dogrulamadan sonra EMPTY'yi null'a indiriyoruz: asagidaki kurallar
-  // "deger yok" halini zaten null olarak ele aliyor.
-  .transform((n) => (n === EMPTY ? null : (n as number)));
+  .transform(parseNumberInput)
+  .refine((n) => !Number.isNaN(n), "Geçersiz sayı");
 
 const tradeIntegritySchema = z
   .object({
@@ -57,10 +34,10 @@ const tradeIntegritySchema = z
 
     // Direction-based stop integrity (only when both prices present)
     if (d.entryPrice !== null && d.stopPrice !== null && d.entryPrice !== d.stopPrice) {
-      if (d.direction === "LONG" && d.stopPrice >= d.entryPrice)
-        ctx.addIssue({ code: "custom", message: "LONG işlemde stop, girişin altında olmalı", path: ["stopPrice"] });
-      if (d.direction === "SHORT" && d.stopPrice <= d.entryPrice)
-        ctx.addIssue({ code: "custom", message: "SHORT işlemde stop, girişin üstünde olmalı", path: ["stopPrice"] });
+      if (d.direction === "LONG" || d.direction === "SHORT") {
+        const message = stopSideError(d.direction, d.entryPrice, d.stopPrice);
+        if (message) ctx.addIssue({ code: "custom", message, path: ["stopPrice"] });
+      }
     }
   });
 

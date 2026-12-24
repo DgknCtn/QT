@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { ZonedTime } from "@/components/zoned-time";
 import { AnalysisTypeBadge } from "./analysis-type-badge";
 import { ImageGallery, type GalleryImage } from "./image-gallery";
 import { HighlightText } from "./highlight-text";
@@ -45,7 +45,7 @@ export function MarketMessageCard({
           className="text-xs font-mono tabular-nums shrink-0"
           style={{ color: "var(--color-text-muted)", minWidth: 40 }}
         >
-          {format(message.timestamp, "HH:mm")}
+          <ZonedTime at={message.timestamp} />
         </span>
         <span
           className="text-sm"
