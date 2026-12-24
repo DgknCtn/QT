@@ -1,3 +1,5 @@
+import { nextStep, type NextStep } from "@/lib/dashboard/next-step";
+import { loadReviewQueue } from "@/lib/journal/load-review-queue";
 import { ZonedTime } from "@/components/zoned-time";
 import { MARKET_TIME_ZONE, zonedParts } from "@/lib/time/trading-day";
 import { formatInZone, tradingDateColumn } from "@/lib/time/format";
@@ -9,6 +11,7 @@ import { tradingDayRange } from "@/lib/time/trading-day";
 import {
   TrendingUp,
   AlertTriangle,
+  ArrowRight,
   Ban,
 } from "lucide-react";
 import { MarketClockPanel } from "@/components/market-clock/market-clock-panel";
@@ -33,17 +36,19 @@ export default async function DashboardPage() {
 
   const [
     todayPrep,
-    todayTrades,
+    manualTrades,
     todayEvents,
     guard,
+    waiting,
   ] = user
     ? await Promise.all([
         prisma.dailyPrep.findFirst({
           where: { userId: user.id, date: todayColumn },
           orderBy: { createdAt: "desc" },
         }).catch(() => null),
+        // Entries tied to a position are already in the exchange figure.
         prisma.trade.findMany({
-          where: { userId: user.id, date: todayColumn, result: { notIn: ["NO_TRADE", "MISSED"] } },
+          where: { userId: user.id, date: todayColumn, brokerTrades: { none: {} }, result: { notIn: ["NO_TRADE", "MISSED"] } },
           select: { pnlCurrency: true },
         }).catch(() => []),
         prisma.economicEvent.findMany({
@@ -51,16 +56,22 @@ export default async function DashboardPage() {
           orderBy: { dateTime: "asc" },
         }).catch(() => []),
         loadGuard(user.id, now),
+        loadReviewQueue(user.id, { now }).then((q) => q.length, () => 0),
       ])
-    : [null, [], [], null];
+    : [null, [], [], null, 0];
 
-  const todayPnl = todayTrades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
-  const hasTodayTrades = todayTrades.length > 0;
+  const manualPnl = manualTrades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
+  const step = guard && nextStep({
+    guardStatus: guard.status,
+    prep: todayPrep && { id: todayPrep.id, decision: todayPrep.goNoGoStatus },
+    waiting,
+  });
 
   const highRiskEvents = todayEvents.filter((e) => ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(e.userRiskTag ?? "") || e.impact === "HIGH");
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
+      {step && <NextStepCard step={step} />}
       {guard && <RiskGuardPanel {...guard} />}
 
       {/* Header */}
@@ -105,7 +116,7 @@ export default async function DashboardPage() {
             {todayPrep ? (todayPrep.goNoGoStatus ?? "—") : "—"}
           </p>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {todayPrep ? (todayPrep.htfBias ?? "No bias") : "Not started"}
+            {todayPrep ? (todayPrep.htfBias ?? "No bias") : <Link href="/daily-prep/new" style={{ color: "var(--color-accent)" }}>Hazırlığa başla →</Link>}
           </p>
         </div>
 
@@ -130,7 +141,7 @@ export default async function DashboardPage() {
           ) : (
             <>
               <p className="text-2xl font-bold mb-1" style={{ color: "var(--color-text-muted)" }}>—</p>
-              <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>No daily prep yet</p>
+              <Link href="/daily-prep/new" className="text-xs" style={{ color: "var(--color-accent)" }}>Bias&apos;ı yaz →</Link>
             </>
           )}
         </div>
@@ -173,13 +184,29 @@ export default async function DashboardPage() {
 
         {/* Today's P&L */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs mb-1 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Today&apos;s P&amp;L</p>
-          <p className="text-2xl font-bold" style={{ color: hasTodayTrades ? (todayPnl > 0 ? "#34c97e" : todayPnl < 0 ? "#ef4444" : "var(--color-text-primary)") : "var(--color-text-muted)" }}>
-            {hasTodayTrades ? formatUsd(todayPnl, { decimals: 0, signed: true }) : "—"}
-          </p>
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-            {hasTodayTrades ? `${todayTrades.length} trade` : "no trades today"}
-          </p>
+          <p className="text-xs mb-1 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&amp;L</p>
+          {guard && guard.status !== "ERROR" && guard.state.todayCount > 0 ? (
+            <>
+              <p className="text-2xl font-bold" style={{ color: pnlColor(guard.state.todayPnl) }}>
+                {formatUsd(guard.state.todayPnl, { signed: true })}
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>Borsa · {guard.state.todayCount} işlem</p>
+            </>
+          ) : (
+            <>
+              <p className="text-2xl font-bold" style={{ color: "var(--color-text-muted)" }}>—</p>
+              {guard?.status === "ERROR"
+                ? <p className="text-xs" style={{ color: "var(--color-warning)" }}>Borsa verisi alınamadı</p>
+                : guard?.status === "STALE"
+                  ? <Link href="/trade-log" className="text-xs" style={{ color: "var(--color-accent)" }}>CSV yükle →</Link>
+                  : <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Borsadan gelen işlem yok</p>}
+            </>
+          )}
+          {manualTrades.length > 0 && (
+            <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
+              Manuel: {formatUsd(manualPnl, { signed: true })} · {manualTrades.length} işlem
+            </p>
+          )}
         </div>
       </div>
 
@@ -187,6 +214,28 @@ export default async function DashboardPage() {
       <MarketClockPanel />
     </div>
   );
+}
+
+function pnlColor(n: number) {
+  return n > 0 ? "var(--color-success)" : n < 0 ? "var(--color-danger)" : "var(--color-text-primary)";
+}
+
+function NextStepCard({ step }: { step: NextStep }) {
+  const body = (
+    <>
+      <span>
+        <span className="block text-xs" style={{ color: "var(--color-text-muted)" }}>Şimdi ne yapmalıyım?</span>
+        <span className="block text-lg font-semibold mt-0.5" style={{ color: "var(--color-text-primary)" }}>{step.title}</span>
+        <span className="block text-xs mt-0.5" style={{ color: "var(--color-text-secondary)" }}>{step.detail}</span>
+      </span>
+      {step.href && <ArrowRight size={18} aria-hidden="true" style={{ color: "var(--color-accent)" }} />}
+    </>
+  );
+  const className = "flex items-center justify-between gap-3 rounded-xl border px-5 py-4";
+  const style = { background: "var(--color-bg-elevated)", borderColor: "var(--color-accent)" };
+  return step.href
+    ? <Link href={step.href} className={className} style={style}>{body}</Link>
+    : <div className={className} style={style}>{body}</div>;
 }
 
 function getGreeting(h: number) {

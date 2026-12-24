@@ -1,3 +1,4 @@
+import { SMALL_SAMPLE } from "@/lib/broker/edge";
 import { StatCard } from "@/components/ui-kit/stat-card";
 import type { Performance } from "@/lib/risk/performance";
 import type { computeAfterLoss } from "@/lib/risk/performance";
@@ -108,6 +109,7 @@ export function DiagnosticsPanel({
         <div
           className="rounded-xl border px-4 py-3 flex flex-col gap-1"
           style={{
+            opacity: afterLoss.count < SMALL_SAMPLE ? 0.6 : 1,
             background: afterLoss.avgAfterLoss < afterLoss.avgOverall
               ? "rgba(245,158,11,0.08)"
               : "var(--color-bg-elevated)",
@@ -117,7 +119,7 @@ export function DiagnosticsPanel({
           }}
         >
           <span className="text-xs font-semibold" style={{ color: "var(--color-warning)" }}>
-            Büyük kayıptan sonra ne oluyor
+            Büyük kayıptan sonra ne oluyor{afterLoss.count < SMALL_SAMPLE && " · az örnek"}
           </span>
           <p className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
             ${afterLoss.threshold} üstü bir kayıp gerçekleştikten sonraki{" "}
@@ -129,7 +131,7 @@ export function DiagnosticsPanel({
             {afterLoss.ratio != null && afterLoss.ratio > 1.5 && (
               <>
                 {" "}Yaklaşık <strong>{afterLoss.ratio.toFixed(1)} kat</strong> kötü
-                {afterLoss.count >= 20
+                {afterLoss.count >= SMALL_SAMPLE
                   ? " — zararın hangi setup'ta değil, hangi anda girdiğinle ilgili olduğuna işaret ediyor."
                   : ` — ancak ${afterLoss.count} işlem bir kalıp için az; eğilim olarak izle.`}
               </>

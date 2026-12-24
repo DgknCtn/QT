@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Upload, Loader2, AlertTriangle } from "lucide-react";
 import { commitImport } from "./actions";
@@ -187,6 +188,7 @@ export function ImportUploader({
       {result && (
         <p className="text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
           {result.imported} trade içe aktarıldı{result.skipped > 0 ? `, ${result.skipped} zaten kayıtlı olduğu için atlandı` : ""}{result.replaced > 0 ? `, ${result.replaced} eski pozisyon yenilendi` : ""}.
+          {result.imported > 0 && <>{" "}<Link href="/journal/review" style={{ color: "var(--color-accent)" }}>Şimdi incele →</Link></>}
         </p>
       )}
 

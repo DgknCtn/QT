@@ -4,32 +4,23 @@ import Link from "next/link";
 import { useTransition } from "react";
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Trophy } from "lucide-react";
 import { deleteAccount, advancePhase } from "./actions";
-import type { FundedAccount, EquityLog } from "@prisma/client";
+import type { DrawdownMode } from "@prisma/client";
+import type { LoadedFundedAccount } from "@/lib/funded/load-accounts";
+import { formatUsd } from "@/lib/money";
 import { ProgressBar } from "@/components/ui-kit/progress-bar";
 
+const DRAWDOWN_LABELS: Record<DrawdownMode, string> = { STATIC: "sabit", TRAILING: "trailing", EOD: "gün sonu" };
+
 interface Props {
-  account: FundedAccount & { equityLogs: EquityLog[] };
-  todayPnl: number | null;
+  account: LoadedFundedAccount;
 }
 
-export function AccountCard({ account, todayPnl }: Props) {
+export function AccountCard({ account }: Props) {
   const [pending, startTransition] = useTransition();
 
-  const profit   = account.currentEquity - account.startingBalance;
-  const profitPct = (profit / account.startingBalance) * 100;
-  const drawdown  = Math.min(profit, 0);
-  const drawdownAbs = Math.abs(Math.min(drawdown, 0));
-
-  const todayLoss = todayPnl !== null && todayPnl < 0 ? Math.abs(todayPnl) : 0;
-
-  // Phase calculations
-  const phase1Target = account.startingBalance * 0.09;
-  const phase1Done = profitPct >= 9;
-
-  const p2Base = account.phase2StartBalance ?? account.currentEquity;
-  const phase2Profit = account.currentEquity - p2Base;
-  const phase2Target = p2Base * 0.04;
-  const phase2Done = account.phase === 2 && phase2Profit / p2Base * 100 >= 4;
+  const { state } = account;
+  const { profit } = state;
+  const profitPct = (profit / account.base) * 100;
 
   const STATUS_COLORS: Record<string, string> = {
     ACTIVE: "#34c97e", PASSED: "#6366f1", FAILED: "#ef4444", REVIEW: "#f59e0b",
@@ -37,8 +28,8 @@ export function AccountCard({ account, todayPnl }: Props) {
   const statusColor = STATUS_COLORS[account.status] ?? "#5a5a6a";
 
   // Warn at 70% of daily limit, 70% of total drawdown limit
-  const dailyUsedPct  = account.maxDailyLoss  > 0 ? todayLoss    / account.maxDailyLoss  : 0;
-  const totalUsedPct  = account.maxTotalLoss   > 0 ? drawdownAbs  / account.maxTotalLoss  : 0;
+  const dailyUsedPct = account.maxDailyLoss > 0 ? state.dayLoss / account.maxDailyLoss : 0;
+  const totalUsedPct = account.maxTotalLoss > 0 ? state.drawdownUsed / account.maxTotalLoss : 0;
   const isWarning     = dailyUsedPct >= 0.7 || totalUsedPct >= 0.7;
   const isAtRisk      = dailyUsedPct >= 0.9 || totalUsedPct >= 0.9;
 
@@ -69,7 +60,7 @@ export function AccountCard({ account, todayPnl }: Props) {
         </div>
         <div className="text-right">
           <p className="text-2xl font-mono font-bold" style={{ color: "var(--color-text-primary)" }}>
-            ${account.currentEquity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ${state.equity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </p>
           <p className="text-sm flex items-center justify-end gap-1 mt-0.5" style={{ color: profit >= 0 ? "#34c97e" : "#ef4444" }}>
             {profit >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
@@ -105,64 +96,59 @@ export function AccountCard({ account, todayPnl }: Props) {
 
       {/* Risk meters */}
       <div className="space-y-3">
-        {/* Phase progress */}
-        {account.phase === 1 && (
+        {account.phase < 3 && (
           <div>
             <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-              <span>Phase 1 Hedefi (%9)</span>
-              <span style={{ color: phase1Done ? "#34c97e" : "var(--color-text-secondary)" }}>
-                {profit >= 0 ? "+" : ""}${profit.toFixed(0)} / ${phase1Target.toFixed(0)}{phase1Done && " ✓"}
+              <span>Phase {account.phase} hedefi</span>
+              <span style={{ color: profit >= account.profitTarget ? "#34c97e" : "var(--color-text-secondary)" }}>
+                {formatUsd(profit, { decimals: 0, signed: true })} / {formatUsd(account.profitTarget, { decimals: 0 })}
               </span>
             </div>
-            <ProgressBar value={Math.max(profit, 0)} max={phase1Target} color="#34c97e" />
+            <ProgressBar value={Math.max(profit, 0)} max={account.profitTarget} color="#34c97e" />
+            <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
+              {account.minTradingDays != null && `İşlem günü ${state.tradingDays}/${account.minTradingDays}`}
+              {account.minTradingDays != null && account.consistencyPct != null && " · "}
+              {account.consistencyPct != null && `En iyi gün kârın ${state.bestDayPct == null ? "—" : `%${state.bestDayPct.toFixed(0)}`} kadarı, sınır %${account.consistencyPct}`}
+            </p>
           </div>
         )}
-        {account.phase === 2 && (
-          <div>
-            <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-              <span>Phase 2 Hedefi (%4)</span>
-              <span style={{ color: phase2Done ? "#34c97e" : "var(--color-text-secondary)" }}>
-                {phase2Profit >= 0 ? "+" : ""}${phase2Profit.toFixed(0)} / ${phase2Target.toFixed(0)}{phase2Done && " ✓"}
-              </span>
-            </div>
-            <ProgressBar value={Math.max(phase2Profit, 0)} max={phase2Target} color="#34c97e" />
-          </div>
-        )}
-
-        {/* Profit Target */}
-        <div>
-          <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-            <span>Profit Hedefi</span>
-            <span style={{ color: profit >= account.profitTarget ? "#34c97e" : "var(--color-text-secondary)" }}>
-              {profit >= 0 ? "+" : ""}${profit.toFixed(0)} / ${account.profitTarget.toFixed(0)}
-              {profit >= account.profitTarget && " ✓"}
-            </span>
-          </div>
-          <ProgressBar value={Math.max(profit, 0)} max={account.profitTarget} color="#34c97e" />
-        </div>
 
         {/* Daily Loss */}
         <div>
           <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
             <span>Bugünkü Kayıp</span>
-            <span style={{ color: todayLoss >= account.maxDailyLoss * 0.8 ? "#ef4444" : "var(--color-text-secondary)" }}>
-              ${todayLoss.toFixed(0)} / ${account.maxDailyLoss.toFixed(0)} limitten
+            <span style={{ color: state.dayLoss >= account.maxDailyLoss * 0.8 ? "#ef4444" : "var(--color-text-secondary)" }}>
+              ${state.dayLoss.toFixed(0)} / ${account.maxDailyLoss.toFixed(0)} limitten
             </span>
           </div>
-          <ProgressBar value={todayLoss} max={account.maxDailyLoss} color="#f59e0b" danger />
+          <ProgressBar value={state.dayLoss} max={account.maxDailyLoss} color="#f59e0b" danger />
         </div>
 
         {/* Max Drawdown */}
         <div>
           <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-            <span>Toplam Drawdown</span>
-            <span style={{ color: totalUsedPct >= 0.7 ? "#ef4444" : "var(--color-text-secondary)" }}>
-              ${drawdownAbs.toFixed(0)} / ${account.maxTotalLoss.toFixed(0)} limitten
+            <span>Drawdown ({DRAWDOWN_LABELS[account.drawdownMode]})</span>
+            <span style={{ color: totalUsedPct >= 0.8 ? "#ef4444" : "var(--color-text-secondary)" }}>
+              {account.maxTotalLoss > 0 ? `Taban ${formatUsd(state.floor, { decimals: 0 })}, kalan ${formatUsd(state.drawdownLeft, { decimals: 0 })}` : "limit yok"}
             </span>
           </div>
-          <ProgressBar value={drawdownAbs} max={account.maxTotalLoss} color="#6366f1" danger />
+          <ProgressBar value={state.drawdownUsed} max={account.maxTotalLoss} color="#f59e0b" danger />
         </div>
+        <p className="text-xs" style={{ color: account.needsPhaseStart ? "var(--color-warning)" : "var(--color-text-muted)" }}>
+          {account.needsPhaseStart
+            ? "Otomatik equity için Düzenle'den bu fazın başlangıç tarihini gir."
+            : account.automatic
+              ? `Equity borsadan hesaplanıyor${account.approximate ? " (yaklaşık)" : ""}, kapanan işlemlere göre.${account.unknownResults > 0 ? ` ${account.unknownResults} işlemin sonucu bilinmiyor.` : ""}`
+              : "Equity elle giriliyor."}
+        </p>
       </div>
+
+      {state.breach && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444" }}>
+          <AlertTriangle size={14} />
+          {state.breach === "TOTAL" ? "Toplam drawdown limiti aşıldı." : "Günlük kayıp limiti aşıldı."}
+        </div>
+      )}
 
       {/* Warning */}
       {isAtRisk && (
@@ -183,7 +169,12 @@ export function AccountCard({ account, todayPnl }: Props) {
           Tebrikler! Funded hesabına geçtin.
         </div>
       )}
-      {account.phase === 1 && phase1Done && (
+      {account.phase === 1 && state.passed && account.phase2ProfitTarget == null && (
+        <Link href={`/accounts/${account.id}/edit`} className="block text-center text-xs" style={{ color: "var(--color-accent)" }}>
+          Phase 1 tamam. Geçmek için Phase 2 hedefini gir →
+        </Link>
+      )}
+      {account.phase === 1 && state.passed && account.phase2ProfitTarget != null && (
         <form action={advancePhase.bind(null, account.id)}>
           <button
             type="submit"
@@ -195,7 +186,7 @@ export function AccountCard({ account, todayPnl }: Props) {
           </button>
         </form>
       )}
-      {account.phase === 2 && phase2Done && (
+      {account.phase === 2 && state.passed && (
         <form action={advancePhase.bind(null, account.id)}>
           <button
             type="submit"

@@ -1,3 +1,4 @@
+import { loadReviewQueue } from "@/lib/journal/load-review-queue";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -35,6 +36,7 @@ export default async function JournalPage({
     select: { result: true, rResult: true, pnlCurrency: true },
   });
   const stats = journalStats(matching);
+  const waiting = (await loadReviewQueue(user.id)).length;
   const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, Math.floor(Number(pageParam)) || 1), totalPages);
 
@@ -107,6 +109,13 @@ export default async function JournalPage({
           </Link>
         </div>
       </div>
+
+      {waiting > 0 && (
+        <Link href="/journal/review" className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-accent)", color: "var(--color-text-primary)" }}>
+          <span>{waiting} kart inceleme bekliyor</span>
+          <span style={{ color: "var(--color-accent)" }}>İncele →</span>
+        </Link>
+      )}
 
       {/* Filters */}
       <JournalFilters initialValues={filters} />

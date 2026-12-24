@@ -1,8 +1,9 @@
 "use client";
 
+import { QuickPrep } from "./quick-prep";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { ChevronDown, ChevronRight, CheckCircle2, Circle, AlertCircle, Clock, RotateCcw, Trash2 } from "lucide-react";
-import { useIsHydrated } from "@/lib/use-stored-value";
+import { useIsHydrated, useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 import { usePrepDraft, prepDraftKey } from "@/lib/use-prep-draft";
 import { useClockTz } from "@/components/market-clock/clock-tz-context";
 import { computePrepAutoFill, describeAutoFill, type PrepAutoFill } from "@/lib/prep/clock-autofill";
@@ -20,6 +21,12 @@ import { Step9Entry } from "./steps/step9-entry";
 import { Step10GoNoGo } from "./steps/step10-gonogo";
 import { saveDailyPrep, updateDailyPrep, type CalendarEventItem, type TrueOpenLevel } from "./actions";
 import { createEmptyPrepForm, type PrepFormData } from "./types";
+
+const MODE_KEY = "qt:prep-mode";
+const MODES = [
+  { value: "quick", label: "Hızlı" },
+  { value: "detail", label: "Detaylı mod" },
+];
 
 const STEPS = [
   { id: 1, label: "Market & Session",    required: true },
@@ -96,6 +103,11 @@ export function PrepWizard({
     return empty;
   });
   const [open, setOpen] = useState<number>(1);
+  // A saved prep opens with everything it holds; a new one in the last used mode.
+  const storedMode = useStoredValue(MODE_KEY, "quick");
+  const [editMode, setEditMode] = useState("detail");
+  const quick = (isEdit ? editMode : storedMode) === "quick";
+  const setMode = (mode: string) => (isEdit ? setEditMode(mode) : writeStoredValue(MODE_KEY, mode));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -285,6 +297,28 @@ export function PrepWizard({
         </div>
       )}
 
+      <div className="flex gap-2 mb-2" role="group" aria-label="Hazırlık modu">
+        {MODES.map((m) => {
+          const on = quick === (m.value === "quick");
+          return (
+            <button
+              key={m.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setMode(m.value)}
+              className="px-3 py-1.5 rounded-lg border text-xs font-medium"
+              style={{
+                background: on ? "rgba(79,142,247,0.12)" : "transparent",
+                borderColor: on ? "var(--color-accent)" : "var(--color-bg-border)",
+                color: on ? "var(--color-text-primary)" : "var(--color-text-muted)",
+              }}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Progress bar */}
       <div className="rounded-xl border p-4 mb-4 flex items-center gap-4"
         style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
@@ -313,8 +347,7 @@ export function PrepWizard({
           )}
           <button
             onClick={handleSave}
-            disabled={saving || pct < 60}
-            title={pct < 60 ? "Kaydetmek için zorunlu adımların en az %60'ı tamamlanmalı" : undefined}
+            disabled={saving}
             className="px-4 py-1.5 rounded-lg text-xs font-medium transition-opacity disabled:opacity-40"
             style={{ background: "var(--color-accent)", color: "#fff" }}
           >
@@ -323,21 +356,24 @@ export function PrepWizard({
         </div>
       </div>
 
-      {/* Kaydetme kilidi neden kapalı — eskiden hiçbir açıklama yoktu. */}
-      {pct < 60 && (
-        <p className="text-xs -mt-2 mb-2" style={{ color: "var(--color-text-muted)" }}>
-          Kaydetmek için zorunlu adımların en az %60&apos;ı tamamlanmalı (şu an %{pct}).
-        </p>
-      )}
-
       {error && (
         <p className="text-xs rounded-lg px-3 py-2 mb-2" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-danger)" }}>
           {error}
         </p>
       )}
 
-      {/* Accordion steps */}
-      {STEPS.map((step) => {
+      {quick ? (
+        <QuickPrep
+          data={effectiveData}
+          update={update}
+          onApplyCarryOver={carryOver && !isEdit ? applyCarryOverNow : undefined}
+          calendarEvents={calendarEvents}
+          goContext={goContext}
+          onSave={handleSave}
+          saving={saving}
+        />
+      ) : (
+        STEPS.map((step) => {
         const isOpen = open === step.id;
         const status = completionForStep(step.id, data);
 
@@ -387,7 +423,8 @@ export function PrepWizard({
             )}
           </div>
         );
-      })}
+      })
+      )}
     </div>
   );
 }

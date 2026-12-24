@@ -1,3 +1,6 @@
+import { BrokerWeek } from "./broker-week";
+import { CommitmentNote } from "@/components/commitment-note";
+import { lastCommitment } from "@/lib/journal/last-commitment";
 import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { addDaysToColumn, dayColumnKey, formatDay, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +38,7 @@ export default async function WeeklyReviewPage({
   const weekEnd    = addDaysToColumn(weekStart, 6);
   const weekStartStr = dayColumnKey(weekStart);
 
-  const [trades, existing, pastReviews] = await Promise.all([
+  const [trades, existing, pastReviews, commitment] = await Promise.all([
     prisma.trade.findMany({
       where: {
         userId: user.id,
@@ -52,6 +55,7 @@ export default async function WeeklyReviewPage({
       orderBy: { weekStart: "desc" },
       take: 10,
     }),
+    lastCommitment(user.id, weekStart),
   ]);
 
   const taken = trades.filter(isTakenTrade);
@@ -111,6 +115,8 @@ export default async function WeeklyReviewPage({
         </div>
       </div>
 
+      {commitment && <CommitmentNote text={commitment} />}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Left: trade stats */}
         <div className="space-y-4">
@@ -137,6 +143,8 @@ export default async function WeeklyReviewPage({
               </p>
             </div>
           )}
+
+          <BrokerWeek userId={user.id} weekStart={weekStart} weekEnd={weekEnd} />
 
           {/* Grade breakdown */}
           {Object.keys(gradeCounts).length > 0 && (

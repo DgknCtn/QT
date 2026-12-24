@@ -1,5 +1,6 @@
 "use client";
 
+import { MISTAKE_TAGS, POSITIVE_TAGS } from "@/lib/journal/tags";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, X } from "lucide-react";
@@ -9,18 +10,6 @@ import { updateTrade } from "@/app/(app)/journal/[id]/actions";
 import { SCREENSHOT_ACCEPT } from "@/lib/storage/screenshots";
 import { uploadScreenshot } from "@/lib/supabase/storage";
 import { formatDay, formatEt } from "@/lib/time/format";
-
-const MISTAKE_TAGS = [
-  "FOMO", "Late entry", "Early entry", "No HTF narrative", "No SSMT",
-  "Random SMT", "Wrong TF alignment", "Ignored True Open", "Ignored DFR",
-  "Bad stop", "TP not planned", "News ignored", "Oversized risk",
-  "Revenge trade", "Entered chop", "No confirmation", "Exited early", "Moved stop",
-];
-const POSITIVE_TAGS = [
-  "Clean narrative", "Correct TO context", "Good patience", "High quality SSMT",
-  "Strong confirmation", "Good DFR target", "Good partial", "Protected capital",
-  "Followed no-trade rule", "Good BE management",
-];
 
 type Prep = { id: string; date: Date; triad: string; htfBias: string; goNoGoStatus: string | null };
 type ScreenshotEntry = { file: File; preview: string; type: string };

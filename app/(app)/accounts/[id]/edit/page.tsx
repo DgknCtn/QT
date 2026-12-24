@@ -1,3 +1,4 @@
+import { loadBrokerAccounts } from "@/lib/funded/load-accounts";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +12,7 @@ export default async function EditAccountPage({ params }: { params: Promise<{ id
 
   const account = await prisma.fundedAccount.findFirst({ where: { id, userId: user.id } });
   if (!account) notFound();
+  const brokerAccounts = await loadBrokerAccounts(user.id);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -24,7 +26,7 @@ export default async function EditAccountPage({ params }: { params: Promise<{ id
         className="rounded-xl border p-6"
         style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
       >
-        <AccountForm account={account} />
+        <AccountForm account={account} brokerAccounts={brokerAccounts} />
       </div>
     </div>
   );

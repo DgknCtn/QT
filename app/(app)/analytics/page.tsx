@@ -1,7 +1,11 @@
 import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { addDaysToColumn, dayColumnKey, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
+import { PERIODS, parsePeriod, periodStart, periodStartInstant } from "@/lib/analytics-period";
+import { dayColumnKey } from "@/lib/time/format";
+import { BROKER_SOURCES } from "@/lib/broker/sources";
+import { RealResults } from "./real-results";
+import { Experiments } from "./experiments";
 import { MARKET_TIME_ZONE, startOfZonedDay, zonedParts } from "@/lib/time/trading-day";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
@@ -46,18 +50,6 @@ async function loadTrades(userId: string, since: Date | null) {
   });
 }
 
-type Period = "all" | "week" | "month" | "30d" | "90d";
-
-/** First ET day of the period, as a calendar day column value. */
-function periodStart(period: Period): Date | null {
-  const today = tradingDateColumn(new Date());
-  if (period === "week")  return weekStartColumn(today);
-  if (period === "month") return addDaysToColumn(today, 1 - today.getUTCDate());
-  if (period === "30d")   return addDaysToColumn(today, -30);
-  if (period === "90d")   return addDaysToColumn(today, -90);
-  return null;
-}
-
 function groupBy<T>(arr: T[], key: (t: T) => string): Record<string, T[]> {
   return arr.reduce<Record<string, T[]>>((acc, t) => {
     const k = key(t);
@@ -74,10 +66,12 @@ function groupBy<T>(arr: T[], key: (t: T) => string): Record<string, T[]> {
 export default async function AnalyticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string; heatmapYear?: string; heatmapMonth?: string; period?: string }>;
+  searchParams: Promise<{ week?: string; heatmapYear?: string; heatmapMonth?: string; period?: string; source?: string }>;
 }) {
   const sp = await searchParams;
-  const period = (sp.period ?? "all") as Period;
+  const period = parsePeriod(sp.period);
+  const source = Object.values(BROKER_SOURCES).find((s) => s.source === sp.source)?.source;
+  const pageQuery = (o: Record<string, string | undefined>) => new URLSearchParams(Object.entries(o).flatMap(([k, v]) => (v ? [[k, v]] : []))).toString();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -98,23 +92,27 @@ export default async function AnalyticsPage({
   }
 
   const pStart = periodStart(period);
+  const since = periodStartInstant(period);
 
   // Gerçek broker pozisyonları — manuel günlükten bağımsız. Analytics bugüne
   // kadar yalnızca `Trade` okuyordu, yani içe aktarılan gerçek P&L'e kördü.
   const [trades, brokerTrades] = await Promise.all([
     loadTrades(user.id, pStart),
     prisma.brokerTrade.findMany({
-      where: { userId: user.id, ...(pStart ? { exitTime: { gte: startOfZonedDay(dayColumnKey(pStart), MARKET_TIME_ZONE) } } : {}) },
+      where: { userId: user.id, ...(source ? { source } : {}), ...(since ? { exitTime: { gte: since } } : {}) },
       // entryTime de cekiliyor: "kayiptan sonra acilan islem" olcumu acilis
       // anina bakmadan dogru olamaz (bkz. lib/risk/performance.ts).
-      select: { netPnl: true, exitTime: true, entryTime: true },
+      select: {
+        netPnl: true, exitTime: true, entryTime: true, riskUsd: true, session: true, quarter90: true,
+        trade: { select: { setupType: true, goStatusAtEntry: true, planFollowed: true } },
+      },
     }),
   ]);
 
   const perf = computePerformance(brokerTrades);
   const afterLoss = computeAfterLoss(brokerTrades);
 
-  if (trades.length === 0 && perf.count === 0) {
+  if (trades.length === 0 && perf.count === 0 && period === "all" && !source) {
     return (
       <div className="max-w-4xl mx-auto">
         <div className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
@@ -234,19 +232,12 @@ export default async function AnalyticsPage({
 
       {/* Period filter */}
       {(() => {
-        const PERIODS: { value: Period; label: string }[] = [
-          { value: "all",   label: "Tümü" },
-          { value: "week",  label: "Bu Hafta" },
-          { value: "month", label: "Bu Ay" },
-          { value: "30d",   label: "Son 30 Gün" },
-          { value: "90d",   label: "Son 90 Gün" },
-        ];
         return (
           <div className="flex gap-1.5 flex-wrap">
             {PERIODS.map((p) => (
               <Link
                 key={p.value}
-                href={`/analytics?period=${p.value}`}
+                href={`/analytics?${pageQuery({ period: p.value, source })}`}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                 style={{
                   background: period === p.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
@@ -290,7 +281,39 @@ export default async function AnalyticsPage({
       {/* Gercek broker sonuclari. Panel hesaplaniyor ve import ediliyordu ama
           JSX'e hic konmamisti; ana KPI'lar manuel veriden geldigi icin ice
           aktarilmis gercek P&L hicbir yerde gorunmuyordu. */}
+      <div className="flex gap-1.5 flex-wrap items-center">
+        <h2 className="text-sm font-semibold mr-2" style={{ color: "var(--color-text-primary)" }}>Borsa</h2>
+        {[{ value: undefined, label: "Tümü" }, ...Object.values(BROKER_SOURCES).map((s) => ({ value: s.source, label: s.label }))].map((s) => (
+          <Link
+            key={s.label}
+            href={`/analytics?${pageQuery({ period, source: s.value })}`}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium border"
+            style={{
+              background: source === s.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+              borderColor: source === s.value ? "var(--color-accent)" : "var(--color-bg-border)",
+              color: source === s.value ? "#fff" : "var(--color-text-secondary)",
+            }}
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
       <DiagnosticsPanel perf={perf} afterLoss={afterLoss} />
+
+      {brokerTrades.length > 0 && (
+        <section className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
+          <h2 className="text-sm font-semibold mb-3" style={{ color: "var(--color-text-primary)" }}>Para nereden geliyor?</h2>
+          <RealResults
+            trades={brokerTrades}
+            cellHref={(session, quarter) => `/analytics/positions?${pageQuery({ session, quarter, period, source })}`}
+          />
+        </section>
+      )}
+
+      <section className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
+        <h2 className="text-sm font-semibold mb-3" style={{ color: "var(--color-text-primary)" }}>Kişisel deney</h2>
+        <Experiments userId={user.id} />
+      </section>
 
       {/* Cumulative R chart */}
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>

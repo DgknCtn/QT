@@ -1,3 +1,6 @@
+import { CommitmentNote } from "@/components/commitment-note";
+import { lastCommitment } from "@/lib/journal/last-commitment";
+import { tradingDateColumn, weekStartColumn } from "@/lib/time/format";
 import { loadGoContext } from "@/lib/prep/load-go-context";
 import { tradingDayKey } from "@/lib/time/trading-day";
 import { formatEt } from "@/lib/time/format";
@@ -17,13 +20,14 @@ export default async function NewPrepPage({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [calendarEvents, carryOver, trueOpenLevels, goContext] = await Promise.all([
+  const [calendarEvents, carryOver, trueOpenLevels, goContext, commitment] = await Promise.all([
     getCalendarEventsForDate(tradingDayKey(new Date())),
     // `?from=last` ile gelindiyse alanlar hazır dolu açılır; her hâlükârda
     // çekilir ki sihirbaz "Son prep'ten doldur" düğmesini gösterebilsin.
     getLastPrepCarryOver(),
     getTrueOpenLevels(),
     loadGoContext(user.id),
+    lastCommitment(user.id, weekStartColumn(tradingDateColumn(new Date()))),
   ]);
 
   return (
@@ -36,6 +40,7 @@ export default async function NewPrepPage({
           New Daily Prep
         </h2>
       </div>
+      {commitment && <div className="mb-3"><CommitmentNote text={commitment} /></div>}
       <PrepWizard
         calendarEvents={calendarEvents}
         carryOver={carryOver}
