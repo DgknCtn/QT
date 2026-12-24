@@ -27,6 +27,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Critical only: the remaining high findings come from the Prisma 6 CLI's
+      # own dependencies and need the Prisma 8 major upgrade to clear.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical
+
       - name: Typecheck
         run: npm run typecheck
 
