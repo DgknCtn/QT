@@ -9,6 +9,19 @@ import { BROKER_SOURCES, type BrokerSource } from "@/lib/broker/sources";
 import { formatUsd } from "@/lib/money";
 import { ZonedTime } from "@/components/zoned-time";
 
+/** Tradovate writes local wall time; these follow daylight saving, unlike an offset. */
+const TRADOVATE_ZONES = [
+  { value: "Europe/Istanbul", label: "Türkiye" },
+  { value: "America/New_York", label: "New York (ET)" },
+  { value: "America/Chicago", label: "Chicago (CT)" },
+  { value: "UTC", label: "UTC" },
+];
+
+function browserZone(): string {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return TRADOVATE_ZONES.some((z) => z.value === zone) ? zone : "Europe/Istanbul";
+}
+
 /** Kripto export'larının saatleri offset taşımaz; kullanıcı seçebilmeli. */
 const UTC_OFFSETS = [-8, -5, -4, 0, 1, 2, 3, 4, 5, 7, 8, 9];
 
@@ -31,7 +44,7 @@ export function ImportUploader({
   const info = BROKER_SOURCES[source];
   const buttonLabel = label ?? info.importLabel;
   // Vadeli export'ları saat dilimi taşır; kripto olanlar taşımaz.
-  const needsTz = source !== "TRADOVATE";
+  const isTradovate = source === "TRADOVATE";
 
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -40,7 +53,10 @@ export function ImportUploader({
   const [rows, setRows] = useState<ParsedTradeRow[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [warnings, setWarnings] = useState<string[]>([]);
-  const [result, setResult] = useState<{ imported: number; skipped: number } | null>(null);
+  const [result, setResult] = useState<{ imported: number; skipped: number; replaced: number } | null>(null);
+  /** Set when the server asks before replacing stored positions. */
+  const [replaces, setReplaces] = useState<number | null>(null);
+  const [zone, setZone] = useState("Europe/Istanbul");
   const [error, setError] = useState<string | null>(null);
   const [covered, setCovered] = useState<{ from: string | null; until: string | null }>({ from: null, until: null });
 
@@ -53,8 +69,9 @@ export function ImportUploader({
   // kaydırdığı için bunu açıkça söylemek gerekiyor.
   const [offsetOrigin, setOffsetOrigin] = useState<"file" | "filename" | "manual" | null>(null);
 
-  async function runParse(text: string, offset: number | undefined) {
+  async function runParse(text: string, offset: number | string | undefined) {
     setLoading(true);
+    setReplaces(null);
     setError(null);
     try {
       const { parseBrokerFile } = await import("./parse-file");
@@ -89,8 +106,10 @@ export function ImportUploader({
     setUtcOffset(guess);
     setOffsetOrigin(guess !== null ? "filename" : null);
     setPending({ text, name: file.name });
+    const localZone = browserZone();
+    setZone(localZone);
 
-    await runParse(text, guess ?? undefined);
+    await runParse(text, isTradovate ? localZone : guess ?? undefined);
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -100,7 +119,13 @@ export function ImportUploader({
     if (pending) await runParse(pending.text, next);
   }
 
+  async function handleZoneChange(next: string) {
+    setZone(next);
+    if (pending) await runParse(pending.text, next);
+  }
+
   function toggle(key: string) {
+    setReplaces(null);
     setSelected((s) => {
       const next = new Set(s);
       if (next.has(key)) next.delete(key); else next.add(key);
@@ -113,7 +138,7 @@ export function ImportUploader({
     setPending(null);
   }
 
-  async function handleImport() {
+  async function handleImport(replaceOld = false) {
     setSaving(true);
     setError(null);
     try {
@@ -124,13 +149,14 @@ export function ImportUploader({
         source,
         name: pending?.name ?? "",
         hash: await sha256(pending?.text ?? ""),
-        timeZone: needsTz ? offsetLabel(utcOffset ?? 3) : "UTC",
+        timeZone: isTradovate ? zone : offsetLabel(utcOffset ?? 3),
         coveredFrom: whole ? covered.from : null,
         coveredUntil: whole ? covered.until : null,
         warnings: warnings.slice(0, 50).map((w) => w.slice(0, 1000)),
-      });
+      }, replaceOld);
       if (!res.ok) {
-        setError(res.error);
+        if ("replaces" in res) setReplaces(res.replaces);
+        else setError(res.error);
         return;
       }
       setResult(res);
@@ -160,7 +186,7 @@ export function ImportUploader({
 
       {result && (
         <p className="text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
-          {result.imported} trade içe aktarıldı{result.skipped > 0 ? `, ${result.skipped} tekrar olduğu için atlandı` : ""}.
+          {result.imported} trade içe aktarıldı{result.skipped > 0 ? `, ${result.skipped} zaten kayıtlı olduğu için atlandı` : ""}{result.replaced > 0 ? `, ${result.replaced} eski pozisyon yenilendi` : ""}.
         </p>
       )}
 
@@ -181,7 +207,6 @@ export function ImportUploader({
               <button onClick={close} className="text-xs" style={{ color: "var(--color-text-muted)" }}>Kapat</button>
             </div>
 
-            {needsTz && (
               <div
                 className="rounded-lg border px-3 py-2 flex flex-wrap items-center gap-2"
                 style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}
@@ -189,7 +214,26 @@ export function ImportUploader({
                 <label className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
                   Dosyanın saat dilimi
                 </label>
+                {isTradovate ? (
                 <select
+                  aria-label="Dosyanın saat dilimi"
+                  value={zone}
+                  onChange={(e) => handleZoneChange(e.target.value)}
+                  disabled={loading}
+                  className="text-xs rounded-md border px-2 py-1"
+                  style={{
+                    background: "var(--color-bg-elevated)",
+                    borderColor: "var(--color-bg-border)",
+                    color: "var(--color-text-primary)",
+                  }}
+                >
+                  {TRADOVATE_ZONES.map((z) => (
+                    <option key={z.value} value={z.value}>{z.label}</option>
+                  ))}
+                </select>
+                ) : (
+                <select
+                  aria-label="Dosyanın saat dilimi"
                   value={utcOffset ?? 3}
                   onChange={(e) => handleOffsetChange(parseInt(e.target.value, 10))}
                   disabled={loading}
@@ -204,6 +248,7 @@ export function ImportUploader({
                     <option key={o} value={o}>{offsetLabel(o)}</option>
                   ))}
                 </select>
+                )}
                 <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
                   {offsetOrigin === "file"
                     ? "dosyanın içinden okundu"
@@ -213,7 +258,6 @@ export function ImportUploader({
                 </span>
                 {loading && <Loader2 size={12} className="animate-spin" style={{ color: "var(--color-text-muted)" }} />}
               </div>
-            )}
 
             {warnings.length > 0 && (
               <div className="rounded-lg border px-3 py-2 space-y-1" style={{ background: "rgba(245,158,11,0.08)", borderColor: "rgba(245,158,11,0.3)" }}>
@@ -233,7 +277,7 @@ export function ImportUploader({
                     <th className="text-left pb-2 pr-3">Tarih</th>
                     <th className="text-left pb-2 pr-3">Sembol</th>
                     <th className="text-left pb-2 pr-3">Yön</th>
-                    {needsTz && <th className="text-left pb-2 pr-3">Seans</th>}
+                    <th className="text-left pb-2 pr-3">Seans</th>
                     <th className="text-right pb-2 pr-3">{info.quantityLabel}</th>
                     <th className="text-right pb-2 pr-3">Giriş</th>
                     <th className="text-right pb-2 pr-3">Çıkış</th>
@@ -251,11 +295,9 @@ export function ImportUploader({
                       </td>
                       <td className="py-1.5 pr-3 font-medium" style={{ color: "var(--color-text-primary)" }}>{r.instrument}</td>
                       <td className="py-1.5 pr-3" style={{ color: r.direction === "LONG" ? "var(--color-long)" : "var(--color-short)" }}>{r.direction}</td>
-                      {needsTz && (
                         <td className="py-1.5 pr-3" style={{ color: "var(--color-text-muted)" }}>
                           {r.session ? `${r.session.replace("_", " ")} · ${r.quarter90}` : "—"}
                         </td>
-                      )}
                       <td className="py-1.5 pr-3 text-right font-mono" style={{ color: "var(--color-text-secondary)" }}>{r.quantity}</td>
                       <td className="py-1.5 pr-3 text-right font-mono" style={{ color: "var(--color-text-secondary)" }}>{r.entryPrice}</td>
                       <td className="py-1.5 pr-3 text-right font-mono" style={{ color: "var(--color-text-secondary)" }}>{r.exitPrice}</td>
@@ -283,7 +325,7 @@ export function ImportUploader({
                     </tr>
                   ))}
                   {rows.length === 0 && (
-                    <tr><td colSpan={needsTz ? 9 : 8} className="py-4 text-center" style={{ color: "var(--color-text-muted)" }}>Pozisyon bulunamadı</td></tr>
+                    <tr><td colSpan={9} className="py-4 text-center" style={{ color: "var(--color-text-muted)" }}>Pozisyon bulunamadı</td></tr>
                   )}
                 </tbody>
               </table>
@@ -293,13 +335,25 @@ export function ImportUploader({
               <p role="alert" className="text-xs" style={{ color: "var(--color-danger)" }}>{error}</p>
             )}
 
+            {replaces !== null && (
+              <div role="alert" className="rounded-lg border p-3 text-xs space-y-2" style={{ borderColor: "var(--color-warning)", color: "var(--color-text-secondary)" }}>
+                <p>
+                  Bu dosya, kayıtlı {replaces} pozisyonu artık farklı hesaplıyor. Eskiler silinip yenileri yazılacak;
+                  notların, risk tutarın ve günlük bağların yenilerine taşınır. Çift sayım olmaması için ikisi birlikte tutulamaz.
+                </p>
+                <button type="button" onClick={() => handleImport(true)} disabled={saving} className="font-medium underline disabled:opacity-60" style={{ color: "var(--color-warning)" }}>
+                  Eskileri değiştir ve içe aktar
+                </button>
+              </div>
+            )}
+
             <div className="flex justify-end gap-2">
               <button onClick={close} className="px-3 py-1.5 rounded-lg text-xs" style={{ color: "var(--color-text-muted)" }}>
                 Vazgeç
               </button>
               <button
-                onClick={handleImport}
-                disabled={saving || selected.size === 0}
+                onClick={() => handleImport()}
+                disabled={saving || selected.size === 0 || replaces !== null}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50"
                 style={{ background: "var(--color-accent)", color: "#fff" }}
               >

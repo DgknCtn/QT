@@ -1,8 +1,7 @@
+import { quarterFields } from "@/lib/broker/quarter-fields";
 import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
-import type { Session, QuarterCycle } from "@prisma/client";
-import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
-import { resolveQuarter, type QIndex } from "@/lib/market-clock/quarters";
+import { shareByQty, sortFills, summarizeCycle, walkFlatToFlat } from "@/lib/broker/cycle-engine";
 import { toBaseAsset } from "@/lib/broker/symbols";
 import type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
 
@@ -24,15 +23,6 @@ import type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
  * diyerek yönü açıkça veriyor (Binance'te net miktardan tahmin ediyorduk), ve
  * saat dilimi dosyanın içinde yazılı.
  */
-
-const QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const satisfies readonly QuarterCycle[];
-
-const SESSION_BY_NAME: Record<string, Session> = {
-  London: "LONDON",
-  "NY AM": "NY_AM",
-  "NY PM": "NY_PM",
-  Asia: "ASIA",
-};
 
 /** OKX aksiyonları → cycle motorunun Buy/Sell sözleşmesi. */
 const ACTION_SIDE = {
@@ -100,10 +90,6 @@ function parseOkxTime(raw: string, utcOffset: number): Date | null {
   const hh = String(Math.abs(utcOffset)).padStart(2, "0");
   const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${sign}${hh}:00`);
   return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function quarterFromIndex(i: QIndex): QuarterCycle {
-  return QUARTERS[i];
 }
 
 export function parseOkxCsv(csvText: string, utcOffsetOverride?: number): ParseResult {
@@ -199,17 +185,23 @@ export function parseOkxCsv(csvText: string, utcOffsetOverride?: number): ParseR
 
   const groups = new Map<string, OkxFill[]>();
   for (const f of fills) {
-    if (!groups.has(f.symbol)) groups.set(f.symbol, []);
-    groups.get(f.symbol)!.push(f);
+    // OKX hangi pozisyonun açılıp kapandığını adıyla söyler; hedge modunda aynı
+    // sembolde long ve short birlikte yaşayabildiği için ayrı yürünürler.
+    const key = `${f.symbol}|${f.action.endsWith("long") ? "long" : "short"}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(f);
   }
 
   const rows: ParsedTradeRow[] = [];
   const stillOpen: string[] = [];
   const preExisting: string[] = [];
+  const incomplete: string[] = [];
 
+  // A long and a short held together would both claim the same funding row.
+  const unusedFunding = new Set(funding);
   for (const groupFills of groups.values()) {
     const symbol = groupFills[0].symbol;
-    const sorted = [...groupFills].sort((a, b) => a.time.getTime() - b.time.getTime());
+    const sorted = sortFills(groupFills);
 
     // CSV her zaman bir yerden başlar. Dosyanın ilk fill'leri "Close" ise
     // dosyadan önce açılmış bir pozisyonu kapatıyorlardır; giriş fiyatı
@@ -225,15 +217,24 @@ export function parseOkxCsv(csvText: string, utcOffsetOverride?: number): ParseR
     while (start < sorted.length && sorted[start].action.startsWith("Close")) start++;
     if (start > 0) preExisting.push(symbol);
 
-    const { cycles, leftover } = walkFlatToFlat(sorted.slice(start));
+    const { cycles, leftover } = walkFlatToFlat(sorted.slice(start), splitFill);
+
+    // Açıldığından fazlası kapanıyorsa arada fill eksiktir.
+    if ([...cycles, leftover].some((c) => c[0]?.action.startsWith("Close"))) {
+      incomplete.push(symbol);
+      continue;
+    }
 
     for (const cycle of cycles) {
-      rows.push(buildRow(cycle, funding, preamble.uid));
+      rows.push(buildRow(cycle, unusedFunding, preamble.uid));
     }
 
     if (leftover.length > 0) stillOpen.push(symbol);
   }
 
+  if (incomplete.length > 0) {
+    warnings.push(`${[...new Set(incomplete)].join(", ")} içe aktarılmadı: açılandan fazlası kapanmış, dosyada eksik dolum var.`);
+  }
   if (stillOpen.length > 0) {
     warnings.push(
       `Dosya sonunda hâlâ açık pozisyon var (${[...new Set(stillOpen)].join(", ")}) — kapandıktan sonra tekrar export edip yükleyin.`
@@ -258,7 +259,15 @@ export function parseOkxCsv(csvText: string, utcOffsetOverride?: number): ParseR
   };
 }
 
-function buildRow(cycle: OkxFill[], funding: FundingRow[], uid: string | null): ParsedTradeRow {
+function splitFill(f: OkxFill, closingQty: number) {
+  const fee = shareByQty(f.fee, f.qty, closingQty);
+  return {
+    closing: { ...f, qty: closingQty, fee: fee.closing },
+    opening: { ...f, qty: f.qty - closingQty, fee: fee.opening, pnl: 0 },
+  };
+}
+
+function buildRow(cycle: OkxFill[], unusedFunding: Set<FundingRow>, uid: string | null): ParsedTradeRow {
   const { quantity, entryPrice, exitPrice, entryTime, exitTime, durationSec } =
     summarizeCycle(cycle);
 
@@ -273,13 +282,15 @@ function buildRow(cycle: OkxFill[], funding: FundingRow[], uid: string | null): 
   const symbol = cycle[0].symbol;
   const from = entryTime.getTime();
   const to = exitTime.getTime();
-  const fundingIncome = funding
-    .filter((f) => f.symbol === symbol && f.time.getTime() >= from && f.time.getTime() <= to)
-    .reduce((s, f) => s + f.pnl, 0);
+  let fundingIncome = 0;
+  for (const f of unusedFunding) {
+    if (f.symbol !== symbol || f.time.getTime() < from || f.time.getTime() > to) continue;
+    fundingIncome += f.pnl;
+    unusedFunding.delete(f);
+  }
   // `|| 0` işaretli sıfırı düzeltir: -0 hem testlerde hem arayüzde "−$0.00" olur.
   const fundingFee = -fundingIncome || 0;
 
-  const q = resolveQuarter(entryTime);
 
   const ids = cycle.map((f) => f.id).filter(Boolean);
   const externalRef =
@@ -309,8 +320,6 @@ function buildRow(cycle: OkxFill[], funding: FundingRow[], uid: string | null): 
     needsManualPnl: false,
     fundingFee,
     baseAsset: toBaseAsset(symbol),
-    session: SESSION_BY_NAME[q.session.name] ?? null,
-    quarter90: quarterFromIndex(q.activeQIndex),
-    quarterMicro: quarterFromIndex(q.microIndex),
+    ...quarterFields(entryTime),
   };
 }

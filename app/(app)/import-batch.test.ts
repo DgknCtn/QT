@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  brokerTrade: { createMany: vi.fn(), deleteMany: vi.fn() },
+  brokerTrade: { findMany: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn() },
   importBatch: { create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -27,13 +27,14 @@ const file = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  db.brokerTrade.findMany.mockResolvedValue([]);
   db.importBatch.create.mockResolvedValue({ id: "b1" });
   db.brokerTrade.createMany.mockResolvedValue({ count: 1 });
   db.brokerTrade.deleteMany.mockResolvedValue({ count: 1 });
 });
 
 it("keeps the BNB fee and its warning on the saved position, tied to the import", async () => {
-  expect(await commitImport(parsed.rows, file)).toEqual({ ok: true, imported: 1, skipped: 0 });
+  expect(await commitImport(parsed.rows, file)).toEqual({ ok: true, imported: 1, skipped: 0, replaced: 0 });
   expect(db.brokerTrade.createMany.mock.calls[0][0].data[0]).toMatchObject({
     importBatchId: "b1", costDataIncomplete: true, uncountedFees: { BNB: 0.002 }, netPnl: 10,
   });
@@ -65,4 +66,21 @@ it("stores Tradovate positions under the same key as before, separate per user",
   const old = createHash("sha256")
     .update("u|A|MNQ|2026-08-10T14:00:00.000Z|2026-08-10T14:05:00.000Z|1").digest("hex");
   expect(db.brokerTrade.createMany.mock.calls[0][0].data[0].externalRef).toBe(old);
+});
+
+it("asks before replacing an old position, then moves its notes to the new one", async () => {
+  const row = parsed.rows[0];
+  const old = { ...row, id: "old", externalRef: "binance:1:11:99", entryTime: new Date(row.entryTime), exitTime: new Date(row.exitTime),
+    riskUsd: 25, journalNote: "note", chartUrl: null, tradeId: "t1" };
+  db.brokerTrade.findMany.mockResolvedValue([old]);
+
+  expect(await commitImport(parsed.rows, file)).toEqual({ ok: false, replaces: 1 });
+  expect(db.brokerTrade.deleteMany).not.toHaveBeenCalled();
+  expect(db.brokerTrade.createMany).not.toHaveBeenCalled();
+
+  expect(await commitImport(parsed.rows, file, true)).toMatchObject({ ok: true, replaced: 1 });
+  expect(db.brokerTrade.deleteMany).toHaveBeenCalledWith({ where: { userId: "u", id: { in: ["old"] } } });
+  expect(db.brokerTrade.createMany.mock.calls[0][0].data[0]).toMatchObject({
+    externalRef: row.externalRef, riskUsd: 25, journalNote: "note", tradeId: "t1",
+  });
 });

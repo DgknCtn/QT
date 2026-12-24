@@ -1,5 +1,6 @@
 "use server";
 
+import { findSuperseded } from "@/lib/broker/supersede";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -20,9 +21,17 @@ function revalidateBrokerPages() {
  * bu satırlar parser'ın ürettikleriyle aynı olmak zorunda değil. Bu yüzden
  * kaydetmeden önce yeniden doğrulanıyorlar; `userId` zaten oturumdan geliyor.
  */
-export type ImportResult = { ok: true; imported: number; skipped: number } | { ok: false; error: string };
+export type ImportResult =
+  | { ok: true; imported: number; skipped: number; replaced: number }
+  | { ok: false; error: string }
+  /** Nothing was saved: this many stored positions would be replaced, so ask first. */
+  | { ok: false; replaces: number };
 
-export async function commitImport(rows: ParsedTradeRow[], file: ImportFile): Promise<ImportResult> {
+export async function commitImport(
+  rows: ParsedTradeRow[],
+  file: ImportFile,
+  replaceOld = false
+): Promise<ImportResult> {
   const userId = await requireUserId();
 
   const parsed = importPayloadSchema.safeParse(rows);
@@ -40,10 +49,50 @@ export async function commitImport(rows: ParsedTradeRow[], file: ImportFile): Pr
   const now = new Date();
   const until = coveredUntil ? new Date(coveredUntil) : null;
 
-  const imported = await prisma.$transaction(async (tx) => {
+  const incoming = parsed.data.map((r) => ({ ...r, externalRef: storedRef(userId, r) }));
+
+  const result = await prisma.$transaction(async (tx): Promise<ImportResult> => {
+    const stored = await tx.brokerTrade.findMany({
+      where: { userId, source },
+      select: {
+        id: true, externalRef: true, account: true, instrument: true, direction: true, quantity: true,
+        entryPrice: true, exitPrice: true, entryTime: true, exitTime: true,
+        riskUsd: true, journalNote: true, chartUrl: true, tradeId: true,
+      },
+    });
+    const { replacements, partial } = findSuperseded(stored, incoming, source);
+    if (replacements.length > 0 && !replaceOld) return { ok: false, replaces: replacements.length };
+
+    // What the user added to an old position moves to the one that takes its place.
+    const kept = new Map<string, { riskUsd: number | null; journalNote: string | null; chartUrl: string | null; tradeId: string | null }>();
+    const storedById = new Map(stored.map((s) => [s.id, s]));
+    for (const { oldId, newRef } of replacements) {
+      const old = storedById.get(oldId)!;
+      const prev = kept.get(newRef);
+      kept.set(newRef, {
+        riskUsd: prev?.riskUsd ?? old.riskUsd,
+        journalNote: [prev?.journalNote, old.journalNote].filter(Boolean).join("\n\n") || null,
+        chartUrl: prev?.chartUrl ?? old.chartUrl,
+        tradeId: prev?.tradeId ?? old.tradeId,
+      });
+    }
+    if (replacements.length > 0) {
+      await tx.brokerTrade.deleteMany({ where: { userId, id: { in: replacements.map((r) => r.oldId) } } });
+    }
+    const partialRefs = new Set(partial);
+    const fresh = incoming.filter((r) => !partialRefs.has(r.externalRef));
+    const notes = [
+      ...(partial.length > 0
+        ? [`${partial.length} pozisyon atlandı: dosya, zaten kayıtlı bir pozisyonun ortasında başlıyor ya da bitiyor.`]
+        : []),
+      ...(replacements.length > 0
+        ? [`${replacements.length} eski pozisyon yenisiyle değiştirildi. Bu import geri alınırsa eskiler geri gelmez.`]
+        : []),
+    ];
+
     const batch = await tx.importBatch.create({
       data: {
-        userId, source, fileName: name, fileHash: hash, timeZone, warnings,
+        userId, source, fileName: name, fileHash: hash, timeZone, warnings: [...warnings, ...notes],
         coveredFrom: coveredFrom ? new Date(coveredFrom) : null,
         coveredUntil: until && until > now ? now : until,
         importedCount: 0,
@@ -51,8 +100,9 @@ export async function commitImport(rows: ParsedTradeRow[], file: ImportFile): Pr
       },
     });
     const { count } = await tx.brokerTrade.createMany({
-      data: parsed.data.map((r) => ({
+      data: fresh.map((r) => ({
         userId,
+        ...kept.get(r.externalRef),
         importBatchId: batch.id,
         source: r.source,
         account: r.account,
@@ -68,7 +118,7 @@ export async function commitImport(rows: ParsedTradeRow[], file: ImportFile): Pr
         commission: r.commission,
         fees: r.fees,
         netPnl: r.netPnl,
-        externalRef: storedRef(userId, r),
+        externalRef: r.externalRef,
         session: r.session,
         quarter90: r.quarter90,
         quarterMicro: r.quarterMicro,
@@ -81,13 +131,13 @@ export async function commitImport(rows: ParsedTradeRow[], file: ImportFile): Pr
     });
     await tx.importBatch.update({
       where: { id: batch.id },
-      data: { importedCount: count, skippedCount: parsed.data.length - count },
+      data: { importedCount: count, skippedCount: incoming.length - count },
     });
-    return count;
-  });
+    return { ok: true, imported: count, skipped: incoming.length - count, replaced: replacements.length };
+  }, { timeout: 20_000 });
 
-  revalidateBrokerPages();
-  return { ok: true, imported, skipped: parsed.data.length - imported };
+  if (result.ok) revalidateBrokerPages();
+  return result;
 }
 
 /** Deletes one import and the positions that came with it, nothing else. */

@@ -25,3 +25,10 @@ export function toBaseAsset(instrument: string): string {
 
   return clean;
 }
+
+/** The product behind a futures contract: "MNQZ6" -> "MNQ", "M2KZ6" -> "M2K". */
+export function contractRoot(contract: string): string {
+  const clean = contract.trim().toUpperCase();
+  const m = clean.match(/^([A-Z0-9]{1,4}?)[FGHJKMNQUVXZ]\d{1,2}$/);
+  return m ? m[1] : clean;
+}

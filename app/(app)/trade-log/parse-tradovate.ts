@@ -1,6 +1,9 @@
+import { quarterFields } from "@/lib/broker/quarter-fields";
+import { contractRoot } from "@/lib/broker/symbols";
+import { TZDate } from "@date-fns/tz";
 import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
-import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
+import { shareByQty, summarizeCycle, walkFlatToFlat } from "@/lib/broker/cycle-engine";
 import type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
 
 export type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
@@ -34,12 +37,6 @@ function findHeader(headers: string[], candidates: string[]): string | null {
   return null;
 }
 
-function contractRoot(contract: string): string {
-  const clean = contract.trim().toUpperCase();
-  const m = clean.match(/^([A-Z]{1,3})[FGHJKMNQUVXZ]\d{1,2}$/);
-  return m ? m[1] : clean;
-}
-
 type Fill = {
   account: string | null;
   root: string;
@@ -51,7 +48,35 @@ type Fill = {
   fees: number;
 };
 
-export function parseTradovateCsv(csvText: string): ParseResult {
+/**
+ * Tradovate writes wall time without a zone, so the user names it. A time that
+ * carries its own offset is taken as it is.
+ */
+export function parseTradovateTime(raw: string, zone: string): Date | null {
+  const s = raw.trim();
+  if (/(Z|[+-]\d{2}:?\d{2})$/i.test(s) && /\d[T ]\d/.test(s)) {
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  const m = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})\/(\d{1,2})\/(\d{4}))(?:[T ,]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*([AP]M)?)?$/i.exec(s);
+  if (!m) return null;
+  const [year, month, day] = m[1] ? [m[1], m[2], m[3]] : [m[6], m[4], m[5]];
+  let hour = Number(m[7] ?? 0);
+  if (m[10]) hour = (hour % 12) + (m[10].toUpperCase() === "PM" ? 12 : 0);
+  const time = new TZDate(+year, +month - 1, +day, hour, Number(m[8] ?? 0), Number(m[9] ?? 0), zone).getTime();
+  return Number.isNaN(time) ? null : new Date(time);
+}
+
+function splitFill(f: Fill, closingQty: number) {
+  const commission = shareByQty(f.commission, f.qty, closingQty);
+  const fees = shareByQty(f.fees, f.qty, closingQty);
+  return {
+    closing: { ...f, qty: closingQty, commission: commission.closing, fees: fees.closing },
+    opening: { ...f, qty: f.qty - closingQty, commission: commission.opening, fees: fees.opening },
+  };
+}
+
+export function parseTradovateCsv(csvText: string, zone = "UTC"): ParseResult {
   const warnings: string[] = [];
   const parsed = Papa.parse<Record<string, string>>(csvText, {
     header: true,
@@ -90,8 +115,8 @@ export function parseTradovateCsv(csvText: string): ParseResult {
 
     const qty = Math.abs(parseFloat(qtyRaw));
     const price = parseFloat(priceRaw);
-    const time = new Date(timeRaw);
-    if (!qty || Number.isNaN(price) || Number.isNaN(time.getTime())) {
+    const time = parseTradovateTime(timeRaw, zone);
+    if (!qty || Number.isNaN(price) || !time) {
       badRows++;
       continue;
     }
@@ -129,7 +154,7 @@ export function parseTradovateCsv(csvText: string): ParseResult {
   const rows: ParsedTradeRow[] = [];
 
   for (const groupFills of groups.values()) {
-    const { cycles, leftover } = walkFlatToFlat(groupFills);
+    const { cycles, leftover } = walkFlatToFlat(groupFills, splitFill);
 
     for (const cycle of cycles) {
       rows.push(buildTradeRow(cycle, warnings));
@@ -187,10 +212,6 @@ function buildTradeRow(cycle: Fill[], warnings: string[]): ParsedTradeRow {
     needsManualPnl,
     fundingFee: null, // vadeli kontratta funding yok
     baseAsset: first.root,
-    // QT çeyreği yalnızca Binance import'unda doldurulur; Tradovate satırları
-    // eski kayıtlarla tutarlı kalsın diye boş bırakılıyor.
-    session: null,
-    quarter90: null,
-    quarterMicro: null,
+    ...quarterFields(entryTime),
   };
 }
