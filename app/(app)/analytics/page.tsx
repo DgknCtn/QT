@@ -1,3 +1,4 @@
+import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { addDaysToColumn, dayColumnKey, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
@@ -26,7 +27,7 @@ type Trade = Awaited<ReturnType<typeof loadTrades>>[number];
 async function loadTrades(userId: string, since: Date | null) {
   return prisma.trade.findMany({
     where: { userId, ...(since ? { date: { gte: since } } : {}) },
-    orderBy: { date: "desc" },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     take: 5000,
     select: {
       id: true,
@@ -43,18 +44,6 @@ async function loadTrades(userId: string, since: Date | null) {
       tags: { select: { tag: { select: { name: true, category: true } } } },
     },
   });
-}
-
-function winRate(trades: Trade[]) {
-  const active = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  if (!active.length) return null;
-  return Math.round((active.filter((t) => t.result === "WIN").length / active.length) * 100);
-}
-
-function avgR(trades: Trade[]) {
-  const active = trades.filter((t) => t.rResult != null);
-  if (!active.length) return null;
-  return (active.reduce((s, t) => s + (t.rResult ?? 0), 0) / active.length).toFixed(2);
 }
 
 type Period = "all" | "week" | "month" | "30d" | "90d";
@@ -75,18 +64,6 @@ function groupBy<T>(arr: T[], key: (t: T) => string): Record<string, T[]> {
     (acc[k] ??= []).push(t);
     return acc;
   }, {});
-}
-
-function statsFor(trades: Trade[]) {
-  const active = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const wins = active.filter((t) => t.result === "WIN").length;
-  const wr = active.length ? Math.round((wins / active.length) * 100) : null;
-  const rTrades = trades.filter((t) => t.rResult != null);
-  const ar = rTrades.length
-    ? (rTrades.reduce((s, t) => s + (t.rResult ?? 0), 0) / rTrades.length).toFixed(1)
-    : null;
-  const totalPnl = trades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
-  return { count: active.length, wins, wr, ar, totalPnl };
 }
 
 // ─── components ────────────────────────────────────────────────────────────
@@ -155,11 +132,7 @@ export default async function AnalyticsPage({
   const ft = trades;
 
   // ── Overall stats (filtered) ──
-  const wr = winRate(ft);
-  const ar = avgR(ft);
-  const active = ft.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const totalR = ft.filter((t) => t.rResult != null).reduce((s, t) => s + (t.rResult ?? 0), 0);
-  const totalPnl = ft.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
+  const stats = journalStats(ft);
 
   // ── Cumulative R curve (chronological, filtered) ──
   const chronoTrades = [...ft].reverse();
@@ -168,7 +141,7 @@ export default async function AnalyticsPage({
   // The running total stays unrounded; only the emitted value is rounded, so
   // rounding never compounds across the curve.
   const rCurve = chronoTrades
-    .filter((t) => t.rResult != null)
+    .filter((t) => isTakenTrade(t) && t.rResult != null)
     .reduce<{ rows: { label: string; r: number; cumR: number }[]; cum: number }>(
       (acc, t, i) => {
         const cum = acc.cum + (t.rResult ?? 0);
@@ -187,21 +160,21 @@ export default async function AnalyticsPage({
 
   // ── Grade distribution (filtered) ──
   const gradeMap = { A_PLUS: 0, B: 0, C: 0, RULE_BREAK: 0, UNREVIEWED: 0 };
-  ft.forEach((t) => { if (t.processGrade) gradeMap[t.processGrade as keyof typeof gradeMap]++; });
+  ft.filter(isTakenTrade).forEach((t) => { if (t.processGrade) gradeMap[t.processGrade as keyof typeof gradeMap]++; });
 
   // ── Instrument breakdown (filtered) ──
   const byInstrument = groupBy(ft, (t) => t.instrument);
   const instrumentRows = Object.entries(byInstrument)
     .map(([instrument, ts]) => {
-      const s = statsFor(ts);
+      const s = journalStats(ts);
       return {
         instrument,
         count: ts.length,
         activeCount: s.count,
         wins: s.wins,
-        wr: s.wr,
-        ar: s.ar,
-        totalPnl: s.totalPnl,
+        wr: s.winRate,
+        ar: s.avgR?.toFixed(2) ?? null,
+        totalPnl: s.netPnl,
         longs: ts.filter((t) => t.direction === "LONG").length,
         shorts: ts.filter((t) => t.direction === "SHORT").length,
       };
@@ -303,9 +276,9 @@ export default async function AnalyticsPage({
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Win Rate" value={wr != null ? `${wr}%` : null} sub={`${active.length} trade`} />
-        <StatCard label="Avg R" value={ar} sub={`Toplam: ${totalR >= 0 ? "+" : ""}${totalR.toFixed(1)}R`} />
-        <StatCard label="Net P&L" value={formatUsd(totalPnl, { decimals: 0, signed: true })} sub={`${ft.length} toplam trade`} />
+        <StatCard label="Win Rate" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} trade`} />
+        <StatCard label="Avg R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
+        <StatCard label="Net P&L" value={formatUsd(stats.netPnl, { decimals: 0, signed: true })} sub={`${ft.length} kayıt`} />
         <StatCard
           label="Max Drawdown"
           value={rCurve.length > 0 ? `${mdd.toFixed(1)}R` : null}

@@ -1,10 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Plus, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Plus, BookOpen } from "lucide-react";
 import { formatDay } from "@/lib/time/format";
 import { JournalFilters } from "./journal-filters";
-import { ExportCsvButton } from "./export-csv-button";
+import { journalFilterQuery, journalWhere, type JournalFilterValues } from "@/lib/journal/filters";
+import { journalStats, rCoverage } from "@/lib/journal/stats";
 import { ResultBadge, GradeBadge } from "@/components/ui-kit/badge";
 import { formatUsd } from "@/lib/money";
 
@@ -14,45 +15,34 @@ async function getUser() {
   return user;
 }
 
+const PAGE_SIZE = 50;
+
 export default async function JournalPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    instrument?: string;
-    result?: string;
-    session?: string;
-    direction?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    search?: string;
-  }>;
+  searchParams: Promise<JournalFilterValues & { page?: string }>;
 }) {
   const sp = await searchParams;
   const user = await getUser();
   if (!user) return null;
 
-  // Build filter where clause
-  const where: Record<string, unknown> = { userId: user.id };
-  if (sp.instrument) where.instrument = sp.instrument;
-  if (sp.result)     where.result     = sp.result;
-  if (sp.session)    where.session    = sp.session;
-  if (sp.direction)  where.direction  = sp.direction;
-  if (sp.dateFrom || sp.dateTo) {
-    where.date = {};
-    if (sp.dateFrom) (where.date as Record<string, unknown>).gte = new Date(sp.dateFrom);
-    if (sp.dateTo)   (where.date as Record<string, unknown>).lte = new Date(sp.dateTo + "T23:59:59");
-  }
-  if (sp.search) {
-    where.OR = [
-      { instrument: { contains: sp.search, mode: "insensitive" } },
-      { notes:      { contains: sp.search, mode: "insensitive" } },
-    ];
-  }
+  const { page: pageParam, ...filters } = sp;
+  const where = journalWhere(user.id, filters);
+
+  // The figures cover every matching trade; only the list below is paged.
+  const matching = await prisma.trade.findMany({
+    where,
+    select: { result: true, rResult: true, pnlCurrency: true },
+  });
+  const stats = journalStats(matching);
+  const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, Math.floor(Number(pageParam)) || 1), totalPages);
 
   const trades = await prisma.trade.findMany({
     where,
-    orderBy: { date: "desc" },
-    take: 100,
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
     select: {
       id: true,
       date: true,
@@ -76,16 +66,9 @@ export default async function JournalPage({
     },
   });
 
-  // Stats for filtered set
-  const activeTrades = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const wins   = activeTrades.filter((t) => t.result === "WIN").length;
-  const total  = activeTrades.length;
-  const avgR   = total > 0
-    ? (activeTrades.reduce((s, t) => s + (t.rResult ?? 0), 0) / total).toFixed(2)
-    : "—";
-  const totalPnl = trades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
-
-  const hasFilters = !!(sp.instrument || sp.result || sp.session || sp.direction || sp.dateFrom || sp.dateTo || sp.search);
+  const query = journalFilterQuery(filters);
+  const hasFilters = query !== "";
+  const pageHref = (n: number) => `/journal?${query ? `${query}&` : ""}page=${n}`;
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
@@ -93,19 +76,28 @@ export default async function JournalPage({
       <div className="flex items-center justify-between">
         <div className="flex gap-4">
           {[
-            { label: "Trade",    value: total },
-            { label: "Win Rate", value: total > 0 ? `${Math.round((wins / total) * 100)}%` : "—" },
-            { label: "Avg R",    value: avgR },
-            { label: "Net P&L",  value: formatUsd(totalPnl, { decimals: 0, signed: true }) },
-          ].map(({ label, value }) => (
+            { label: "Trade",    value: stats.count },
+            { label: "Win Rate", value: stats.winRate !== null ? `${stats.winRate}%` : "—" },
+            { label: "Avg R",    value: stats.avgR?.toFixed(2) ?? "—", hint: rCoverage(stats) },
+            { label: "Net P&L",  value: formatUsd(stats.netPnl, { decimals: 0, signed: true }) },
+          ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
             <div key={label}>
               <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{label}</p>
               <p className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>{value}</p>
+              {hint && <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{hint}</p>}
             </div>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <ExportCsvButton trades={trades} />
+          <a
+            href={`/api/trades/export${query ? `?${query}` : ""}`}
+            download
+            title={`${matching.length} trade'i CSV olarak indir`}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
+            style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)", background: "var(--color-bg-elevated)" }}
+          >
+            <Download size={12} /> CSV
+          </a>
           <Link
             href="/journal/new"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
@@ -117,11 +109,11 @@ export default async function JournalPage({
       </div>
 
       {/* Filters */}
-      <JournalFilters initialValues={sp} />
+      <JournalFilters initialValues={filters} />
 
       {hasFilters && (
         <div className="flex items-center gap-2 text-xs" style={{ color: "var(--color-text-muted)" }}>
-          <span>{trades.length} sonuç bulundu</span>
+          <span>{matching.length} sonuç bulundu</span>
           <Link href="/journal" style={{ color: "var(--color-accent)" }}>Filtreleri temizle →</Link>
         </div>
       )}
@@ -199,6 +191,22 @@ export default async function JournalPage({
               </Link>
             );
           })}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-4 pt-2">
+          {page > 1 && (
+            <Link href={pageHref(page - 1)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}>
+              <ArrowLeft size={12} /> Önceki
+            </Link>
+          )}
+          <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{page} / {totalPages}</span>
+          {page < totalPages && (
+            <Link href={pageHref(page + 1)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}>
+              Sonraki <ArrowRight size={12} />
+            </Link>
+          )}
         </div>
       )}
     </div>

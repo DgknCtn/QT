@@ -1,8 +1,10 @@
+import { journalWhere } from "@/lib/journal/filters";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { formatDay, formatEt } from "@/lib/time/format";
 
-export async function GET() {
+/** Every trade, or those matching the journal's filters when given. */
+export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -11,8 +13,8 @@ export async function GET() {
   }
 
   const trades = await prisma.trade.findMany({
-    where: { userId: user.id },
-    orderBy: { date: "desc" },
+    where: journalWhere(user.id, Object.fromEntries(new URL(request.url).searchParams)),
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     include: { tags: { include: { tag: true } } },
   });
 
@@ -73,7 +75,7 @@ export async function GET() {
   const csv = [headers.join(","), ...rows].join("\r\n");
   const filename = `trades_${formatEt(new Date(), "yyyy-MM-dd")}.csv`;
 
-  return new Response(csv, {
+  return new Response("\uFEFF" + csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${filename}"`,

@@ -1,3 +1,6 @@
+import { journalStats } from "@/lib/journal/stats";
+import { dayColumnKey } from "@/lib/time/format";
+import { tradingDayKey } from "@/lib/time/trading-day";
 import { prisma } from "@/lib/prisma";
 import { GoalForm } from "./goal-form";
 import { deleteGoal } from "./actions";
@@ -22,9 +25,7 @@ function ProgressBar({ value, target, color }: { value: number; target: number; 
 }
 
 export async function GoalsPanel({ userId }: { userId: string }) {
-  const now = new Date();
-  const currentYear  = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
+  const [currentYear, currentMonth] = tradingDayKey(new Date()).split("-").map(Number);
 
   // Load all goals
   const goals = await prisma.monthlyGoal.findMany({
@@ -33,7 +34,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
   });
 
   // Load trades for actuals — last 12 months
-  const since = new Date(currentYear - 1, currentMonth - 1, 1);
+  const since = new Date(Date.UTC(currentYear - 1, currentMonth - 1, 1));
   const trades = await prisma.trade.findMany({
     where: { userId, date: { gte: since } },
     select: { date: true, result: true, rResult: true },
@@ -42,28 +43,11 @@ export async function GoalsPanel({ userId }: { userId: string }) {
   // Current month goal
   const currentGoal = goals.find((g) => g.year === currentYear && g.month === currentMonth) ?? null;
 
-  // Actuals for current month
-  const thisMonthTrades = trades.filter((t) => {
-    const d = new Date(t.date);
-    return d.getFullYear() === currentYear && d.getMonth() + 1 === currentMonth;
-  });
-  const activeTrades = thisMonthTrades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const wins         = activeTrades.filter((t) => t.result === "WIN").length;
-  const winRate      = activeTrades.length > 0 ? (wins / activeTrades.length) * 100 : 0;
-  const totalR       = thisMonthTrades.reduce((s, t) => s + (t.rResult ?? 0), 0);
-
-  // Function to get actuals for any month
   function monthActuals(year: number, month: number) {
-    const mt = trades.filter((t) => {
-      const d = new Date(t.date);
-      return d.getFullYear() === year && d.getMonth() + 1 === month;
-    });
-    const act  = mt.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-    const w    = act.filter((t) => t.result === "WIN").length;
-    const wr   = act.length > 0 ? Math.round((w / act.length) * 100) : null;
-    const r    = parseFloat(mt.reduce((s, t) => s + (t.rResult ?? 0), 0).toFixed(2));
-    return { tradeCount: act.length, winRate: wr, totalR: r };
+    const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+    return journalStats(trades.filter((t) => dayColumnKey(t.date).startsWith(prefix)));
   }
+  const { count, winRate, totalR } = monthActuals(currentYear, currentMonth);
 
   return (
     <div className="space-y-5">
@@ -106,9 +90,9 @@ export async function GoalsPanel({ userId }: { userId: string }) {
               <div className="rounded-lg p-3 space-y-2" style={{ background: "var(--color-bg-surface)" }}>
                 <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Win Rate</p>
                 <p className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
-                  {activeTrades.length > 0 ? `${Math.round(winRate)}%` : "—"}
+                  {winRate !== null ? `${winRate}%` : "—"}
                 </p>
-                <ProgressBar value={winRate} target={currentGoal.targetWinRate} color="#34c97e" />
+                <ProgressBar value={winRate ?? 0} target={currentGoal.targetWinRate} color="#34c97e" />
               </div>
             )}
 
@@ -116,8 +100,8 @@ export async function GoalsPanel({ userId }: { userId: string }) {
             {currentGoal.targetTrades != null && (
               <div className="rounded-lg p-3 space-y-2" style={{ background: "var(--color-bg-surface)" }}>
                 <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Trade Sayısı</p>
-                <p className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{activeTrades.length}</p>
-                <ProgressBar value={activeTrades.length} target={currentGoal.targetTrades} color="#f59e0b" />
+                <p className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{count}</p>
+                <ProgressBar value={count} target={currentGoal.targetTrades} color="#f59e0b" />
               </div>
             )}
 
@@ -172,7 +156,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                       <span>
                         <span style={{ color: "var(--color-text-muted)" }}>R: </span>
                         <span style={{ color: actuals.totalR >= g.targetR ? "#34c97e" : "var(--color-text-secondary)" }}>
-                          {actuals.totalR >= 0 ? "+" : ""}{actuals.totalR}R
+                          {actuals.totalR >= 0 ? "+" : ""}{actuals.totalR.toFixed(2)}R
                         </span>
                         <span style={{ color: "var(--color-text-muted)" }}> / +{g.targetR}R</span>
                       </span>
@@ -189,8 +173,8 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                     {g.targetTrades != null && (
                       <span>
                         <span style={{ color: "var(--color-text-muted)" }}>Trades: </span>
-                        <span style={{ color: actuals.tradeCount >= g.targetTrades ? "#34c97e" : "var(--color-text-secondary)" }}>
-                          {actuals.tradeCount}
+                        <span style={{ color: actuals.count >= g.targetTrades ? "#34c97e" : "var(--color-text-secondary)" }}>
+                          {actuals.count}
                         </span>
                         <span style={{ color: "var(--color-text-muted)" }}> / {g.targetTrades}</span>
                       </span>

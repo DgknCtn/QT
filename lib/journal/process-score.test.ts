@@ -48,3 +48,13 @@ describe("computeProcessScore", () => {
     expect(computeProcessScore({}, []).grade).toBe("RULE_BREAK");
   });
 });
+
+describe("kayıt gerçek bir işlem değilse", () => {
+  it.each(["NO_TRADE", "MISSED"])("%s kural ihlali sayılmaz, puansız kalır", (result) => {
+    expect(computeProcessScore({ result }, [])).toMatchObject({ score: null, grade: "UNREVIEWED" });
+  });
+
+  it("stop'suz gerçek işlem hâlâ kural ihlalidir", () => {
+    expect(computeProcessScore({ result: "LOSS" }, []).grade).toBe("RULE_BREAK");
+  });
+});

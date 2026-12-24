@@ -1,3 +1,4 @@
+import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { addDaysToColumn, dayColumnKey, formatDay, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -53,17 +54,16 @@ export default async function WeeklyReviewPage({
     }),
   ]);
 
-  const wins    = trades.filter((t) => t.result === "WIN").length;
-  const winRate = trades.length > 0 ? Math.round((wins / trades.length) * 100) : 0;
-  const netR    = trades.reduce((s, t) => s + (t.rResult ?? 0), 0);
-  const netPnl  = trades.reduce((s, t) => s + (t.pnlCurrency ?? 0), 0);
+  const taken = trades.filter(isTakenTrade);
+  const stats = journalStats(trades);
+  const { totalR: netR, netPnl } = stats;
   const gradeCounts: Record<string, number> = {};
-  trades.forEach((t) => {
+  taken.forEach((t) => {
     if (t.processGrade) gradeCounts[t.processGrade] = (gradeCounts[t.processGrade] ?? 0) + 1;
   });
 
   // ── Auto-generated insights ──
-  const rTrades = trades.filter((t) => t.rResult != null);
+  const rTrades = taken.filter((t) => t.rResult != null);
   const bestTrade = rTrades.length ? rTrades.reduce((a, b) => ((b.rResult ?? 0) > (a.rResult ?? 0) ? b : a)) : null;
   const worstTrade = rTrades.length ? rTrades.reduce((a, b) => ((b.rResult ?? 0) < (a.rResult ?? 0) ? b : a)) : null;
   const mistakeFreq: Record<string, number> = {};
@@ -73,8 +73,8 @@ export default async function WeeklyReviewPage({
     })
   );
   const topMistake = Object.entries(mistakeFreq).sort((a, b) => b[1] - a[1])[0] ?? null;
-  const followedCount = trades.filter((t) => t.planFollowed === "YES").length;
-  const adherencePct = trades.length ? Math.round((followedCount / trades.length) * 100) : null;
+  const followedCount = taken.filter((t) => t.planFollowed === "YES").length;
+  const adherencePct = taken.length ? Math.round((followedCount / taken.length) * 100) : null;
   const hasInsights = trades.length > 0;
 
   const isCurrentWeek = weekOffset === 0;
@@ -117,11 +117,11 @@ export default async function WeeklyReviewPage({
           {/* Stat cards */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { label: "Trade",    value: trades.length },
-              { label: "Win Rate", value: `${winRate}%` },
-              { label: "Net R",    value: `${netR >= 0 ? "+" : ""}${netR.toFixed(2)}R` },
-            ].map(({ label, value }) => (
-              <div key={label} className="rounded-xl border p-3 text-center" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
+              { label: "Trade",    value: stats.count },
+              { label: "Win Rate", value: stats.winRate != null ? `${stats.winRate}%` : "—" },
+              { label: "Net R",    value: `${netR >= 0 ? "+" : ""}${netR.toFixed(2)}R`, hint: rCoverage(stats) },
+            ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
+              <div key={label} title={hint} className="rounded-xl border p-3 text-center" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
                 <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>{label}</p>
                 <p className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>{value}</p>
               </div>
@@ -148,7 +148,7 @@ export default async function WeeklyReviewPage({
                     {grade.replace("_", "+")}
                   </span>
                   <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(count / trades.length) * 100}%`, background: GRADE_COLORS[grade] ?? "#6b7280" }} />
+                    <div className="h-full rounded-full" style={{ width: `${(count / taken.length) * 100}%`, background: GRADE_COLORS[grade] ?? "#6b7280" }} />
                   </div>
                   <span className="text-xs w-4 text-right" style={{ color: "var(--color-text-muted)" }}>{count}</span>
                 </div>
@@ -171,7 +171,7 @@ export default async function WeeklyReviewPage({
                   <li>🔁 En çok tekrar eden hata: <span style={{ color: "#ef4444" }}>{topMistake[0]}</span> ({topMistake[1]}x)</li>
                 )}
                 {adherencePct != null && (
-                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "#34c97e" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{trades.length} trade)</li>
+                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "#34c97e" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{taken.length} trade)</li>
                 )}
               </ul>
             </div>

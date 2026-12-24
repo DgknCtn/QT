@@ -1,3 +1,4 @@
+import { journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -57,7 +58,6 @@ export default async function SetupsPage() {
     ? await prisma.trade.findMany({
         where: { userId: user.id },
         orderBy: { date: "desc" },
-        take: 200,
         select: {
           id: true, date: true, instrument: true, direction: true,
           setupType: true, result: true, rResult: true, processGrade: true,
@@ -76,19 +76,17 @@ export default async function SetupsPage() {
   const ORDER = ["REVERSAL", "CONTINUATION", "EXPANSION", "RETRACEMENT", "MISSED", "CUSTOM"];
 
   // Overall stats
-  const activeTrades = trades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-  const wins = activeTrades.filter((t) => t.result === "WIN").length;
-  const totalWR = activeTrades.length ? Math.round((wins / activeTrades.length) * 100) : null;
-  const totalR = trades.filter((t) => t.rResult != null).reduce((s, t) => s + (t.rResult ?? 0), 0);
+  const overall = journalStats(trades);
+  const { totalR } = overall;
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
       {/* Overall header */}
       <div className="flex items-center gap-6">
         {[
-          { label: "Total Trades", value: trades.length },
-          { label: "Win Rate",     value: totalWR != null ? `${totalWR}%` : "—" },
-          { label: "Net R",        value: totalR !== 0 ? `${totalR >= 0 ? "+" : ""}${totalR.toFixed(1)}R` : "—" },
+          { label: "Total Trades", value: overall.count },
+          { label: "Win Rate",     value: overall.winRate != null ? `${overall.winRate}%` : "—" },
+          { label: "Net R",        value: overall.rCount > 0 ? `${totalR >= 0 ? "+" : ""}${totalR.toFixed(1)}R` : "—" },
           { label: "Setup Types",  value: Object.keys(groups).length },
         ].map(({ label, value }) => (
           <div key={label}>
@@ -103,13 +101,9 @@ export default async function SetupsPage() {
         {ORDER.map((setupType) => {
           const meta = SETUP_META[setupType];
           const typeTrades = groups[setupType] ?? [];
-          const typeActive = typeTrades.filter((t) => !["NO_TRADE", "MISSED"].includes(t.result));
-          const typeWins = typeActive.filter((t) => t.result === "WIN").length;
-          const typeWR = typeActive.length ? Math.round((typeWins / typeActive.length) * 100) : null;
-          const typeR = typeTrades.filter((t) => t.rResult != null).reduce((s, t) => s + (t.rResult ?? 0), 0);
-          const typeAvgR = typeTrades.filter((t) => t.rResult != null).length
-            ? (typeR / typeTrades.filter((t) => t.rResult != null).length).toFixed(1)
-            : null;
+          const typeStats = journalStats(typeTrades);
+          const typeWR = typeStats.winRate;
+          const typeAvgR = typeStats.avgR?.toFixed(2) ?? null;
 
           return (
             <div
@@ -136,14 +130,14 @@ export default async function SetupsPage() {
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <div className="text-right">
                     <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Trades</p>
-                    <p className="text-sm font-bold" style={{ color: "var(--color-text-primary)" }}>{typeActive.length}</p>
+                    <p className="text-sm font-bold" style={{ color: "var(--color-text-primary)" }}>{typeStats.count}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Win Rate</p>
                     <p className="text-sm font-bold" style={{ color: meta.color }}>{typeWR != null ? `${typeWR}%` : "—"}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Avg R</p>
+                    <p className="text-xs" title={rCoverage(typeStats)} style={{ color: "var(--color-text-muted)" }}>Avg R</p>
                     <p
                       className="text-sm font-bold"
                       style={{ color: (typeAvgR != null && parseFloat(typeAvgR) >= 0) ? "var(--color-success)" : "var(--color-danger)" }}
@@ -155,7 +149,7 @@ export default async function SetupsPage() {
               </div>
 
               {/* Win rate bar */}
-              {typeActive.length > 0 && (
+              {typeStats.count > 0 && (
                 <div className="mb-4">
                   <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
                     <div

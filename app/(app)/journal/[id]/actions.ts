@@ -1,5 +1,6 @@
 "use server";
 
+import { replaceTradeTags } from "@/lib/journal/trade-tags";
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
@@ -40,64 +41,53 @@ export async function updateTrade(
   const positiveTags = (form.positiveTags as string[]) ?? [];
   const { score, grade } = computeProcessScore(form, mistakeTags);
 
-  await prisma.trade.update({
-    where: { id: tradeId },
-    data: {
-      date: new Date(form.date as string),
-      instrument: (form.instrument as string) || "UNKNOWN",
-      marketGroup: e(form.marketGroup as string) ?? "INDICES",
-      triad: e(form.triad as string) ?? "NQ_ES_YM",
-      session: e(form.session as string) ?? "NY_AM",
-      direction: e(form.direction as string) ?? "LONG",
-      setupType: e(form.setupType as string) ?? "CUSTOM",
-      entryModel: e(form.entryModel as string) ?? "NO_ENTRY",
-      entryPrice: form.entryPrice ? parseFloat(form.entryPrice as string) : null,
-      stopPrice: form.stopPrice ? parseFloat(form.stopPrice as string) : null,
-      tp1: form.tp1 ? parseFloat(form.tp1 as string) : null,
-      tp2: form.tp2 ? parseFloat(form.tp2 as string) : null,
-      tp3: form.tp3 ? parseFloat(form.tp3 as string) : null,
-      riskPercent: form.riskPercent ? parseFloat(form.riskPercent as string) : null,
-      rResult: form.rResult ? parseFloat(form.rResult as string) : null,
-      pnlPoints: form.pnlPoints ? parseFloat(form.pnlPoints as string) : null,
-      pnlCurrency: form.pnlCurrency ? parseFloat(form.pnlCurrency as string) : null,
-      result: e(form.result as string) ?? "NO_TRADE",
-      processScore: score,
-      processGrade: grade as "A_PLUS" | "B" | "C" | "RULE_BREAK" | "UNREVIEWED",
-      planFollowed: e(form.planFollowed as string) ?? null,
-      goStatusAtEntry: e(form.goStatusAtEntry as string) ?? null,
-      dailyPrepId: ownedPrepId,
-      notes: (form.notes as string) || null,
-    },
-  });
-
-  // Replace tags
-  await prisma.tradeTag.deleteMany({ where: { tradeId } });
-  const allTags = [
-    ...mistakeTags.map((name) => ({ name, category: "MISTAKE" as const })),
-    ...positiveTags.map((name) => ({ name, category: "POSITIVE" as const })),
-  ];
-  for (const { name, category } of allTags) {
-    const tag = await prisma.tag.upsert({
-      where: { userId_name: { userId, name } },
-      update: {},
-      create: { userId, name, category },
-    });
-    await prisma.tradeTag.create({ data: { tradeId, tagId: tag.id } });
-  }
-
-  // Append new screenshots
-  for (const [i, { type }] of newScreenshots.entries()) {
-    await prisma.screenshot.create({
+  // One transaction: a failure halfway must not leave the trade without its tags.
+  await prisma.$transaction(async (tx) => {
+    await tx.trade.update({
+      where: { id: tradeId, userId },
       data: {
+        date: new Date(form.date as string),
+        instrument: (form.instrument as string) || "UNKNOWN",
+        marketGroup: e(form.marketGroup as string) ?? "INDICES",
+        triad: e(form.triad as string) ?? "NQ_ES_YM",
+        session: e(form.session as string) ?? "NY_AM",
+        direction: e(form.direction as string) ?? "LONG",
+        setupType: e(form.setupType as string) ?? "CUSTOM",
+        entryModel: e(form.entryModel as string) ?? "NO_ENTRY",
+        entryPrice: form.entryPrice ? parseFloat(form.entryPrice as string) : null,
+        stopPrice: form.stopPrice ? parseFloat(form.stopPrice as string) : null,
+        tp1: form.tp1 ? parseFloat(form.tp1 as string) : null,
+        tp2: form.tp2 ? parseFloat(form.tp2 as string) : null,
+        tp3: form.tp3 ? parseFloat(form.tp3 as string) : null,
+        riskPercent: form.riskPercent ? parseFloat(form.riskPercent as string) : null,
+        rResult: form.rResult ? parseFloat(form.rResult as string) : null,
+        pnlPoints: form.pnlPoints ? parseFloat(form.pnlPoints as string) : null,
+        pnlCurrency: form.pnlCurrency ? parseFloat(form.pnlCurrency as string) : null,
+        result: e(form.result as string) ?? "NO_TRADE",
+        processScore: score,
+        processGrade: grade as "A_PLUS" | "B" | "C" | "RULE_BREAK" | "UNREVIEWED",
+        planFollowed: e(form.planFollowed as string) ?? null,
+        goStatusAtEntry: e(form.goStatusAtEntry as string) ?? null,
+        dailyPrepId: ownedPrepId,
+        notes: (form.notes as string) || null,
+      },
+    });
+
+    await replaceTradeTags(tx, userId, tradeId, { mistakes: mistakeTags, positives: positiveTags });
+
+    // Append new screenshots
+    await tx.screenshot.createMany({
+      data: newScreenshots.map(({ type }, i) => ({
         userId,
         tradeId,
         fileUrl: screenshotPaths[i],
         screenshotType: type as "HTF_CONTEXT" | "ENTRY" | "EXIT" | "MISSED_SETUP" | "REVIEW",
-      },
+      })),
     });
-  }
+  });
 
   revalidatePath(`/journal/${tradeId}`);
   revalidatePath("/journal");
   revalidatePath("/dashboard");
+  revalidatePath("/analytics");
 }
