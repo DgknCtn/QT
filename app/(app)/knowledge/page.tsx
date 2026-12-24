@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { isCurrentUserAdmin, requireUserId } from "@/lib/auth";
 import { KnowledgeShell } from "./knowledge-shell";
 
 export default async function KnowledgePage() {
@@ -27,5 +27,5 @@ export default async function KnowledgePage() {
     confidenceLevel: progress[0]?.confidenceLevel ?? "NEW",
   }));
 
-  return <KnowledgeShell concepts={shaped} />;
+  return <KnowledgeShell concepts={shaped} canEdit={await isCurrentUserAdmin()} />;
 }

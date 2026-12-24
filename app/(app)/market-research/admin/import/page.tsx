@@ -1,22 +1,9 @@
-import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { listRecentImportRuns } from "../../queries";
 import { format } from "date-fns";
 import { ImportRunErrorDetail } from "./import-run-error-detail";
 
 export default async function MarketResearchImportAdminPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const dbUser = user ? await prisma.user.findUnique({ where: { id: user.id } }) : null;
-
-  if (dbUser?.role !== "ADMIN") {
-    return (
-      <div className="max-w-2xl mx-auto py-16 text-center">
-        <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Bu sayfaya erişim yetkiniz yok.</p>
-      </div>
-    );
-  }
-
-  const runs = await prisma.marketImportRun.findMany({ orderBy: { startedAt: "desc" }, take: 20 });
+  const runs = await listRecentImportRuns();
   const totalImported = runs.reduce((n, r) => n + r.imported, 0);
   const totalErrors = runs.reduce((n, r) => n + r.errors, 0);
   const lastRun = runs[0];

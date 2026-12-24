@@ -19,7 +19,7 @@ const CATEGORIES = [
   "CONFIRMATION", "DFR", "BIAS_NARRATIVE", "RISK_EXECUTION",
 ];
 
-export function KnowledgeShell({ concepts }: { concepts: Concept[] }) {
+export function KnowledgeShell({ concepts, canEdit }: { concepts: Concept[]; canEdit: boolean }) {
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("ALL");
 
@@ -50,13 +50,15 @@ export function KnowledgeShell({ concepts }: { concepts: Concept[] }) {
             <p className="text-xl font-bold" style={{ color: "var(--color-warning)" }}>{learningCount}</p>
           </div>
         </div>
-        <Link
-          href="/knowledge/new"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
-        >
-          <Plus size={12} /> New Concept
-        </Link>
+        {canEdit && (
+          <Link
+            href="/knowledge/new"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
+            style={{ background: "var(--color-accent)", color: "#fff" }}
+          >
+            <Plus size={12} /> New Concept
+          </Link>
+        )}
       </div>
 
       {/* Search + filter */}
@@ -98,7 +100,7 @@ export function KnowledgeShell({ concepts }: { concepts: Concept[] }) {
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
             {search || cat !== "ALL" ? "No concepts match your filter." : "No concepts yet."}
           </p>
-          {!search && cat === "ALL" && (
+          {canEdit && !search && cat === "ALL" && (
             <Link href="/knowledge/new" className="text-xs" style={{ color: "var(--color-accent)" }}>
               Add your first concept card →
             </Link>

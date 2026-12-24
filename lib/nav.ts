@@ -43,6 +43,8 @@ export type NavItem = {
   quickAdd?: { label: string; href: string };
   /** Set when the section renders its own heading, to avoid a duplicate title. */
   hideTopBarTitle?: boolean;
+  /** Only listed for admins. The pages still enforce access themselves. */
+  adminOnly?: boolean;
 };
 
 export const NAV_ITEMS: NavItem[] = [
@@ -63,7 +65,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/mentorship",      label: "Mentorship", icon: GraduationCap,  group: "Tools" },
 
   // The Market Research sub-app renders its own <h1> and tab bar.
-  { href: "/market-research", label: "Market Research", icon: Radar, group: "Research", hideTopBarTitle: true },
+  { href: "/market-research", label: "Market Research", icon: Radar, group: "Research", hideTopBarTitle: true, adminOnly: true },
 
   // DELIBERATELY HIDDEN from the sidebar (owner's decision) -- reachable by
   // direct URL only. They are listed here purely so the top bar can title them.
@@ -91,9 +93,9 @@ export function findNavItem(pathname: string): NavItem | undefined {
 }
 
 /** Grouped items for the sidebar, in declared group order. */
-export function getNavGroups(): { label: NavGroup; items: NavItem[] }[] {
+export function getNavGroups({ isAdmin = false }: { isAdmin?: boolean } = {}): { label: NavGroup; items: NavItem[] }[] {
   return NAV_GROUP_ORDER.map((label) => ({
     label,
-    items: NAV_ITEMS.filter((i) => i.group === label),
+    items: NAV_ITEMS.filter((i) => i.group === label && (isAdmin || !i.adminOnly)),
   })).filter((g) => g.items.length > 0);
 }

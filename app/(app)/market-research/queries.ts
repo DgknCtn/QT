@@ -1,7 +1,11 @@
 import "server-only";
+import { requireAdminPage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createSignedAttachmentUrls } from "@/lib/supabase/market-research-storage";
 import type { Prisma } from "@prisma/client";
+
+// The archive is admin-only. Every exported read checks that itself, so a new
+// page cannot expose it by forgetting to.
 
 const MESSAGE_INCLUDE = {
   attachments: true,
@@ -16,6 +20,7 @@ export type MarketMessageWithRelations = Prisma.MarketMessageGetPayload<{
 export async function getSignedUrlsForMessages(
   messages: MarketMessageWithRelations[]
 ): Promise<Record<string, string>> {
+  await requireAdminPage();
   const keys = messages.flatMap((m) =>
     m.attachments.flatMap((a) => [a.storageKey, a.thumbnailStorageKey].filter(Boolean) as string[])
   );
@@ -30,6 +35,7 @@ export async function getSignedUrlsForMessages(
 }
 
 export async function getDayByDate(date: Date) {
+  await requireAdminPage();
   const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   return prisma.marketDay.findUnique({
     where: { date: start },
@@ -44,6 +50,7 @@ export async function getDayByDate(date: Date) {
 }
 
 export async function getMostRecentDay() {
+  await requireAdminPage();
   const day = await prisma.marketDay.findFirst({ orderBy: { date: "desc" } });
   if (!day) return null;
   return getDayByDate(day.date);
@@ -56,6 +63,7 @@ export interface DayListFilters {
 }
 
 export async function listDays(filters: DayListFilters, take = 300) {
+  await requireAdminPage();
   const where: Prisma.MarketDayWhereInput = {};
   if (filters.dateFrom || filters.dateTo) {
     where.date = {};
@@ -94,6 +102,7 @@ export interface SearchFilters {
  * hydration + additional structured filters. See PRD section 13.
  */
 export async function searchMessages(filters: SearchFilters, take = 50) {
+  await requireAdminPage();
   let candidateIds: string[] | null = null;
 
   if (filters.query && filters.query.trim().length > 0) {
@@ -127,5 +136,6 @@ export async function searchMessages(filters: SearchFilters, take = 50) {
 }
 
 export async function listRecentImportRuns(take = 20) {
+  await requireAdminPage();
   return prisma.marketImportRun.findMany({ orderBy: { startedAt: "desc" }, take });
 }

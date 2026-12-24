@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/auth";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Search as SearchIcon } from "lucide-react";
@@ -10,6 +11,7 @@ export default async function MarketResearchSearchPage({
 }: {
   searchParams: Promise<{ q?: string; dateFrom?: string; dateTo?: string; instrument?: string; analysisType?: string }>;
 }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const hasQuery = !!(sp.q || sp.instrument || sp.analysisType || sp.dateFrom || sp.dateTo);
 

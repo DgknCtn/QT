@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/auth";
 import Link from "next/link";
 import { format } from "date-fns";
 import { CalendarDays, Image as ImageIcon } from "lucide-react";
@@ -10,6 +11,7 @@ export default async function MarketDaysPage({
 }: {
   searchParams: Promise<{ dateFrom?: string; dateTo?: string; instrument?: string }>;
 }) {
+  await requireAdminPage();
   const sp = await searchParams;
   const days = await listDays({
     dateFrom: sp.dateFrom,

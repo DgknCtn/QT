@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/auth";
 import { format, isToday } from "date-fns";
 import { getDayByDate, getMostRecentDay, getSignedUrlsForMessages } from "../queries";
 import { MarketTimeline } from "@/components/market-research/market-timeline";
 
 export default async function TodayPage() {
+  await requireAdminPage();
   const today = await getDayByDate(new Date());
   const day = today ?? (await getMostRecentDay());
   const signedUrls = day ? await getSignedUrlsForMessages(day.messages) : {};
