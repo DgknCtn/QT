@@ -7,7 +7,7 @@ import { computeGuardState, guardStatus, type GuardState, type GuardStatus } fro
 export type Guard = {
   state: GuardState;
   status: GuardStatus;
-  /** Last moment the imported data is known to cover. */
+  /** Last moment known to be covered: by a trade, an import, or the user's word that there was none. */
   coveredUntil: Date | null;
 };
 
@@ -26,17 +26,22 @@ export async function loadGuard(userId: string, now: Date = new Date()): Promise
       }),
       prisma.user.findUnique({
         where: { id: userId },
-        select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true },
+        select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true, noTradesUntil: true },
       }),
       prisma.brokerTrade.findFirst({
         where: { userId },
         orderBy: { exitTime: "desc" },
         select: { exitTime: true },
       }),
+      prisma.importBatch.findFirst({
+        where: { userId, coveredUntil: { not: null } },
+        orderBy: { coveredUntil: "desc" },
+        select: { coveredUntil: true },
+      }),
     ]),
     null
   );
-  const [trades, limits, last] = result.value ?? [[], null, null];
+  const [trades, limits, last, batch] = result.value ?? [[], null, null, null];
 
   const state = computeGuardState(
     trades,
@@ -46,6 +51,7 @@ export async function loadGuard(userId: string, now: Date = new Date()): Promise
     },
     now
   );
-  const coveredUntil = last?.exitTime ?? null;
+  const known = [last?.exitTime, batch?.coveredUntil, limits?.noTradesUntil].filter((d) => d != null);
+  const coveredUntil = known.length > 0 ? new Date(Math.max(...known.map((d) => d.getTime()))) : null;
   return { state, coveredUntil, status: guardStatus(state, { failed: result.status === "error", coveredUntil, now }) };
 }

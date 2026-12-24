@@ -1,3 +1,4 @@
+import { NoTradesButton } from "./no-trades-button";
 import { tr } from "date-fns/locale";
 import { isSameTradingDay } from "@/lib/time/trading-day";
 import { formatEt } from "@/lib/time/format";
@@ -75,7 +76,8 @@ export function RiskGuardPanel({
         <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
           Bugünkü riskin bilinmiyor.
         </span>
-        <span className="text-xs ml-auto flex gap-3">
+        <span className="text-xs ml-auto flex items-center gap-3">
+          <NoTradesButton />
           <Link href="/binance-log" style={{ color: "var(--color-accent)" }}>Binance CSV yükle</Link>
           <Link href="/okx-log" style={{ color: "var(--color-accent)" }}>OKX CSV yükle</Link>
         </span>

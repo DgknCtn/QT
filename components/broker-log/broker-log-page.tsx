@@ -1,3 +1,4 @@
+import { ImportHistory } from "./import-history";
 import { tradingDayKey } from "@/lib/time/trading-day";
 import { formatDay } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +53,7 @@ export async function BrokerLogPage({
       where,
       select: {
         netPnl: true, grossPnl: true, fees: true, fundingFee: true,
-        instrument: true, session: true, quarter90: true,
+        instrument: true, session: true, quarter90: true, costDataIncomplete: true,
       },
     }),
     prisma.brokerTrade.findMany({
@@ -66,6 +67,7 @@ export async function BrokerLogPage({
   const { cells, maxAbs } = buildQuarterCells(allTrades);
   const symbolStats = buildSymbolStats(allTrades);
   const fee = buildFeeSummary(allTrades);
+  const approxCount = allTrades.filter((t) => t.costDataIncomplete).length;
 
   const decided = allTrades.filter((t) => t.netPnl != null);
   const wins = decided.filter((t) => (t.netPnl ?? 0) > 0).length;
@@ -89,6 +91,8 @@ export async function BrokerLogPage({
         <ImportUploader source={source} />
       </div>
 
+      <ImportHistory userId={user.id} sources={[source]} />
+
       {totalCount === 0 ? (
         <div
           className="rounded-xl border flex flex-col items-center justify-center py-20 gap-3"
@@ -109,7 +113,7 @@ export async function BrokerLogPage({
               label="Net P&L"
               value={`${fee.net >= 0 ? "+" : ""}$${fee.net.toFixed(2)}`}
               valueColor={fee.net >= 0 ? "var(--color-success)" : "var(--color-danger)"}
-              sub={`${totalCount} pozisyon`}
+              sub={`${totalCount} pozisyon${approxCount > 0 ? ` · yaklaşık, ${approxCount} tanesinde maliyet eksik` : ""}`}
             />
             <StatCard
               label="Kazanma oranı"

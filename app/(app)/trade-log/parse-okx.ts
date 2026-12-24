@@ -1,3 +1,4 @@
+import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
 import type { Session, QuarterCycle } from "@prisma/client";
 import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
@@ -250,6 +251,7 @@ export function parseOkxCsv(csvText: string, utcOffsetOverride?: number): ParseR
     rows,
     warnings,
     meta: {
+      ...coverage([...fills, ...funding]),
       utcOffset: preamble.utcOffset ?? undefined,
       account: preamble.uid ?? undefined,
     },

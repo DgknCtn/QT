@@ -1,3 +1,4 @@
+import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
 import type { Session, QuarterCycle } from "@prisma/client";
 import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
@@ -80,7 +81,6 @@ function quarterFromIndex(i: QIndex): QuarterCycle {
 
 export function parseBinanceFuturesCsv(
   csvText: string,
-  userId: string,
   utcOffset: number
 ): ParseResult {
   const warnings: string[] = [];
@@ -198,7 +198,7 @@ export function parseBinanceFuturesCsv(
   }
 
   rows.sort((a, b) => new Date(b.entryTime).getTime() - new Date(a.entryTime).getTime());
-  return { rows, warnings };
+  return { rows, warnings, meta: coverage(fills) };
 }
 
 function buildRow(cycle: BinanceFill[]): ParsedTradeRow {

@@ -58,5 +58,8 @@ export type ParseResult = {
   meta?: {
     utcOffset?: number;
     account?: string;
+    /** First and last moment (ISO) that the file has a row for. */
+    coveredFrom?: string;
+    coveredUntil?: string;
   };
 };

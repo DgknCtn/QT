@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Upload, Loader2, AlertTriangle } from "lucide-react";
-import { parseImportFile, commitImport } from "./actions";
+import { commitImport } from "./actions";
 import { guessUtcOffsetFromFilename } from "@/lib/broker/utc-offset";
 import type { ParsedTradeRow } from "@/lib/broker/parsed-row";
 import { BROKER_SOURCES, type BrokerSource } from "@/lib/broker/sources";
@@ -14,6 +14,11 @@ const UTC_OFFSETS = [-8, -5, -4, 0, 1, 2, 3, 4, 5, 7, 8, 9];
 
 function offsetLabel(o: number) {
   return `UTC${o >= 0 ? "+" : ""}${o}`;
+}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function ImportUploader({
@@ -36,6 +41,8 @@ export function ImportUploader({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [warnings, setWarnings] = useState<string[]>([]);
   const [result, setResult] = useState<{ imported: number; skipped: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [covered, setCovered] = useState<{ from: string | null; until: string | null }>({ from: null, until: null });
 
   // Yüklenen dosyayı elde tutuyoruz: kullanıcı saat dilimini değiştirdiğinde
   // dosyayı yeniden seçmek zorunda kalmadan yeniden ayrıştırabilelim.
@@ -48,17 +55,23 @@ export function ImportUploader({
 
   async function runParse(text: string, offset: number | undefined) {
     setLoading(true);
+    setError(null);
     try {
-      const res = await parseImportFile(text, source, offset);
+      const { parseBrokerFile } = await import("./parse-file");
+      const res = parseBrokerFile(text, source, offset);
       setRows(res.rows);
       setSelected(new Set(res.rows.map((r) => r.key)));
       setWarnings(res.warnings);
+      setCovered({ from: res.meta?.coveredFrom ?? null, until: res.meta?.coveredUntil ?? null });
       // OKX saat dilimini export'un içine yazar: tahmin değil, tespit.
       if (offset === undefined && res.meta?.utcOffset != null) {
         setUtcOffset(res.meta.utcOffset);
         setOffsetOrigin("file");
       }
       setOpen(true);
+    } catch (e) {
+      console.error("CSV parse failed", e);
+      setError("Dosya okunamadı. Borsadan indirdiğin CSV'yi değiştirmeden yükle.");
     } finally {
       setLoading(false);
     }
@@ -102,12 +115,30 @@ export function ImportUploader({
 
   async function handleImport() {
     setSaving(true);
+    setError(null);
     try {
       const chosen = rows.filter((r) => selected.has(r.key));
-      const res = await commitImport(chosen);
+      // Leaving a position out means the import no longer covers that time.
+      const whole = chosen.length === rows.length;
+      const res = await commitImport(chosen, {
+        source,
+        name: pending?.name ?? "",
+        hash: await sha256(pending?.text ?? ""),
+        timeZone: needsTz ? offsetLabel(utcOffset ?? 3) : "UTC",
+        coveredFrom: whole ? covered.from : null,
+        coveredUntil: whole ? covered.until : null,
+        warnings: warnings.slice(0, 50).map((w) => w.slice(0, 1000)),
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setResult(res);
       close();
       setRows([]);
+    } catch (e) {
+      console.error("import failed", e);
+      setError("Kaydedilemedi, hiçbir pozisyon eklenmedi. Bağlantını kontrol edip tekrar dene.");
     } finally {
       setSaving(false);
     }
@@ -131,6 +162,10 @@ export function ImportUploader({
         <p className="text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
           {result.imported} trade içe aktarıldı{result.skipped > 0 ? `, ${result.skipped} tekrar olduğu için atlandı` : ""}.
         </p>
+      )}
+
+      {error && !open && (
+        <p role="alert" className="text-xs mt-2" style={{ color: "var(--color-danger)" }}>{error}</p>
       )}
 
       {open && (
@@ -253,6 +288,10 @@ export function ImportUploader({
                 </tbody>
               </table>
             </div>
+
+            {error && (
+              <p role="alert" className="text-xs" style={{ color: "var(--color-danger)" }}>{error}</p>
+            )}
 
             <div className="flex justify-end gap-2">
               <button onClick={close} className="px-3 py-1.5 rounded-lg text-xs" style={{ color: "var(--color-text-muted)" }}>

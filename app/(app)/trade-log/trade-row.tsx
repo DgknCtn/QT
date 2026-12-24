@@ -1,5 +1,6 @@
 "use client";
 
+import { ApproxMark } from "@/components/broker-log/approx-mark";
 import { useRouter } from "next/navigation";
 import { ZonedTime } from "@/components/zoned-time";
 import { Link2, Link2Off } from "lucide-react";
@@ -15,6 +16,7 @@ type Row = {
   entryPrice: number;
   exitPrice: number;
   netPnl: number | null;
+  costDataIncomplete?: boolean;
   session?: string | null;
   quarter90?: string | null;
   /** Bagli journal kaydinin id'si; yoksa pozisyon plansiz gerceklesmis. */
@@ -55,6 +57,7 @@ export function TradeRow({ trade, showQuarter = false }: { trade: Row; showQuart
       <td className="px-3 py-2 text-right font-mono" style={{ color: "var(--color-text-secondary)" }}>{trade.exitPrice}</td>
       <td className="px-3 py-2 text-right font-mono font-semibold" style={{ color: trade.netPnl == null ? "var(--color-text-muted)" : trade.netPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
         {formatUsd(trade.netPnl, { signed: true })}
+        {trade.costDataIncomplete && trade.netPnl != null && <ApproxMark />}
       </td>
       <td className="px-3 py-2 text-right" onClick={(e) => e.stopPropagation()}>
         <DeleteBrokerTradeButton id={trade.id} />

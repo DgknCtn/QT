@@ -26,6 +26,11 @@ model User {
   // veride günlük -$200 limiti sonucu -430.87'den +61.82'ye taşıyordu ve
   // bunun için 146 işlemin yalnızca 9'unun alınmaması yetiyordu.
   // 0 = kural kapalı.
+  /// Up to when the user has confirmed there were no trades to import.
+  noTradesUntil DateTime?
+
+  importBatches ImportBatch[]
+
   dailyLossLimitUsd    Float    @default(0)
   maxConsecutiveLosses Int      @default(0)
   defaultMarkets       String[] @default([])
@@ -1022,17 +1027,55 @@ model BrokerTrade {
   quarter90    QuarterCycle?
   quarterMicro QuarterCycle?
 
+  /// netPnl leaves out a known cost: a fee in another currency, or funding.
+  costDataIncomplete Boolean @default(false)
+  /// Those fees by asset, e.g. `{ "BNB": 0.0041 }`.
+  uncountedFees      Json?
+
+  /// Null for positions imported before batches were recorded.
+  importBatchId String?
+
   createdAt DateTime @default(now())
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  trade Trade? @relation(fields: [tradeId], references: [id], onDelete: SetNull)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trade       Trade?       @relation(fields: [tradeId], references: [id], onDelete: SetNull)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
 
   @@unique([userId, externalRef])
   @@index([userId, entryTime])
   @@index([tradeId])
   @@index([userId, source])
   @@index([userId, baseAsset])
+  @@index([importBatchId])
   @@map("broker_trades")
+}
+
+/// One imported broker file, so that it can be undone as a whole.
+model ImportBatch {
+  id       String @id @default(cuid())
+  userId   String
+  source   String
+  fileName String
+  /// SHA-256 of the file's text.
+  fileHash String
+  /// The zone the file's times were read in: "UTC+3" or an IANA name.
+  timeZone String
+
+  /// First and last moment in the file; null when only part of it was imported.
+  coveredFrom  DateTime?
+  coveredUntil DateTime?
+
+  importedCount Int
+  skippedCount  Int
+  warnings      String[]
+
+  createdAt DateTime @default(now())
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades BrokerTrade[]
+
+  @@index([userId, createdAt])
+  @@map("import_batches")
 }
 
 // ─── Market Research (Odin Discord archive) ───────────────────────────────────

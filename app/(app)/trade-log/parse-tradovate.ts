@@ -1,5 +1,5 @@
+import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
-import { createHash } from "crypto";
 import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
 import type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
 
@@ -51,7 +51,7 @@ type Fill = {
   fees: number;
 };
 
-export function parseTradovateCsv(csvText: string, userId: string): ParseResult {
+export function parseTradovateCsv(csvText: string): ParseResult {
   const warnings: string[] = [];
   const parsed = Papa.parse<Record<string, string>>(csvText, {
     header: true,
@@ -76,18 +76,25 @@ export function parseTradovateCsv(csvText: string, userId: string): ParseResult 
   }
 
   const fills: Fill[] = [];
+  let badRows = 0;
   for (const row of parsed.data) {
     const contractRaw = row[contractKey];
     const sideRaw = row[sideKey];
     const priceRaw = row[priceKey];
     const qtyRaw = row[qtyKey];
     const timeRaw = row[timeKey];
-    if (!contractRaw || !sideRaw || !priceRaw || !qtyRaw || !timeRaw) continue;
+    if (!contractRaw || !sideRaw || !priceRaw || !qtyRaw || !timeRaw) {
+      badRows++;
+      continue;
+    }
 
     const qty = Math.abs(parseFloat(qtyRaw));
     const price = parseFloat(priceRaw);
     const time = new Date(timeRaw);
-    if (!qty || Number.isNaN(price) || Number.isNaN(time.getTime())) continue;
+    if (!qty || Number.isNaN(price) || Number.isNaN(time.getTime())) {
+      badRows++;
+      continue;
+    }
 
     const side: "Buy" | "Sell" = sideRaw.trim().toUpperCase().startsWith("B") ? "Buy" : "Sell";
 
@@ -107,6 +114,7 @@ export function parseTradovateCsv(csvText: string, userId: string): ParseResult 
     warnings.push("Dosyada geçerli fill satırı bulunamadı.");
     return { rows: [], warnings };
   }
+  if (badRows > 0) warnings.push(`${badRows} satır okunamadı ve atlandı.`);
 
   // Group fills by account + contract root, sort chronologically, then
   // walk flat -> flat cycles: a trade starts when position leaves 0 and
@@ -124,7 +132,7 @@ export function parseTradovateCsv(csvText: string, userId: string): ParseResult 
     const { cycles, leftover } = walkFlatToFlat(groupFills);
 
     for (const cycle of cycles) {
-      rows.push(buildTradeRow(cycle, userId, warnings));
+      rows.push(buildTradeRow(cycle, warnings));
     }
 
     if (leftover.length > 0) {
@@ -135,10 +143,10 @@ export function parseTradovateCsv(csvText: string, userId: string): ParseResult 
   }
 
   rows.sort((a, b) => new Date(b.entryTime).getTime() - new Date(a.entryTime).getTime());
-  return { rows, warnings };
+  return { rows, warnings, meta: coverage(fills) };
 }
 
-function buildTradeRow(cycle: Fill[], userId: string, warnings: string[]): ParsedTradeRow {
+function buildTradeRow(cycle: Fill[], warnings: string[]): ParsedTradeRow {
   const first = cycle[0];
   const { direction, quantity, entryPrice, exitPrice, entryTime, exitTime, durationSec } =
     summarizeCycle(cycle);
@@ -157,9 +165,7 @@ function buildTradeRow(cycle: Fill[], userId: string, warnings: string[]): Parse
     warnings.push(`${first.root} için point-value tanımlı değil — P&L manuel girilmeli.`);
   }
 
-  const externalRef = createHash("sha256")
-    .update(`${userId}|${first.account ?? ""}|${first.root}|${entryTime.toISOString()}|${exitTime.toISOString()}|${quantity}`)
-    .digest("hex");
+  const externalRef = `${first.account ?? ""}|${first.root}|${entryTime.toISOString()}|${exitTime.toISOString()}|${quantity}`;
 
   return {
     key: externalRef,

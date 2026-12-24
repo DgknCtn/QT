@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseTradovateCsv } from "./parse-tradovate";
 
-const USER = "user-1";
-
 /** Builds a Tradovate-style Fills CSV from row tuples. */
 function csv(rows: string[][], headers = ["Account", "Contract", "B/S", "avgPrice", "filledQty", "Fill Time"]) {
   return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -11,7 +9,7 @@ function csv(rows: string[][], headers = ["Account", "Contract", "B/S", "avgPric
 describe("parseTradovateCsv", () => {
   describe("header detection", () => {
     it("warns and imports nothing when the columns are unrecognized", () => {
-      const result = parseTradovateCsv("foo,bar\n1,2", USER);
+      const result = parseTradovateCsv("foo,bar\n1,2");
       expect(result.rows).toEqual([]);
       expect(result.warnings[0]).toMatch(/CSV kolonları tanınamadı/);
     });
@@ -22,14 +20,12 @@ describe("parseTradovateCsv", () => {
           [["ACC1", "MNQZ4", "Buy", "100", "1", "2026-08-10T14:00:00Z"],
            ["ACC1", "MNQZ4", "Sell", "110", "1", "2026-08-10T14:05:00Z"]],
           ["Account", "Symbol", "Side", "Price", "Qty", "Timestamp"]
-        ),
-        USER
-      );
+        ));
       expect(result.rows).toHaveLength(1);
     });
 
     it("warns when no valid fill rows survive parsing", () => {
-      const result = parseTradovateCsv(csv([["ACC1", "", "", "", "", ""]]), USER);
+      const result = parseTradovateCsv(csv([["ACC1", "", "", "", "", ""]]));
       expect(result.rows).toEqual([]);
       expect(result.warnings[0]).toMatch(/geçerli fill satırı bulunamadı/);
     });
@@ -41,9 +37,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
 
       expect(warnings).toEqual([]);
       expect(rows).toHaveLength(1);
@@ -65,9 +59,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
 
       expect(rows[0].direction).toBe("SHORT");
       // (20000 - 20010) * 2 * 1 * -1 = 20
@@ -79,9 +71,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "MNQZ4", "Buy", "20010", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20000", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows[0].grossPnl).toBe(-20);
     });
 
@@ -90,9 +80,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "NQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "NQZ4", "Sell", "20001", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows[0].instrument).toBe("NQ");
       expect(rows[0].grossPnl).toBe(20);
     });
@@ -105,9 +93,7 @@ describe("parseTradovateCsv", () => {
             ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z", "1.5", "0.25"],
           ],
           ["Account", "Contract", "B/S", "avgPrice", "filledQty", "Fill Time", "Commission", "Fees"]
-        ),
-        USER
-      );
+        ));
 
       expect(rows[0].grossPnl).toBe(20);
       expect(rows[0].commission).toBe(3);
@@ -123,9 +109,7 @@ describe("parseTradovateCsv", () => {
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Buy", "20020", "1", "2026-08-10T14:01:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20030", "2", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
 
       expect(rows).toHaveLength(1);
       expect(rows[0].quantity).toBe(2);
@@ -142,9 +126,7 @@ describe("parseTradovateCsv", () => {
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
           ["ACC1", "MNQZ4", "Buy", "20020", "1", "2026-08-10T15:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20030", "1", "2026-08-10T15:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows).toHaveLength(2);
       expect(rows.every((r) => r.grossPnl === 20)).toBe(true);
     });
@@ -156,9 +138,7 @@ describe("parseTradovateCsv", () => {
           ["ACC2", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
           ["ACC2", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows).toHaveLength(2);
       expect(new Set(rows.map((r) => r.account))).toEqual(new Set(["ACC1", "ACC2"]));
     });
@@ -168,9 +148,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows[0].direction).toBe("LONG");
       expect(rows[0].entryPrice).toBe(20000);
     });
@@ -179,9 +157,7 @@ describe("parseTradovateCsv", () => {
   describe("edge cases", () => {
     it("warns and drops a position that never returns to flat", () => {
       const { rows, warnings } = parseTradovateCsv(
-        csv([["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"]]),
-        USER
-      );
+        csv([["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"]]));
       expect(rows).toEqual([]);
       expect(warnings.some((w) => w.includes("flat'a dönmedi"))).toBe(true);
     });
@@ -191,9 +167,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "ZZZ", "Buy", "100", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "ZZZ", "Sell", "110", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
 
       expect(rows).toHaveLength(1);
       expect(rows[0].needsManualPnl).toBe(true);
@@ -207,9 +181,7 @@ describe("parseTradovateCsv", () => {
         csv([
           ["ACC1", "MESH5", "Buy", "5000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MESH5", "Sell", "5001", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows[0].instrument).toBe("MES");
     });
 
@@ -220,30 +192,23 @@ describe("parseTradovateCsv", () => {
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "not-a-date"],
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        USER
-      );
+        ]));
       expect(rows).toHaveLength(1);
       expect(rows[0].grossPnl).toBe(20);
     });
   });
 
   describe("externalRef (import de-duplication key)", () => {
-    const rowsFor = (user: string) =>
+    const rowsFor = () =>
       parseTradovateCsv(
         csv([
           ["ACC1", "MNQZ4", "Buy", "20000", "1", "2026-08-10T14:00:00Z"],
           ["ACC1", "MNQZ4", "Sell", "20010", "1", "2026-08-10T14:05:00Z"],
-        ]),
-        user
+        ])
       ).rows;
 
     it("is stable across identical re-imports", () => {
-      expect(rowsFor(USER)[0].externalRef).toBe(rowsFor(USER)[0].externalRef);
-    });
-
-    it("differs between users so one user's import cannot collide with another's", () => {
-      expect(rowsFor("user-1")[0].externalRef).not.toBe(rowsFor("user-2")[0].externalRef);
+      expect(rowsFor()[0].externalRef).toBe(rowsFor()[0].externalRef);
     });
   });
 });
