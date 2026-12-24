@@ -1,5 +1,6 @@
 "use client";
 
+import { tradingDayKey } from "@/lib/time/trading-day";
 import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveAccount } from "./actions";
@@ -7,9 +8,12 @@ import type { FundedAccount } from "@prisma/client";
 
 const STATUSES = ["ACTIVE", "PASSED", "FAILED", "REVIEW"] as const;
 
-interface Props { account?: FundedAccount | null }
+interface Props {
+  account?: FundedAccount | null;
+  brokerAccounts: { source: string; account: string }[];
+}
 
-export function AccountForm({ account }: Props) {
+export function AccountForm({ account, brokerAccounts }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
@@ -80,19 +84,70 @@ export function AccountForm({ account }: Props) {
       {/* Row 4 — Limits */}
       <div className="grid grid-cols-3 gap-4">
         <div>
-          {label("Profit Hedefi ($)")}
+          {label("Bu fazın kâr hedefi ($)")}
           <input name="profitTarget" type="number" step="0.01" defaultValue={account?.profitTarget ?? 900} required className={field} style={fs} placeholder="900" />
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>BEM Phase 1 → %9 · Phase 2 → %4.5</p>
         </div>
         <div>
           {label("Max Günlük Kayıp ($)")}
           <input name="maxDailyLoss" type="number" step="0.01" defaultValue={account?.maxDailyLoss ?? 450} required className={field} style={fs} placeholder="450" />
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>BEM → %4.5 günlük</p>
         </div>
         <div>
           {label("Max Toplam Kayıp ($)")}
           <input name="maxTotalLoss" type="number" step="0.01" defaultValue={account?.maxTotalLoss ?? 900} required className={field} style={fs} placeholder="900" />
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>BEM → %9 toplam</p>
+        </div>
+      </div>
+
+      <p className="text-xs font-semibold uppercase tracking-wide pt-1" style={{ color: "var(--color-text-muted)" }}>Firma kuralları</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          {label("Drawdown türü")}
+          <select name="drawdownMode" defaultValue={account?.drawdownMode ?? "STATIC"} className={field} style={fs}>
+            <option value="STATIC">Sabit: başlangıç bakiyesinden</option>
+            <option value="TRAILING">Trailing: en yüksek equity&apos;den</option>
+            <option value="EOD">Gün sonu: en yüksek kapanıştan</option>
+          </select>
+        </div>
+        <div>
+          {label("Günlük limit tabanı")}
+          <select name="dailyLossBase" defaultValue={account?.dailyLossBase ?? "DAY_START"} className={field} style={fs}>
+            <option value="DAY_START">Günün başlangıcı</option>
+            <option value="DAY_HIGH">Günün en yükseği</option>
+          </select>
+        </div>
+        <div>
+          {label("Minimum işlem günü (varsa)")}
+          <input name="minTradingDays" type="number" min="0" step="1" defaultValue={account?.minTradingDays ?? ""} className={field} style={fs} />
+        </div>
+        <div>
+          {label("Consistency: en iyi gün en fazla kârın %'si (varsa)")}
+          <input name="consistencyPct" type="number" min="1" max="100" step="0.1" defaultValue={account?.consistencyPct ?? ""} className={field} style={fs} />
+        </div>
+        <div>
+          {label("Phase 2 kâr hedefi ($)")}
+          <input name="phase2ProfitTarget" type="number" min="0" step="0.01" defaultValue={account?.phase2ProfitTarget ?? ""} className={field} style={fs} />
+        </div>
+        <label className="flex items-center gap-2 text-xs self-end pb-2" style={{ color: "var(--color-text-secondary)" }}>
+          <input name="drawdownLocksAtStart" type="checkbox" defaultChecked={account?.drawdownLocksAtStart ?? false} />
+          Drawdown tabanı başlangıç bakiyesinde durur
+        </label>
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          {label("Borsa hesabı (otomatik equity)")}
+          <select name="broker" defaultValue={account?.brokerAccount ? `${account.brokerSource}|${account.brokerAccount}` : ""} className={field} style={fs}>
+            <option value="">Bağlı değil, elle gireceğim</option>
+            {brokerAccounts.map((b) => (
+              <option key={`${b.source}|${b.account}`} value={`${b.source}|${b.account}`}>{b.source} · {b.account}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          {label("Faz başlangıcı (Phase 2 ve sonrası)")}
+          <input name="phaseStartedAt" type="date" defaultValue={account?.phaseStartedAt ? tradingDayKey(account.phaseStartedAt) : ""} className={field} style={fs} />
+        </div>
+        <div>
+          {label("Faz başlangıç bakiyesi ($)")}
+          <input name="phase2StartBalance" type="number" step="0.01" defaultValue={account?.phase2StartBalance ?? ""} className={field} style={fs} />
         </div>
       </div>
 

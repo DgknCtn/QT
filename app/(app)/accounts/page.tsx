@@ -1,8 +1,7 @@
-import { tradingDayRange } from "@/lib/time/trading-day";
 import Link from "next/link";
 import { Plus, Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { loadFundedAccounts } from "@/lib/funded/load-accounts";
 import { AccountCard } from "./account-card";
 import { GoalsPanel } from "../goals/goals-panel";
 import { formatUsd } from "@/lib/money";
@@ -12,24 +11,15 @@ export default async function AccountsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { start: today } = tradingDayRange(new Date());
-
-  const accounts = await prisma.fundedAccount.findMany({
-    where:   { userId: user.id },
-    include: { equityLogs: { where: { date: { gte: today } }, orderBy: { date: "desc" }, take: 1 } },
-    orderBy: { createdAt: "desc" },
-  });
+  const accounts = await loadFundedAccounts(user.id);
 
   // Multi-account summary
   const activeAccounts = accounts.filter((a) => a.status === "ACTIVE");
-  const totalEquity    = activeAccounts.reduce((s, a) => s + a.currentEquity, 0);
+  const totalEquity    = activeAccounts.reduce((s, a) => s + a.state.equity, 0);
   const totalStart     = activeAccounts.reduce((s, a) => s + a.startingBalance, 0);
   const totalProfit    = totalEquity - totalStart;
   const totalProfitPct = totalStart > 0 ? (totalProfit / totalStart) * 100 : 0;
-  const todayPnlTotal  = activeAccounts.reduce((s, a) => {
-    const log = a.equityLogs.find((l) => l.date >= today);
-    return s + (log?.pnlToday ?? 0);
-  }, 0);
+  const todayPnlTotal  = activeAccounts.reduce((s, a) => s + a.state.todayPnl, 0);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -112,9 +102,8 @@ export default async function AccountsPage() {
       {/* Account cards */}
       <div className="grid gap-4">
         {accounts.map((account) => {
-          const todayLog = account.equityLogs.find((l) => l.date >= today);
           return (
-            <AccountCard key={account.id} account={account} todayPnl={todayLog?.pnlToday ?? null} />
+            <AccountCard key={account.id} account={account} />
           );
         })}
       </div>

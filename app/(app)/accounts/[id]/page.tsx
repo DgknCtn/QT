@@ -1,9 +1,9 @@
-import { MARKET_TIME_ZONE } from "@/lib/time/trading-day";
+import { MARKET_TIME_ZONE, tradingDayKey } from "@/lib/time/trading-day";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
+import { loadFundedAccounts } from "@/lib/funded/load-accounts";
 import { EquityLogForm } from "../equity-log-form";
 import { EquityCurve } from "../equity-curve";
 
@@ -20,14 +20,11 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const account = await prisma.fundedAccount.findFirst({
-    where:   { id, userId: user.id },
-    include: { equityLogs: { orderBy: { date: "asc" } } },
-  });
+  const [account] = await loadFundedAccounts(user.id, id);
   if (!account) notFound();
 
-  const profit    = account.currentEquity - account.startingBalance;
-  const profitPct = (profit / account.startingBalance) * 100;
+  const { profit } = account.state;
+  const profitPct = (profit / account.base) * 100;
 
   // Stats from logs
   const winDays  = account.equityLogs.filter((l) => (l.pnlToday ?? 0) > 0).length;
@@ -54,7 +51,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       {/* Stats grid */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "Güncel Equity",  value: fmt$(account.currentEquity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "#34c97e" : "#ef4444" },
+          { label: "Güncel Equity",  value: fmt$(account.state.equity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "#34c97e" : "#ef4444" },
           { label: "Profit Hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "#6366f1" },
           { label: "Max Günlük Kayıp", value: fmt$(account.maxDailyLoss), sub: "günlük limit", color: "#f59e0b" },
           { label: "Max Toplam Kayıp", value: fmt$(account.maxTotalLoss), sub: "toplam limit", color: "#ef4444" },
@@ -68,21 +65,23 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       </div>
 
       {/* Equity Curve */}
-      {account.equityLogs.length > 1 && (
+      {account.points.length > 1 && (
         <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm font-semibold mb-4" style={{ color: "var(--color-text-primary)" }}>Equity Eğrisi</p>
           <EquityCurve
-            logs={account.equityLogs.map((l) => ({ date: l.date.toISOString().slice(0, 10), equity: l.equity }))}
-            startingBalance={account.startingBalance}
+            logs={account.points.map((p) => ({ date: tradingDayKey(p.at), equity: p.equity }))}
+            startingBalance={account.base}
           />
         </div>
       )}
 
-      {/* Log Equity */}
+      {/* Log Equity: a linked account needs none */}
+      {!account.automatic && (
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <p className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>Günlük Equity Kaydet</p>
         <EquityLogForm accountId={account.id} currentEquity={account.currentEquity} />
       </div>
+      )}
 
       {/* Log history */}
       {account.equityLogs.length > 0 && (

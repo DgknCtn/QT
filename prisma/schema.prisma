@@ -766,9 +766,22 @@ model FundedAccount {
   startingBalance    Float
   currentEquity      Float
   profitTarget       Float
+  /// Balance the current phase started with, from phase 2 on.
   phase2StartBalance Float?
+  /// Start of the current phase, from phase 2 on; phase 1 starts at `startDate`.
+  phaseStartedAt     DateTime?
+  /// Becomes `profitTarget` when phase 1 is passed.
+  phase2ProfitTarget Float?
   maxDailyLoss       Float
   maxTotalLoss       Float
+  drawdownMode         DrawdownMode  @default(STATIC)
+  drawdownLocksAtStart Boolean       @default(false)
+  dailyLossBase        DailyLossBase @default(DAY_START)
+  minTradingDays       Int?
+  consistencyPct       Float?
+  /// Set together: equity then comes from this account's positions.
+  brokerSource         String?
+  brokerAccount        String?
   status             AccountStatus @default(ACTIVE)
   startDate          DateTime
   endDate            DateTime?
@@ -795,6 +808,17 @@ model EquityLog {
 
   @@index([accountId, date])
   @@map("equity_logs")
+}
+
+enum DrawdownMode {
+  STATIC
+  TRAILING
+  EOD
+}
+
+enum DailyLossBase {
+  DAY_START
+  DAY_HIGH
 }
 
 enum AccountStatus {
