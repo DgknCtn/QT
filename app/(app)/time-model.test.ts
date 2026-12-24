@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** The paths where a stored instant, a calendar day and an ET wall time meet. */
 const db = vi.hoisted(() => ({ events: vi.fn(), saveEvent: vi.fn(), createPrep: vi.fn() }));
 
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/prep/load-go-context", () => ({
+  loadGoContext: async () => ({ maxRiskPerTrade: 1, guardStatus: null }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/navigation", () => ({ redirect: () => {} }));
 vi.mock("@/lib/auth", () => ({
@@ -27,6 +31,7 @@ const cpi = (iso: string, extra = {}) => ({
   userRiskTag: "NO_TRADE_WINDOW", noTradeBeforeMinutes: null, noTradeAfterMinutes: null, ...extra,
 });
 
+const CTX = { maxRiskPerTrade: 1, guardStatus: null };
 const INITIAL_DATA = createEmptyPrepForm();
 
 /** What the wizard builds when the user adds a calendar event, then plans an entry. */
@@ -53,15 +58,15 @@ describe("news no-trade window", () => {
   ])("blocks an 08:35 ET entry around 08:30 ET CPI in %s", async (_season, day, iso) => {
     db.events.mockResolvedValue([cpi(iso)]);
     expect((await getCalendarEventsForDate(day))[0].timeStr).toBe("08:30");
-    expect(newsBlock(checkHardBlocks(await prepWithEntry(day, "08:35")))).toBeTruthy();
-    expect(newsBlock(checkHardBlocks(await prepWithEntry(day, "12:35")))).toBeUndefined();
+    expect(newsBlock(checkHardBlocks(await prepWithEntry(day, "08:35"), CTX))).toBeTruthy();
+    expect(newsBlock(checkHardBlocks(await prepWithEntry(day, "12:35"), CTX))).toBeUndefined();
   });
 
   it("uses the event's own window when it has one", async () => {
     db.events.mockResolvedValue([
       cpi("2026-08-12T12:30:00Z", { noTradeBeforeMinutes: 5, noTradeAfterMinutes: 60 }),
     ]);
-    const blocked = async (t: string) => !!newsBlock(checkHardBlocks(await prepWithEntry("2026-08-12", t)));
+    const blocked = async (t: string) => !!newsBlock(checkHardBlocks(await prepWithEntry("2026-08-12", t), CTX));
     expect(await blocked("08:20")).toBe(false);
     expect(await blocked("08:25")).toBe(true);
     expect(await blocked("09:30")).toBe(true);

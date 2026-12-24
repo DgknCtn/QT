@@ -7,7 +7,8 @@ import { formatEt, tradingDateColumn } from "@/lib/time/format";
 import { MARKET_TIME_ZONE, endOfZonedDay, startOfZonedDay } from "@/lib/time/trading-day";
 import type { PrepFormData } from "./types";
 import type { PrepCarryOver } from "@/lib/prep/carry-over";
-import { assertDecisionAllowed } from "@/lib/prep/go-rules";
+import { decisionBlocks } from "@/lib/prep/go-rules";
+import { loadGoContext } from "@/lib/prep/load-go-context";
 import type { LevelType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -182,14 +183,25 @@ function computeCompletionScore(data: PrepFormData): number {
   return Math.min(score, 100);
 }
 
-export async function updateDailyPrep(prepId: string, data: PrepFormData): Promise<void> {
+/** `blocks` says why the server refused the decision; nothing was saved then. */
+export type SavePrepResult = { ok: true } | { ok: false; blocks: string[] };
+
+export async function updateDailyPrep(prepId: string, data: PrepFormData): Promise<SavePrepResult> {
   // Derive userId from the authenticated session, not a client-supplied argument.
   const userId = await requireUserId();
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
   // state'te kaliyor, ayrica "use server" action'i dogrudan cagrilabiliyor.
-  if (data.goNoGoStatus) assertDecisionAllowed(data, data.goNoGoStatus);
+  const existing = await prisma.dailyPrep.findFirst({
+    where: { id: prepId, userId },
+    select: { date: true, goNoGoStatus: true },
+  });
+  if (!existing) throw new Error("Prep not found");
+  if (data.goNoGoStatus) {
+    const blocks = decisionBlocks(data, data.goNoGoStatus, await loadGoContext(userId, existing));
+    if (blocks.length > 0) return { ok: false, blocks };
+  }
 
   const completionScore = computeCompletionScore(data);
 
@@ -234,15 +246,19 @@ export async function updateDailyPrep(prepId: string, data: PrepFormData): Promi
   revalidatePath("/daily-prep");
   revalidatePath("/dashboard");
   revalidatePath(`/daily-prep/${prepId}`);
+  return { ok: true };
 }
 
-export async function saveDailyPrep(data: PrepFormData): Promise<void> {
+export async function saveDailyPrep(data: PrepFormData): Promise<SavePrepResult> {
   const { id: userId } = await ensureUser();
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
   // state'te kaliyor, ayrica "use server" action'i dogrudan cagrilabiliyor.
-  if (data.goNoGoStatus) assertDecisionAllowed(data, data.goNoGoStatus);
+  if (data.goNoGoStatus) {
+    const blocks = decisionBlocks(data, data.goNoGoStatus, await loadGoContext(userId));
+    if (blocks.length > 0) return { ok: false, blocks };
+  }
 
   const completionScore = computeCompletionScore(data);
 
@@ -287,4 +303,5 @@ export async function saveDailyPrep(data: PrepFormData): Promise<void> {
 
   revalidatePath("/daily-prep");
   revalidatePath("/dashboard");
+  return { ok: true };
 }

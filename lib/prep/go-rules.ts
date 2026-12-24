@@ -15,6 +15,10 @@
 
 import { MARKET_TIME_ZONE, tradingDayKey } from "@/lib/time/trading-day";
 import { zonedInputToUtc } from "@/lib/time/format";
+import type { GuardStatus } from "@/lib/risk/guard";
+import {
+  impliedDirection, parseNumberInput, rewardToRisk, stopSideError, targetSideError,
+} from "@/lib/risk/plan-geometry";
 import type { NewsEvent, PrepFormData } from "@/app/(app)/daily-prep/new/types";
 
 /** Kaydetmeye izin verilen kararlar. */
@@ -82,8 +86,7 @@ function minutesAfterEvent(ev: NewsEvent, entryTime: string, entryMin: number): 
  * ki kullanıcı saati girerek engeli kaldırabilsin.
  */
 function noTradeWindowBlock(data: PrepFormData): string | null {
-  const willEnter = data.entry.entryModel && data.entry.entryModel !== "NO_ENTRY";
-  if (!willEnter) return null;
+  if (!plansEntry(data)) return null;
 
   const blockers = (data.newsEvents ?? []).filter((e) => e.riskTag === "NO_TRADE_WINDOW");
   if (blockers.length === 0) return null;
@@ -108,14 +111,55 @@ function noTradeWindowBlock(data: PrepFormData): string | null {
   return null;
 }
 
+/** Kararın bağlı olduğu, formda olmayan bilgiler. Sunucuda okunur, istemciden alınmaz. */
+export type GoContext = {
+  /** Kullanıcının işlem başına azami riski, yüzde. */
+  maxRiskPerTrade: number;
+  /** Bugünkü Risk Guard; bu prep için geçerli değilse null. */
+  guardStatus: GuardStatus | null;
+};
+
+/** Model seçilmemiş olması da giriş planı sayılır: GO, NO_ENTRY demedikçe giriş demektir. */
+function plansEntry(data: PrepFormData): boolean {
+  return data.entry.entryModel !== "NO_ENTRY";
+}
+
+/** Giriş planının kendi içindeki hataları: eksik ya da ters fiyat, geçersiz ya da fazla risk. */
+function planBlocks(data: PrepFormData, ctx: GoContext): string[] {
+  const blocks: string[] = [];
+  const entry = parseNumberInput(data.entry.entryPrice);
+  const stop = parseNumberInput(data.entry.stopPrice);
+  const tp1 = parseNumberInput(data.entry.tp1);
+  const risk = parseNumberInput(data.entry.riskPercent);
+  const usable = (n: number | null): n is number => n !== null && n > 0;
+
+  if (entry === null) blocks.push("Giriş fiyatı yok (MARKET girişte planladığın fiyatı yaz)");
+  else if (!usable(entry)) blocks.push("Giriş fiyatı geçersiz");
+  if (stop === null) blocks.push("No stop defined");
+  else if (!usable(stop)) blocks.push("Stop fiyatı geçersiz");
+  if (tp1 !== null && !usable(tp1)) blocks.push("TP1 fiyatı geçersiz");
+
+  if (usable(entry) && usable(stop)) {
+    const direction = impliedDirection(data.htfBias, entry, stop);
+    const stopError = stopSideError(direction, entry, stop);
+    const targetError = usable(tp1) ? targetSideError(direction, entry, tp1) : null;
+    if (stopError) blocks.push(stopError);
+    if (targetError) blocks.push(targetError);
+  }
+
+  if (risk === null) blocks.push("No risk % defined");
+  else if (!usable(risk)) blocks.push("Risk % sıfırdan büyük bir sayı olmalı");
+  else if (risk > ctx.maxRiskPerTrade)
+    blocks.push(`Risk %${risk}, ayarlarındaki işlem başına %${ctx.maxRiskPerTrade} sınırını aşıyor`);
+  return blocks;
+}
+
 /** GO'yu imkânsız kılan koşullar. Boş dizi = GO seçilebilir. */
-export function checkHardBlocks(data: PrepFormData): string[] {
+export function checkHardBlocks(data: PrepFormData, ctx: GoContext): string[] {
   const blocks: string[] = [];
   if (!data.htfBias || !data.htfBiasExplanation) blocks.push("HTF narrative incomplete");
-  if (!data.entry.stopPrice && data.entry.entryModel && data.entry.entryModel !== "NO_ENTRY")
-    blocks.push("No stop defined");
-  if (!data.entry.riskPercent && data.entry.entryModel && data.entry.entryModel !== "NO_ENTRY")
-    blocks.push("No risk % defined");
+  if (plansEntry(data)) blocks.push(...planBlocks(data, ctx));
+  if (ctx.guardStatus === "STOPPED") blocks.push("Risk Guard: bugün bitti. Günlük risk kuralın aşıldı, yeni işlem yok.");
   if (data.ssmt.formed === "NO" && data.htfBias !== "WAIT" && data.htfBias !== "NEUTRAL")
     blocks.push("No SSMT / crack on directional idea (reversal risk)");
   const pd = premiumDiscountConflict(data);
@@ -125,9 +169,21 @@ export function checkHardBlocks(data: PrepFormData): string[] {
   return blocks;
 }
 
+/** Planın TP1'e kazanç/risk oranı; fiyat eksikse null, plan tersse "invalid". */
+export function planRewardToRisk(data: PrepFormData): number | "invalid" | null {
+  const [entry, stop, tp1] = [data.entry.entryPrice, data.entry.stopPrice, data.entry.tp1].map(parseNumberInput);
+  if (entry === null || stop === null || tp1 === null) return null;
+  if (![entry, stop, tp1].every((n) => n > 0)) return "invalid";
+  return rewardToRisk(impliedDirection(data.htfBias, entry, stop), entry, stop, tp1) ?? "invalid";
+}
+
 /** GO'yu engellemeyen, ama kullanıcıya gösterilmesi gereken eksikler. */
-export function checkSoftWarnings(data: PrepFormData): string[] {
+export function checkSoftWarnings(data: PrepFormData, ctx: GoContext): string[] {
   const warnings: string[] = [];
+  if (ctx.guardStatus === "STALE") warnings.push("Risk verisi bugünü kapsamıyor: bugünkü riskin bilinmiyor, CSV yükle");
+  if (ctx.guardStatus === "ERROR") warnings.push("Risk verisi alınamadı: bugünkü riskin bilinmiyor");
+  const rr = plansEntry(data) ? planRewardToRisk(data) : null;
+  if (typeof rr === "number" && rr < 1) warnings.push(`TP1'e kazanç/risk oranı 1'in altında (${rr.toFixed(2)})`);
   if (!data.confirmation.confirmationType) warnings.push("No confirmation type selected");
   if (data.dfr.dfrType && !data.dfr.dfrHigh) warnings.push("DFR type set but no levels entered");
   if (!data.active90mCycle) warnings.push("90m quarter not selected");
@@ -151,12 +207,12 @@ export type GoEvaluation = {
   allowedDecisions: PrepDecision[];
 };
 
-export function evaluateGoBlockers(data: PrepFormData): GoEvaluation {
-  const hardBlocks = checkHardBlocks(data);
+export function evaluateGoBlockers(data: PrepFormData, ctx: GoContext): GoEvaluation {
+  const hardBlocks = checkHardBlocks(data, ctx);
   const canGo = hardBlocks.length === 0;
   return {
     hardBlocks,
-    softWarnings: checkSoftWarnings(data),
+    softWarnings: checkSoftWarnings(data, ctx),
     canGo,
     allowedDecisions: canGo
       ? [...PREP_DECISIONS]
@@ -165,20 +221,15 @@ export function evaluateGoBlockers(data: PrepFormData): GoEvaluation {
 }
 
 /**
- * Sunucunun kaydetmeden hemen önce çalıştırdığı kapı.
+ * Sunucunun kaydetmeden hemen önce çalıştırdığı kapı: kaydı engelleyen sebepler.
  *
  * Ön koşulları bozulmuş bir GO sessizce NO-GO'ya çevrilmez — kullanıcının
  * kararını arkasından değiştirmek, ürünün güvenilirliğini bozar. Bunun yerine
- * kayıt reddedilir ve sebep söylenir.
+ * kayıt reddedilir ve sebep söylenir. Sebepler döndürülür, fırlatılmaz: üretimde
+ * Next, server action hata metinlerini istemciden gizliyor.
  */
-export function assertDecisionAllowed(data: PrepFormData, decision: string): void {
-  if (!isPrepDecision(decision)) {
-    throw new Error(`Geçersiz karar değeri: ${decision}`);
-  }
-  const { allowedDecisions, hardBlocks } = evaluateGoBlockers(data);
-  if (!allowedDecisions.includes(decision)) {
-    throw new Error(
-      `GO kaydedilemez — ön koşullar sağlanmıyor: ${hardBlocks.join("; ")}`
-    );
-  }
+export function decisionBlocks(data: PrepFormData, decision: string, ctx: GoContext): string[] {
+  if (!isPrepDecision(decision)) return [`Geçersiz karar değeri: ${decision}`];
+  const { allowedDecisions, hardBlocks } = evaluateGoBlockers(data, ctx);
+  return allowedDecisions.includes(decision) ? [] : hardBlocks;
 }

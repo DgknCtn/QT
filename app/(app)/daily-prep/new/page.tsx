@@ -1,3 +1,4 @@
+import { loadGoContext } from "@/lib/prep/load-go-context";
 import { tradingDayKey } from "@/lib/time/trading-day";
 import { formatEt } from "@/lib/time/format";
 import { redirect } from "next/navigation";
@@ -16,12 +17,13 @@ export default async function NewPrepPage({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [calendarEvents, carryOver, trueOpenLevels] = await Promise.all([
+  const [calendarEvents, carryOver, trueOpenLevels, goContext] = await Promise.all([
     getCalendarEventsForDate(tradingDayKey(new Date())),
     // `?from=last` ile gelindiyse alanlar hazır dolu açılır; her hâlükârda
     // çekilir ki sihirbaz "Son prep'ten doldur" düğmesini gösterebilsin.
     getLastPrepCarryOver(),
     getTrueOpenLevels(),
+    loadGoContext(user.id),
   ]);
 
   return (
@@ -40,6 +42,7 @@ export default async function NewPrepPage({
         applyCarryOverOnLoad={from === "last"}
         trueOpenLevels={trueOpenLevels}
         userId={user.id}
+        goContext={goContext}
       />
     </div>
   );

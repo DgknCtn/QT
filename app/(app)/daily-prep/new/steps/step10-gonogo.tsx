@@ -1,7 +1,7 @@
 "use client";
 
 import type { PrepFormData } from "../types";
-import { evaluateGoBlockers } from "@/lib/prep/go-rules";
+import { evaluateGoBlockers, type GoContext } from "@/lib/prep/go-rules";
 import { CheckCircle2, XCircle, Clock, AlertCircle, MinusCircle } from "lucide-react";
 
 const DECISIONS = [
@@ -17,6 +17,7 @@ type Props = {
   update: (p: Partial<PrepFormData>) => void;
   onSave: () => void;
   saving: boolean;
+  goContext: GoContext;
 };
 
 function buildSummary(data: PrepFormData): string {
@@ -33,10 +34,10 @@ function buildSummary(data: PrepFormData): string {
   return `HTF bias is ${bias}. I am in ${cycle}. SSMT: ${ssmt}. Confirmation: ${conf}. Entry: ${entry}. Target: ${target}. Risk: ${risk}.`;
 }
 
-export function Step10GoNoGo({ data, update, onSave, saving }: Props) {
+export function Step10GoNoGo({ data, update, onSave, saving, goContext }: Props) {
   // Kurallar lib/prep/go-rules.ts'te; sunucu kaydetmeden once ayni fonksiyonu
   // calistiriyor, boylece buradaki kilit ile kayit kurali ayrisamiyor.
-  const { hardBlocks, softWarnings, canGo } = evaluateGoBlockers(data);
+  const { hardBlocks, softWarnings, canGo } = evaluateGoBlockers(data, goContext);
   const summary = buildSummary(data);
 
   return (

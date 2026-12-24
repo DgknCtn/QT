@@ -1,3 +1,4 @@
+import { loadGoContext } from "@/lib/prep/load-go-context";
 import { dayColumnKey, formatDay } from "@/lib/time/format";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +16,10 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
   const prep = await prisma.dailyPrep.findFirst({ where: { id, userId: user.id } });
   if (!prep) notFound();
 
-  const calendarEvents = await getCalendarEventsForDate(dayColumnKey(prep.date));
+  const [calendarEvents, goContext] = await Promise.all([
+    getCalendarEventsForDate(dayColumnKey(prep.date)),
+    loadGoContext(user.id, prep),
+  ]);
 
   const trueOpens = (prep.trueOpenSummary as Record<string, TrueOpenEntry> | null) ?? {
     TYO:  { price: "", position: "", interpretation: "", notes: "" },
@@ -131,6 +135,7 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
         initialData={initialData}
         prepId={id}
         userId={user.id}
+        goContext={goContext}
       />
     </div>
   );
