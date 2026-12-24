@@ -1,6 +1,7 @@
+import { tradingDayKey } from "@/lib/time/trading-day";
+import { formatDay } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
 import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { StatCard } from "@/components/ui-kit/stat-card";
@@ -73,7 +74,7 @@ export async function BrokerLogPage({
 
   const groups = new Map<string, typeof trades>();
   for (const t of trades) {
-    const key = format(new Date(t.entryTime), "yyyy-MM-dd");
+    const key = tradingDayKey(t.entryTime);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(t);
   }
@@ -172,7 +173,7 @@ export async function BrokerLogPage({
                 <div key={day} className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--color-bg-border)" }}>
                   <div className="flex items-center justify-between px-4 py-2" style={{ background: "var(--color-bg-surface)" }}>
                     <span className="text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
-                      {format(new Date(day), "EEEE, d MMMM yyyy")} · {dayTrades.length} pozisyon
+                      {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} pozisyon
                     </span>
                     <span className="text-xs font-mono font-semibold" style={{ color: dayNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                       {dayNet >= 0 ? "+" : ""}${dayNet.toFixed(2)}

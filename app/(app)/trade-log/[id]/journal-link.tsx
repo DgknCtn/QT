@@ -72,7 +72,7 @@ export function JournalLink({
             style={{ color: "var(--color-text-primary)" }}
           >
             {linked.instrument} · {linked.setupType ?? "setup yok"} ·{" "}
-            {new Date(linked.date).toLocaleDateString("tr-TR")}
+            {new Date(linked.date).toLocaleDateString("tr-TR", { timeZone: "UTC" })}
           </Link>
           <button
             type="button"
@@ -125,7 +125,7 @@ export function JournalLink({
                       {c.instrument} · {c.direction}
                     </span>
                     <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                      {new Date(c.date).toLocaleDateString("tr-TR")} · {c.setupType ?? "setup yok"}
+                      {new Date(c.date).toLocaleDateString("tr-TR", { timeZone: "UTC" })} · {c.setupType ?? "setup yok"}
                     </span>
                     {/* Neden onerildigi acikca yaziyor: kullanici korlemesine
                         bir siralamaya guvenmek zorunda kalmasin. */}

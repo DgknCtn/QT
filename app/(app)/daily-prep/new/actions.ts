@@ -3,7 +3,8 @@
 import { prisma } from "@/lib/prisma";
 import { ensureUser, requireUserId } from "@/lib/auth";
 import { economicEventScope } from "@/lib/economic-events";
-import { tradingDayRange } from "@/lib/time/trading-day";
+import { formatEt, tradingDateColumn } from "@/lib/time/format";
+import { MARKET_TIME_ZONE, endOfZonedDay, startOfZonedDay } from "@/lib/time/trading-day";
 import type { PrepFormData } from "./types";
 import type { PrepCarryOver } from "@/lib/prep/carry-over";
 import { assertDecisionAllowed } from "@/lib/prep/go-rules";
@@ -13,7 +14,11 @@ import { revalidatePath } from "next/cache";
 export type CalendarEventItem = {
   id: string;
   eventName: string;
+  /** ET wall time, the zone the whole prep is written in. */
   timeStr: string;
+  dateTime: string;
+  noTradeBeforeMinutes: number | null;
+  noTradeAfterMinutes: number | null;
   currency: string;
   impact: string;
   userRiskTag: string | null;
@@ -25,11 +30,12 @@ export type CalendarEventItem = {
  * herhangi biri başkasının id'sini geçip onun takvim kayıtlarını okuyabiliyordu.
  * Kimlik artık oturumdan türetiliyor; her iki çağıran da zaten oturumdaydı.
  */
-export async function getCalendarEventsForDate(date: Date): Promise<CalendarEventItem[]> {
+export async function getCalendarEventsForDate(dayKey: string): Promise<CalendarEventItem[]> {
   const userId = await requireUserId();
   // Haberin hangi gune dustugu piyasa gunune gore belirlenir; `setHours`
   // sunucunun saat dilimine bagliydi ve DST gecislerinde ayrica kayiyordu.
-  const { start, end } = tradingDayRange(date);
+  const start = startOfZonedDay(dayKey, MARKET_TIME_ZONE);
+  const end = endOfZonedDay(dayKey, MARKET_TIME_ZONE);
 
   const events = await prisma.economicEvent.findMany({
     where: { ...economicEventScope(userId), dateTime: { gte: start, lte: end } },
@@ -39,7 +45,10 @@ export async function getCalendarEventsForDate(date: Date): Promise<CalendarEven
   return events.map((e) => ({
     id: e.id,
     eventName: e.eventName,
-    timeStr: e.dateTime.toTimeString().slice(0, 5),
+    timeStr: formatEt(e.dateTime, "HH:mm"),
+    dateTime: e.dateTime.toISOString(),
+    noTradeBeforeMinutes: e.noTradeBeforeMinutes,
+    noTradeAfterMinutes: e.noTradeAfterMinutes,
     currency: e.currency,
     impact: e.impact,
     userRiskTag: e.userRiskTag ?? null,
@@ -240,7 +249,7 @@ export async function saveDailyPrep(data: PrepFormData): Promise<void> {
   await prisma.dailyPrep.create({
     data: {
       userId,
-      date: new Date(),
+      date: tradingDateColumn(new Date()),
       session: e(data.session) ?? "NY_AM",
       marketGroup: e(data.marketGroup) ?? "INDICES",
       triad: e(data.triad) ?? "NQ_ES_YM",

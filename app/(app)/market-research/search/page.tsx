@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { Search as SearchIcon } from "lucide-react";
 import { searchMessages, getSignedUrlsForMessages } from "../queries";
 import { SearchFilters } from "./search-filters";
@@ -65,11 +65,11 @@ export default async function MarketResearchSearchPage({
             <div key={m.id} className="space-y-1">
               <MarketMessageCard message={m} signedUrls={signedUrls} highlightQuery={sp.q} />
               <Link
-                href={`/market-research/days/${format(m.marketDay.date, "yyyy-MM-dd")}`}
+                href={`/market-research/days/${formatDay(m.marketDay.date, "yyyy-MM-dd")}`}
                 className="text-xs inline-block"
                 style={{ color: "var(--color-accent)" }}
               >
-                Open Market Day ({format(m.marketDay.date, "d MMM yyyy")}) →
+                Open Market Day ({formatDay(m.marketDay.date, "d MMM yyyy")}) →
               </Link>
             </div>
           ))}

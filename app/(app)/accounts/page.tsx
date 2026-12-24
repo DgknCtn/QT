@@ -1,3 +1,4 @@
+import { tradingDayRange } from "@/lib/time/trading-day";
 import Link from "next/link";
 import { Plus, Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -11,8 +12,7 @@ export default async function AccountsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const { start: today } = tradingDayRange(new Date());
 
   const accounts = await prisma.fundedAccount.findMany({
     where:   { userId: user.id },

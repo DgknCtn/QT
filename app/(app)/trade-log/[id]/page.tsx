@@ -1,8 +1,9 @@
+import { ZonedTime } from "@/components/zoned-time";
+import { formatEt } from "@/lib/time/format";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
 import { ArrowLeft } from "lucide-react";
 import { TradeDetailForm } from "./trade-detail-form";
 import { JournalLink } from "./journal-link";
@@ -33,7 +34,7 @@ export default async function BrokerTradeDetailPage({ params }: { params: Promis
         </Link>
         <div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {format(new Date(trade.entryTime), "EEEE, MMMM d, yyyy")}
+            {formatEt(trade.entryTime, "EEEE, MMMM d, yyyy")}
           </p>
           <h2 className="text-base font-semibold" style={{ color: "var(--color-text-primary)" }}>
             {trade.instrument} · {trade.direction}
@@ -50,7 +51,7 @@ export default async function BrokerTradeDetailPage({ params }: { params: Promis
             </p>
           </div>
           <div className="text-right text-xs" style={{ color: "var(--color-text-muted)" }}>
-            <p>{format(new Date(trade.entryTime), "HH:mm:ss")} → {format(new Date(trade.exitTime), "HH:mm:ss")}</p>
+            <p><ZonedTime at={trade.entryTime} pattern="HH:mm:ss" /> → <ZonedTime at={trade.exitTime} pattern="HH:mm:ss" /></p>
             <p>{trade.account ?? "—"}</p>
           </div>
         </div>

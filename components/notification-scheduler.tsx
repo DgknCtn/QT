@@ -52,6 +52,8 @@ function shouldFire(timeStr: string): boolean {
   const [hh, mm] = timeStr.split(":").map(Number);
   const now = new Date();
   const target = new Date();
+  // The reminder time is typed in the user's own local time.
+  // eslint-disable-next-line no-restricted-syntax
   target.setHours(hh, mm, 0, 0);
   return now >= target;
 }

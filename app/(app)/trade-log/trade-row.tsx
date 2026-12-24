@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import { ZonedTime } from "@/components/zoned-time";
 import { Link2, Link2Off } from "lucide-react";
 import { DeleteBrokerTradeButton } from "./delete-button";
 import { formatUsd } from "@/lib/money";
@@ -32,7 +32,7 @@ export function TradeRow({ trade, showQuarter = false }: { trade: Row; showQuart
       onClick={() => router.push(`/trade-log/${trade.id}`)}
     >
       <td className="px-4 py-2 font-mono" style={{ color: "var(--color-text-muted)" }}>
-        {format(new Date(trade.entryTime), "HH:mm")}
+        <ZonedTime at={trade.entryTime} />
       </td>
       <td className="px-3 py-2 font-medium" style={{ color: "var(--color-text-primary)" }}>
         {trade.instrument}

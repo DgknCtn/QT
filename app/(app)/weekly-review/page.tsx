@@ -1,8 +1,8 @@
+import { addDaysToColumn, dayColumnKey, formatDay, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { format, startOfWeek, endOfWeek, subWeeks } from "date-fns";
 import { tr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ReviewForm } from "./review-form";
@@ -29,9 +29,10 @@ export default async function WeeklyReviewPage({
   if (!user) redirect("/login");
 
   const weekOffset = parseInt(sp.w ?? "0", 10);
-  const weekStart  = startOfWeek(subWeeks(new Date(), weekOffset), { weekStartsOn: 1 });
-  const weekEnd    = endOfWeek(weekStart, { weekStartsOn: 1 });
-  const weekStartStr = format(weekStart, "yyyy-MM-dd");
+  const thisWeek   = weekStartColumn(tradingDateColumn(new Date()));
+  const weekStart  = addDaysToColumn(thisWeek, -7 * weekOffset);
+  const weekEnd    = addDaysToColumn(weekStart, 6);
+  const weekStartStr = dayColumnKey(weekStart);
 
   const [trades, existing, pastReviews] = await Promise.all([
     prisma.trade.findMany({
@@ -87,7 +88,7 @@ export default async function WeeklyReviewPage({
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Haftalık Review</h1>
           <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-            {format(weekStart, "d MMM", { locale: tr })} – {format(weekEnd, "d MMM yyyy", { locale: tr })}
+            {formatDay(weekStart, "d MMM", { locale: tr })} – {formatDay(weekEnd, "d MMM yyyy", { locale: tr })}
             {isCurrentWeek && <span className="ml-2 px-1.5 py-0.5 rounded text-xs" style={{ background: "rgba(99,102,241,0.15)", color: "var(--color-accent)" }}>Bu hafta</span>}
           </p>
         </div>
@@ -191,7 +192,7 @@ export default async function WeeklyReviewPage({
                       style={{ background: "var(--color-bg-surface)" }}>
                       <div className="flex items-center gap-2">
                         <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                          {format(new Date(t.date), "EEE dd", { locale: tr })}
+                          {formatDay(t.date, "EEE dd", { locale: tr })}
                         </span>
                         <span className="text-xs font-bold"
                           style={{ color: t.direction === "LONG" ? "#34c97e" : "#ef4444" }}>
@@ -256,15 +257,15 @@ export default async function WeeklyReviewPage({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {pastReviews.map((r) => {
               const wStart = new Date(r.weekStart);
-              const wEnd   = endOfWeek(wStart, { weekStartsOn: 1 });
-              const offset = Math.round((new Date().getTime() - wStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
+              const wEnd   = addDaysToColumn(wStart, 6);
+              const offset = Math.round((thisWeek.getTime() - wStart.getTime()) / (7 * 24 * 60 * 60 * 1000));
               return (
                 <Link key={r.id} href={`/weekly-review?w=${offset}`}
                   className="rounded-xl border p-4 space-y-2 block transition-opacity hover:opacity-80"
                   style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                      {format(wStart, "d MMM", { locale: tr })} – {format(wEnd, "d MMM", { locale: tr })}
+                      {formatDay(wStart, "d MMM", { locale: tr })} – {formatDay(wEnd, "d MMM", { locale: tr })}
                     </p>
                     {r.overallRating && (
                       <span className="text-sm font-black" style={{ color: RATING_COLORS[r.overallRating] }}>

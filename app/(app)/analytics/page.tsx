@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format, subDays, startOfMonth, startOfWeek } from "date-fns";
+import { addDaysToColumn, dayColumnKey, tradingDateColumn, weekStartColumn } from "@/lib/time/format";
+import { MARKET_TIME_ZONE, startOfZonedDay, zonedParts } from "@/lib/time/trading-day";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { CumulativeRChart } from "./cumulative-r-chart";
@@ -58,12 +59,13 @@ function avgR(trades: Trade[]) {
 
 type Period = "all" | "week" | "month" | "30d" | "90d";
 
+/** First ET day of the period, as a calendar day column value. */
 function periodStart(period: Period): Date | null {
-  const now = new Date();
-  if (period === "week")  return startOfWeek(now, { weekStartsOn: 1 });
-  if (period === "month") return startOfMonth(now);
-  if (period === "30d")   return subDays(now, 30);
-  if (period === "90d")   return subDays(now, 90);
+  const today = tradingDateColumn(new Date());
+  if (period === "week")  return weekStartColumn(today);
+  if (period === "month") return addDaysToColumn(today, 1 - today.getUTCDate());
+  if (period === "30d")   return addDaysToColumn(today, -30);
+  if (period === "90d")   return addDaysToColumn(today, -90);
   return null;
 }
 
@@ -125,7 +127,7 @@ export default async function AnalyticsPage({
   const [trades, brokerTrades] = await Promise.all([
     loadTrades(user.id, pStart),
     prisma.brokerTrade.findMany({
-      where: { userId: user.id, ...(pStart ? { exitTime: { gte: pStart } } : {}) },
+      where: { userId: user.id, ...(pStart ? { exitTime: { gte: startOfZonedDay(dayColumnKey(pStart), MARKET_TIME_ZONE) } } : {}) },
       // entryTime de cekiliyor: "kayiptan sonra acilan islem" olcumu acilis
       // anina bakmadan dogru olamaz (bkz. lib/risk/performance.ts).
       select: { netPnl: true, exitTime: true, entryTime: true },
@@ -208,15 +210,14 @@ export default async function AnalyticsPage({
 
 
   // ── P&L Heatmap (Feature 2) ──
-  const now = new Date();
-  const hmYear  = parseInt(sp.heatmapYear  ?? String(now.getFullYear()), 10);
-  const hmMonth = parseInt(sp.heatmapMonth ?? String(now.getMonth() + 1), 10);
+  const now = zonedParts(new Date(), MARKET_TIME_ZONE);
+  const hmYear  = parseInt(sp.heatmapYear  ?? String(now.y), 10);
+  const hmMonth = parseInt(sp.heatmapMonth ?? String(now.mo), 10);
 
   const heatmapDays: Record<string, { pnl: number; count: number; trades: { id: string; instrument: string; direction: string | null; result: string | null; pnlCurrency: number | null; rResult: number | null; session: string | null }[] }> = {};
   trades.forEach((t) => {
-    const d = new Date(t.date);
-    if (d.getFullYear() === hmYear && d.getMonth() + 1 === hmMonth) {
-      const key = format(d, "yyyy-MM-dd");
+    const key = dayColumnKey(t.date);
+    if (key.startsWith(`${hmYear}-${String(hmMonth).padStart(2, "0")}-`)) {
       if (!heatmapDays[key]) heatmapDays[key] = { pnl: 0, count: 0, trades: [] };
       heatmapDays[key].pnl   += t.pnlCurrency ?? 0;
       heatmapDays[key].count += 1;
@@ -238,7 +239,7 @@ export default async function AnalyticsPage({
   const nextHmDate = new Date(hmYear, hmMonth, 1);
   const prevHmLink = `/analytics?heatmapYear=${prevHmDate.getFullYear()}&heatmapMonth=${prevHmDate.getMonth() + 1}`;
   const nextHmLink = `/analytics?heatmapYear=${nextHmDate.getFullYear()}&heatmapMonth=${nextHmDate.getMonth() + 1}`;
-  const isCurrentMonth = hmYear === now.getFullYear() && hmMonth === now.getMonth() + 1;
+  const isCurrentMonth = hmYear === now.y && hmMonth === now.mo;
 
 
   const monthNames = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];

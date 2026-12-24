@@ -8,7 +8,7 @@ import { saveTrade } from "./actions";
 import { updateTrade } from "@/app/(app)/journal/[id]/actions";
 import { SCREENSHOT_ACCEPT } from "@/lib/storage/screenshots";
 import { uploadScreenshot } from "@/lib/supabase/storage";
-import { format } from "date-fns";
+import { formatDay, formatEt } from "@/lib/time/format";
 
 const MISTAKE_TAGS = [
   "FOMO", "Late entry", "Early entry", "No HTF narrative", "No SSMT",
@@ -76,7 +76,7 @@ export function TradeForm({
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>([]);
 
   const [form, setForm] = useState(initialData ?? {
-    date: format(new Date(), "yyyy-MM-dd"),
+    date: formatEt(new Date(), "yyyy-MM-dd"),
     instrument: "",
     marketGroup: "",
     triad: "",
@@ -286,7 +286,7 @@ export function TradeForm({
               <option value="">— None —</option>
               {recentPreps.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {format(new Date(p.date), "MMM d")} · {p.triad?.replace(/_/g, "/")} · {p.htfBias}
+                  {formatDay(p.date, "MMM d")} · {p.triad?.replace(/_/g, "/")} · {p.htfBias}
                 </option>
               ))}
             </select>

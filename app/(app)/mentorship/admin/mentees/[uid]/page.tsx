@@ -4,7 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Circle, Trash2 } from "lucide-react";
 import { addMentorNote, deleteMentorNote, approveMentee, rejectMentee } from "../../../actions";
-import { format } from "date-fns";
+import { formatEt } from "@/lib/time/format";
 
 export default async function MenteeDetailPage({ params }: { params: Promise<{ uid: string }> }) {
   const { uid } = await params;
@@ -45,7 +45,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
   const overallPct   = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
 
   const profile    = mentee.menteeProfile;
-  const approvedAt = profile.approvedAt ? format(new Date(profile.approvedAt), "dd MMM yyyy") : "—";
+  const approvedAt = profile.approvedAt ? formatEt(profile.approvedAt, "dd MMM yyyy") : "—";
 
   const statusColor = profile.status === "ACTIVE" ? "#34c97e" : profile.status === "PENDING" ? "#f59e0b" : "#ef4444";
   const statusLabel = profile.status === "ACTIVE" ? "Aktif" : profile.status === "PENDING" ? "Bekliyor" : "Reddedildi";
@@ -151,7 +151,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
                 <div className="flex-1 min-w-0">
                   <p className="text-sm whitespace-pre-wrap" style={{ color: "var(--color-text-primary)" }}>{note.content}</p>
                   <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
-                    {format(new Date(note.createdAt), "dd MMM yyyy, HH:mm")}
+                    {formatEt(note.createdAt, "dd MMM yyyy, HH:mm")}
                   </p>
                 </div>
                 <form action={deleteMentorNote.bind(null, note.id, uid)}>
@@ -201,7 +201,7 @@ export default async function MenteeDetailPage({ params }: { params: Promise<{ u
                     </div>
                     {chapter.lessons.map((lesson, idx) => {
                       const done        = lesson.progress.length > 0;
-                      const completedAt = done ? format(new Date(lesson.progress[0].completedAt), "dd MMM") : null;
+                      const completedAt = done ? formatEt(lesson.progress[0].completedAt, "dd MMM") : null;
                       return (
                         <div key={lesson.id} className="flex items-center gap-3 px-4 py-2.5"
                           style={{ borderTop: idx > 0 ? "1px solid var(--color-bg-border)" : undefined }}>

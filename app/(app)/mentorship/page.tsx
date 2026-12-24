@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { requestMenteeAccess } from "./actions";
 import { BookOpen, FileText, Video, Link2, Image as ImgIcon, ChevronRight, Clock, CheckCircle2, MessageSquare } from "lucide-react";
-import { format } from "date-fns";
+import { formatEt } from "@/lib/time/format";
 
 export default async function MentorshipPage() {
   const supabase = await createClient();
@@ -257,7 +257,7 @@ export default async function MentorshipPage() {
                 style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
                 <p className="text-sm whitespace-pre-wrap" style={{ color: "var(--color-text-primary)" }}>{note.content}</p>
                 <p className="text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
-                  {format(new Date(note.createdAt), "dd MMM yyyy, HH:mm")}
+                  {formatEt(note.createdAt, "dd MMM yyyy, HH:mm")}
                 </p>
               </div>
             ))}

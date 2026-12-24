@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { TradeForm } from "@/app/(app)/journal/new/trade-form";
 
 export default async function EditTradePage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +29,7 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
   const positiveTags = trade.tags.filter((tt) => tt.tag.category === "POSITIVE").map((tt) => tt.tag.name);
 
   const initialData = {
-    date: format(new Date(trade.date), "yyyy-MM-dd"),
+    date: formatDay(trade.date, "yyyy-MM-dd"),
     instrument: trade.instrument,
     marketGroup: trade.marketGroup ?? "",
     triad: trade.triad ?? "",

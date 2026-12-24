@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { CalendarDays, Image as ImageIcon } from "lucide-react";
 import { listDays } from "../queries";
 import { DayFilters } from "./day-filters";
@@ -24,7 +24,7 @@ export default async function MarketDaysPage({
 
   const groups: { label: string; days: typeof days }[] = [];
   for (const day of days) {
-    const label = format(day.date, "MMMM yyyy");
+    const label = formatDay(day.date, "MMMM yyyy");
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.days.push(day);
     else groups.push({ label, days: [day] });
@@ -79,15 +79,15 @@ export default async function MarketDaysPage({
                   return (
                     <Link
                       key={day.id}
-                      href={`/market-research/days/${format(day.date, "yyyy-MM-dd")}`}
+                      href={`/market-research/days/${formatDay(day.date, "yyyy-MM-dd")}`}
                       className="flex items-center justify-between rounded-lg border px-3 py-2 hover:border-[var(--color-accent)] transition-colors"
                       style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
                     >
                       <div>
                         <p className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                          {format(day.date, "d MMMM yyyy")}
+                          {formatDay(day.date, "d MMMM yyyy")}
                         </p>
-                        <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{format(day.date, "EEEE")}</p>
+                        <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{formatDay(day.date, "EEEE")}</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="flex gap-1">

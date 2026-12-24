@@ -1,8 +1,10 @@
+import { ZonedTime } from "@/components/zoned-time";
+import { MARKET_TIME_ZONE, zonedParts } from "@/lib/time/trading-day";
+import { formatInZone, tradingDateColumn } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { economicEventScope } from "@/lib/economic-events";
 import Link from "next/link";
-import { format } from "date-fns";
 import { tradingDayRange } from "@/lib/time/trading-day";
 import {
   TrendingUp,
@@ -19,13 +21,16 @@ import { tracked, failed } from "@/lib/data-quality";
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const greeting = getGreeting();
-
   const now = new Date();
+  const zone: string = user?.user_metadata?.timezone ?? MARKET_TIME_ZONE;
+  const greeting = getGreeting(zonedParts(now, zone).h);
+
   // Gun siniri piyasa gunune (ET) gore. `startOfDay` sunucunun saat dilimini
   // kullaniyordu: sunucu UTC'de, kullanici UTC+3'te, piyasa ET'de oldugu icin
   // ayni islem uc farkli "bugun"e dusebiliyordu.
   const { start: todayStart, end: todayEnd } = tradingDayRange(now);
+  // `@db.Date` columns hold a calendar day, not a moment inside that range.
+  const todayColumn = tradingDateColumn(now);
 
   const [
     todayPrep,
@@ -36,11 +41,11 @@ export default async function DashboardPage() {
   ] = user
     ? await Promise.all([
         prisma.dailyPrep.findFirst({
-          where: { userId: user.id, date: { gte: todayStart, lte: todayEnd } },
+          where: { userId: user.id, date: todayColumn },
           orderBy: { createdAt: "desc" },
         }).catch(() => null),
         prisma.trade.findMany({
-          where: { userId: user.id, date: { gte: todayStart, lte: todayEnd }, result: { notIn: ["NO_TRADE", "MISSED"] } },
+          where: { userId: user.id, date: todayColumn, result: { notIn: ["NO_TRADE", "MISSED"] } },
           select: { pnlCurrency: true },
         }).catch(() => []),
         prisma.economicEvent.findMany({
@@ -103,7 +108,7 @@ export default async function DashboardPage() {
       {/* Header */}
       <div>
         <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {format(now, "EEEE, MMMM d, yyyy")}
+          {formatInZone(now, zone, "EEEE, MMMM d, yyyy")}
         </p>
         <h2 className="text-xl font-semibold" style={{ color: "var(--color-text-primary)" }}>
           {greeting}, {user?.user_metadata?.name || user?.email?.split("@")[0] || "Trader"}
@@ -124,7 +129,7 @@ export default async function DashboardPage() {
             <div className="flex flex-wrap gap-2">
               {highRiskEvents.map((ev) => (
                 <span key={ev.id} className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
-                  {format(new Date(ev.dateTime), "HH:mm")} · {ev.currency} {ev.eventName}
+                  <ZonedTime at={ev.dateTime} /> · {ev.currency} {ev.eventName}
                 </span>
               ))}
             </div>
@@ -189,8 +194,8 @@ export default async function DashboardPage() {
                 const isRisky = ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(ev.userRiskTag ?? "") || ev.impact === "HIGH";
                 return (
                   <div key={ev.id} className="flex items-center gap-2">
-                    <span className="text-xs font-mono w-10 flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
-                      {format(new Date(ev.dateTime), "HH:mm")}
+                    <span className="text-xs font-mono w-16 flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
+                      <ZonedTime at={ev.dateTime} />
                     </span>
                     {isRisky && <Ban size={10} style={{ color: "var(--color-danger)" }} />}
                     <span className="text-xs truncate" style={{ color: isRisky ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
@@ -226,8 +231,7 @@ export default async function DashboardPage() {
   );
 }
 
-function getGreeting() {
-  const h = new Date().getHours();
+function getGreeting(h: number) {
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   return "Good evening";

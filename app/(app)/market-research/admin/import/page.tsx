@@ -1,5 +1,5 @@
 import { listRecentImportRuns } from "../../queries";
-import { format } from "date-fns";
+import { formatEt } from "@/lib/time/format";
 import { ImportRunErrorDetail } from "./import-run-error-detail";
 
 export default async function MarketResearchImportAdminPage() {
@@ -51,7 +51,7 @@ npx tsx scripts/discord-import/run.ts --input &lt;export-klasörü&gt;
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>
-                  {format(run.startedAt, "d MMM yyyy HH:mm")}
+                  {formatEt(run.startedAt, "d MMM yyyy HH:mm")} ET
                 </span>
                 <span
                   className="text-xs font-bold px-2 py-0.5 rounded"

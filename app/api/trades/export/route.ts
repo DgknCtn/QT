@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
+import { formatDay, formatEt } from "@/lib/time/format";
 
 export async function GET() {
   const supabase = await createClient();
@@ -42,7 +42,7 @@ export async function GET() {
     };
 
     return [
-      format(new Date(t.date), "yyyy-MM-dd"),
+      formatDay(t.date, "yyyy-MM-dd"),
       t.instrument,
       t.direction,
       t.session ?? "",
@@ -71,7 +71,7 @@ export async function GET() {
   });
 
   const csv = [headers.join(","), ...rows].join("\r\n");
-  const filename = `trades_${format(new Date(), "yyyy-MM-dd")}.csv`;
+  const filename = `trades_${formatEt(new Date(), "yyyy-MM-dd")}.csv`;
 
   return new Response(csv, {
     headers: {

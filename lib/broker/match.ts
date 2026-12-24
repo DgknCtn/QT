@@ -12,6 +12,8 @@
  * yapılan bütün analizi sessizce bozar. Kararı kullanıcı verir.
  */
 
+import { tradingDayKey } from "@/lib/time/trading-day";
+import { dayColumnKey } from "@/lib/time/format";
 import { toBaseAsset } from "./symbols";
 
 export type MatchCandidate = {
@@ -38,12 +40,9 @@ function normalizeInstrument(s: string): string {
   return toBaseAsset(s);
 }
 
-function sameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+/** The broker side is a moment, so it has an ET day; the journal side already is a day. */
+function sameDay(entryTime: Date, journalDate: Date): boolean {
+  return tradingDayKey(entryTime) === dayColumnKey(journalDate);
 }
 
 export type ScoredCandidate = MatchCandidate & {
@@ -68,7 +67,7 @@ export function rankMatchCandidates(
     .map((c) => {
       const reasons: string[] = [];
       let score = 0;
-      if (sameDay(c.date, broker.entryTime)) {
+      if (sameDay(broker.entryTime, c.date)) {
         score += 1;
         reasons.push("aynı gün");
       }

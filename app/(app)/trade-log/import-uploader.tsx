@@ -7,6 +7,7 @@ import { guessUtcOffsetFromFilename } from "@/lib/broker/utc-offset";
 import type { ParsedTradeRow } from "@/lib/broker/parsed-row";
 import { BROKER_SOURCES, type BrokerSource } from "@/lib/broker/sources";
 import { formatUsd } from "@/lib/money";
+import { ZonedTime } from "@/components/zoned-time";
 
 /** Kripto export'larının saatleri offset taşımaz; kullanıcı seçebilmeli. */
 const UTC_OFFSETS = [-8, -5, -4, 0, 1, 2, 3, 4, 5, 7, 8, 9];
@@ -211,7 +212,7 @@ export function ImportUploader({
                         <input type="checkbox" checked={selected.has(r.key)} onChange={() => toggle(r.key)} />
                       </td>
                       <td className="py-1.5 pr-3" style={{ color: "var(--color-text-secondary)" }}>
-                        {new Date(r.entryTime).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                        <ZonedTime at={r.entryTime} pattern="dd.MM HH:mm" />
                       </td>
                       <td className="py-1.5 pr-3 font-medium" style={{ color: "var(--color-text-primary)" }}>{r.instrument}</td>
                       <td className="py-1.5 pr-3" style={{ color: r.direction === "LONG" ? "var(--color-long)" : "var(--color-short)" }}>{r.direction}</td>

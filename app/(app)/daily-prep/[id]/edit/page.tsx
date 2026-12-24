@@ -1,7 +1,7 @@
+import { dayColumnKey, formatDay } from "@/lib/time/format";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
 import { PrepWizard } from "../../new/prep-wizard";
 import { getCalendarEventsForDate } from "../../new/actions";
 import type { PrepFormData, TrueOpenEntry, NewsEvent } from "../../new/types";
@@ -15,7 +15,7 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
   const prep = await prisma.dailyPrep.findFirst({ where: { id, userId: user.id } });
   if (!prep) notFound();
 
-  const calendarEvents = await getCalendarEventsForDate(new Date(prep.date));
+  const calendarEvents = await getCalendarEventsForDate(dayColumnKey(prep.date));
 
   const trueOpens = (prep.trueOpenSummary as Record<string, TrueOpenEntry> | null) ?? {
     TYO:  { price: "", position: "", interpretation: "", notes: "" },
@@ -47,7 +47,14 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
     mmxmStage: prep.mmxmStage ?? "UNKNOWN",
     mainLiquidityTarget: prep.mainLiquidityTarget ?? "",
     customLiqTarget: prep.customLiqTarget ?? "",
-    newsEvents: newsRaw?.events ?? [],
+    // Preps saved before the ET fix hold UTC times, so linked events take
+    // theirs from the calendar again.
+    newsEvents: (newsRaw?.events ?? []).map((ev) => {
+      const current = calendarEvents.find((c) => c.id === ev.id);
+      if (!current) return ev;
+      const { timeStr, dateTime, noTradeBeforeMinutes, noTradeAfterMinutes } = current;
+      return { ...ev, time: timeStr, dateTime, noTradeBeforeMinutes, noTradeAfterMinutes };
+    }),
     activeCycleWeekly: prep.activeCycleWeekly ?? "",
     activeCycleDaily: prep.activeCycleDaily ?? "",
     active90mCycle: prep.active90mCycle ?? "",
@@ -113,7 +120,7 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
     <div className="max-w-3xl mx-auto">
       <div className="mb-5">
         <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {format(new Date(prep.date), "EEEE, MMMM d, yyyy")}
+          {formatDay(prep.date, "EEEE, MMMM d, yyyy")}
         </p>
         <h2 className="text-base font-semibold" style={{ color: "var(--color-text-secondary)" }}>
           Daily Prep Düzenle

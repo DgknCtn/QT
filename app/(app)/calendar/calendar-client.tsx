@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { format, isSameDay } from "date-fns";
+import { formatDay } from "@/lib/time/format";
+import { tradingDayKey } from "@/lib/time/trading-day";
+import { ZonedTime } from "@/components/zoned-time";
 import { Plus, Pencil, Trash2, AlertTriangle, Eye, Ban, Globe } from "lucide-react";
 import { EventForm } from "./event-form";
 import { toast } from "sonner";
@@ -60,7 +62,7 @@ export function CalendarClient({
   // Group by date
   const grouped: Record<string, CalendarEvent[]> = {};
   events.forEach((ev) => {
-    const key = format(new Date(ev.dateTime), "yyyy-MM-dd");
+    const key = tradingDayKey(new Date(ev.dateTime));
     (grouped[key] ??= []).push(ev);
   });
   const sortedDates = Object.keys(grouped).sort();
@@ -118,7 +120,7 @@ export function CalendarClient({
         <div className="space-y-4">
           {sortedDates.map((dateKey) => {
             const dayEvents = grouped[dateKey];
-            const isToday = isSameDay(new Date(dateKey + "T12:00:00"), new Date());
+            const isToday = dateKey === tradingDayKey(new Date());
             return (
               <div key={dateKey}>
                 <div className="flex items-center gap-2 mb-2">
@@ -127,7 +129,7 @@ export function CalendarClient({
                     style={{ color: isToday ? "var(--color-accent)" : "var(--color-text-muted)" }}
                   >
                     {isToday ? "TODAY — " : ""}
-                    {format(new Date(dateKey + "T12:00:00"), "EEEE, MMMM d")}
+                    {formatDay(dateKey, "EEEE, MMMM d")}
                   </p>
                   {isToday && (
                     <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent)", color: "#fff" }}>
@@ -151,7 +153,7 @@ export function CalendarClient({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
                             <span className="text-xs font-mono" style={{ color: "var(--color-text-muted)" }}>
-                              {new Date(ev.dateTime).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false })}
+                              <ZonedTime at={ev.dateTime} />
                             </span>
                             <span
                               className="text-xs font-bold px-1.5 py-0.5 rounded"

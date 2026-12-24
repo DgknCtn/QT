@@ -32,7 +32,7 @@ export function ExportCsvButton({ trades }: { trades: TradeRow[] }) {
     ];
 
     const rows = trades.map((t) => [
-      new Date(t.date).toLocaleDateString("tr-TR"),
+      new Date(t.date).toLocaleDateString("tr-TR", { timeZone: "UTC" }),
       t.instrument,
       t.direction ?? "",
       t.session ?? "",

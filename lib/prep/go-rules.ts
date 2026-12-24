@@ -13,7 +13,9 @@
  * fonksiyonu çalıştırır. İstemci butonu kilitler, sunucu kaydı reddeder.
  */
 
-import type { PrepFormData } from "@/app/(app)/daily-prep/new/types";
+import { MARKET_TIME_ZONE, tradingDayKey } from "@/lib/time/trading-day";
+import { zonedInputToUtc } from "@/lib/time/format";
+import type { NewsEvent, PrepFormData } from "@/app/(app)/daily-prep/new/types";
 
 /** Kaydetmeye izin verilen kararlar. */
 export const PREP_DECISIONS = ["GO", "WAIT", "NO_GO", "REVIEW_LATER", "MISSED_SETUP"] as const;
@@ -38,7 +40,7 @@ function premiumDiscountConflict(data: PrepFormData): string | null {
   return null;
 }
 
-/** No-trade penceresinin haber saatinin önü ve arkasındaki yarıçapı, dakika. */
+/** Haberin kendi penceresi tanımlı değilse öncesi ve sonrası için kullanılan süre, dakika. */
 export const NO_TRADE_WINDOW_MIN = 30;
 
 /** "14:30" → gün başından itibaren dakika. Biçim tutmuyorsa null. */
@@ -49,6 +51,22 @@ function minutesOfDay(hhmm: string): number | null {
   const min = Number(m[2]);
   if (h > 23 || min > 59) return null;
   return h * 60 + min;
+}
+
+/**
+ * Girişin haberden kaç dakika sonra olduğu (önceyse negatif), bilinmiyorsa null.
+ *
+ * Takvimden gelen haberin gerçek anı var; giriş saati o anın ET gününde
+ * yorumlanıp iki an karşılaştırılır. Elle yazılan haberde yalnızca ET saati var.
+ */
+function minutesAfterEvent(ev: NewsEvent, entryTime: string, entryMin: number): number | null {
+  if (ev.dateTime) {
+    const at = new Date(ev.dateTime);
+    const entryAt = zonedInputToUtc(tradingDayKey(at), entryTime.trim(), MARKET_TIME_ZONE);
+    return Math.round((entryAt.getTime() - at.getTime()) / 60_000);
+  }
+  const evMin = minutesOfDay(ev.time ?? "");
+  return evMin === null ? null : entryMin - evMin;
 }
 
 /**
@@ -76,14 +94,15 @@ function noTradeWindowBlock(data: PrepFormData): string | null {
   }
 
   for (const ev of blockers) {
-    const evMin = minutesOfDay(ev.time ?? "");
+    const offset = minutesAfterEvent(ev, data.entry.plannedEntryTime, entryMin);
     // Saatsiz haberde mesafe olculemez; gun boyu engel gibi davranir.
-    if (evMin === null) {
+    if (offset === null) {
       return `${ev.eventName} için saat bilinmiyor, pencere hesaplanamıyor. Bu hard NO-GO.`;
     }
-    const gap = Math.abs(entryMin - evMin);
-    if (gap <= NO_TRADE_WINDOW_MIN) {
-      return `Giriş, ${ev.eventName} haberine ${gap} dk mesafede (pencere ±${NO_TRADE_WINDOW_MIN} dk). Bu hard NO-GO.`;
+    const before = ev.noTradeBeforeMinutes ?? NO_TRADE_WINDOW_MIN;
+    const after = ev.noTradeAfterMinutes ?? NO_TRADE_WINDOW_MIN;
+    if (offset >= -before && offset <= after) {
+      return `Giriş, ${ev.eventName} haberine ${Math.abs(offset)} dk mesafede (pencere: ${before} dk önce, ${after} dk sonra). Bu hard NO-GO.`;
     }
   }
   return null;

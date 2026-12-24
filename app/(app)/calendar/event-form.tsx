@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { toZonedInput } from "@/lib/time/format";
+import { MARKET_TIME_ZONE, tradingDayKey } from "@/lib/time/trading-day";
 import { saveEvent } from "./actions";
 import { X } from "lucide-react";
 
@@ -28,9 +30,10 @@ export function EventForm({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
-  const dt = editEvent ? new Date(editEvent.dateTime) : null;
-  const defaultDate = dt ? dt.toISOString().split("T")[0] : new Date().toISOString().split("T")[0];
-  const defaultTime = dt ? `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}` : "08:30";
+  // Always ET, like the calendar itself, so saving unchanged keeps the instant.
+  const { date: defaultDate, time: defaultTime } = editEvent
+    ? toZonedInput(editEvent.dateTime, MARKET_TIME_ZONE)
+    : { date: tradingDayKey(new Date()), time: "08:30" };
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,7 +80,7 @@ export function EventForm({
               <input type="date" name="date" defaultValue={defaultDate} required className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Time (local)</label>
+              <label className={labelCls}>Time (ET)</label>
               <input type="time" name="time" defaultValue={defaultTime} required className={inputCls} />
             </div>
           </div>

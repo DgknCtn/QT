@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { TvChartWidget } from "@/components/tv-chart-widget";
 import { DeleteTradeButton } from "./delete-button";
@@ -66,7 +66,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
               <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>{trade.session?.replace("_", " ")}</span>
             </div>
             <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-              {format(new Date(trade.date), "EEEE, MMMM d, yyyy")}
+              {formatDay(trade.date, "EEEE, MMMM d, yyyy")}
             </p>
           </div>
           <div className="text-right">

@@ -13,7 +13,12 @@ export type TrueOpenEntry = {
 export type NewsEvent = {
   id: string;
   eventName: string;
+  /** ET wall time ("08:30"). */
   time: string;
+  /** Set for events added from the calendar; typed-in events only have `time`. */
+  dateTime?: string;
+  noTradeBeforeMinutes?: number | null;
+  noTradeAfterMinutes?: number | null;
   currency: string;
   impact: string;
   riskTag: string;

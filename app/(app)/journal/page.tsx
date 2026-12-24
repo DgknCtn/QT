@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Plus, BookOpen } from "lucide-react";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 import { JournalFilters } from "./journal-filters";
 import { ExportCsvButton } from "./export-csv-button";
 import { ResultBadge, GradeBadge } from "@/components/ui-kit/badge";
@@ -157,7 +157,7 @@ export default async function JournalPage({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>
-                      {format(new Date(trade.date), "MMM d")}
+                      {formatDay(trade.date, "MMM d")}
                     </span>
                     <span
                       className="text-sm font-bold"

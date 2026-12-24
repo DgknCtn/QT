@@ -1,3 +1,5 @@
+import { isSameTradingDay } from "@/lib/time/trading-day";
+import { formatEt } from "@/lib/time/format";
 import Link from "next/link";
 import { ShieldCheck, ShieldAlert, Ban, PlugZap } from "lucide-react";
 import type { GuardState } from "@/lib/risk/guard";
@@ -11,16 +13,9 @@ import { formatUsd } from "@/lib/money";
  * (Daily Prep, GO/NO-GO). Bu panel girdikten sonrakini ölçüyor, çünkü
  * gerçek veride para orada kaybediliyordu.
  */
-/** "Son islem: 14:32" gibi kisa bir kapsam etiketi. */
+/** "bugün 14:32 ET" gibi kisa bir kapsam etiketi. */
 function formatCoverage(d: Date): string {
-  const now = new Date();
-  const sameDay =
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate();
-  const hhmm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  if (sameDay) return `bugün ${hhmm}`;
-  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")} ${hhmm}`;
+  return isSameTradingDay(d, new Date()) ? `bugün ${formatEt(d, "HH:mm")} ET` : `${formatEt(d, "dd.MM HH:mm")} ET`;
 }
 
 export function RiskGuardPanel({

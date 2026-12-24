@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatDay } from "@/lib/time/format";
 
 // ─── Setup meta (static definitions) ─────────────────────────────────────────
 
@@ -198,7 +198,7 @@ export default async function SetupsPage() {
                         style={{ background: "var(--color-bg-surface)" }}
                       >
                         <div className="flex items-center gap-3 text-xs">
-                          <span style={{ color: "var(--color-text-muted)" }}>{format(new Date(t.date), "MMM d")}</span>
+                          <span style={{ color: "var(--color-text-muted)" }}>{formatDay(t.date, "MMM d")}</span>
                           <span style={{ color: t.direction === "LONG" ? "var(--color-long)" : "var(--color-short)" }}>{t.direction}</span>
                           <span style={{ color: "var(--color-text-secondary)" }}>{t.instrument}</span>
                           <span style={{ color: "var(--color-text-muted)" }}>{t.session?.replace("_", " ")}</span>

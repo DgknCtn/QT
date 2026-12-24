@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getMonthlyQuarterWeeks, dayQuarter } from "./monthly-quarter";
+import { tradingDayKey } from "@/lib/time/trading-day";
 
 const QUARTER_COLOR: Record<1 | 2 | 3 | 4, string> = {
   1: "var(--color-accent)",
@@ -48,8 +49,7 @@ export function MonthlyQuarterGrid({
   const prevLink = `/calendar?qYear=${prevDate.getFullYear()}&qMonth=${prevDate.getMonth() + 1}`;
   const nextLink = `/calendar?qYear=${nextDate.getFullYear()}&qMonth=${nextDate.getMonth() + 1}`;
 
-  const today = new Date();
-  const isCurrentMonth = today.getFullYear() === year && today.getMonth() + 1 === month;
+  const todayKey = tradingDayKey(new Date());
 
   function dateKey(d: Date) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -107,7 +107,7 @@ export function MonthlyQuarterGrid({
               const q = dayQuarter(date, bands);
               const key = dateKey(date);
               const dayEvents = eventsByDate[key] ?? [];
-              const isToday = isCurrentMonth && date.getDate() === today.getDate();
+              const isToday = key === todayKey;
               return (
                 <div
                   key={di}

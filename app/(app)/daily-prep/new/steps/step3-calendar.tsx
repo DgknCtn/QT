@@ -51,6 +51,9 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
       id: evt.id,
       eventName: evt.eventName,
       time: evt.timeStr,
+      dateTime: evt.dateTime,
+      noTradeBeforeMinutes: evt.noTradeBeforeMinutes,
+      noTradeAfterMinutes: evt.noTradeAfterMinutes,
       currency: evt.currency,
       impact: evt.impact,
       riskTag: evt.userRiskTag ?? "WATCH",
@@ -87,7 +90,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={ic}>{evt.impact}</span>
                     <span className="text-xs font-medium" style={{ color: "var(--color-text-primary)" }}>{evt.eventName}</span>
-                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{evt.timeStr} · {evt.currency}</span>
+                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{evt.timeStr} ET · {evt.currency}</span>
                   </div>
                   {!added && (
                     <Plus size={12} style={{ color: "var(--color-accent)", flexShrink: 0 }} />

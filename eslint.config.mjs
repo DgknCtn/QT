@@ -20,6 +20,33 @@ const eslintConfig = defineConfig([
     // takes many minutes.
     "market-research/**",
   ]),
+  {
+    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+    ignores: ["lib/time/**", "**/*.test.ts"],
+    rules: {
+      // These all read the server's or browser's own time zone, which is how
+      // news times and trading days drifted apart. Use lib/time instead.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "MemberExpression[property.name=/^(getHours|setHours|toTimeString)$/]",
+          message: "Depends on the machine's time zone. Use lib/time.",
+        },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "date-fns",
+              importNames: ["format", "startOfDay", "endOfDay", "isToday", "isSameDay"],
+              message: "Depends on the machine's time zone. Use formatEt, formatDay or formatInZone from lib/time/format.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;
