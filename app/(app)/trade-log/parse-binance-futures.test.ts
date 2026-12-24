@@ -82,7 +82,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-20 17:17:15", symbol: "ZECUSDT", side: "SELL", price: 566.39, qty: 0.881, tradeId: "100" }),
         row({ time: "2026-08-20 21:23:34", symbol: "ZECUSDT", side: "BUY", price: 565.82, qty: 0.881, pnl: 0.502, tradeId: "101" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -108,7 +107,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-20 21:23:34", symbol: "ZECUSDT", side: "BUY", price: 565.82, qty: 0.403, pnl: 0.229, tradeId: "2" }),
         row({ time: "2026-08-20 21:23:34", symbol: "ZECUSDT", side: "BUY", price: 565.82, qty: 0.478, pnl: 0.272, tradeId: "3" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -124,7 +122,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-22 01:25:52", symbol: "ZECUSDT", side: "SELL", price: 723.93, qty: 0.276, tradeId: "2" }),
         row({ time: "2026-08-22 02:08:58", symbol: "ZECUSDT", side: "BUY", price: 736.4, qty: 0.554, pnl: -8.39, tradeId: "3" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -143,7 +140,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-30 22:46:50", symbol: "SOLUSDT", side: "SELL", price: 105.51, qty: 1, tradeId: "1" }),
         row({ time: "2026-08-30 22:50:00", symbol: "SOLUSDT", side: "BUY", price: 105.0, qty: 1, pnl: 0.51, tradeId: "2" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -158,7 +154,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-30 22:46:50", symbol: "SOLUSDT", side: "SELL", price: 105.51, qty: 1, tradeId: "1" }),
         row({ time: "2026-08-30 22:50:00", symbol: "SOLUSDT", side: "BUY", price: 105.0, qty: 1, pnl: 0.51, tradeId: "2" }),
       ]),
-      "u1",
       0
     );
     // UTC okunursa 18:46 ET olur ve Asya seansına kayar
@@ -172,7 +167,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-29 12:00:00", symbol: "BTCUSDT", side: "BUY", price: 100, qty: 1, tradeId: "1" }),
         row({ time: "2026-08-29 13:00:00", symbol: "BTCUSDT", side: "SELL", price: 101, qty: 1, pnl: 1, tradeId: "2" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -190,7 +184,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-11 14:16:35", symbol: "ENAUSDT", side: "BUY", price: 0.5, qty: 100, pnl: 12.3, tradeId: "1" }),
         row({ time: "2026-08-11 15:00:00", symbol: "ENAUSDT", side: "SELL", price: 0.52, qty: 100, pnl: 2, tradeId: "2" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -201,7 +194,6 @@ describe("parseBinanceFuturesCsv", () => {
   it("tek başına duran kapanış artığını 'açık pozisyon' sanmaz", () => {
     const { rows, warnings } = parseBinanceFuturesCsv(
       csv([row({ time: "2026-08-11 14:16:35", symbol: "ENAUSDT", side: "BUY", price: 0.5, qty: 100, pnl: 12.3, tradeId: "1" })]),
-      "u1",
       UTC3
     );
 
@@ -212,7 +204,6 @@ describe("parseBinanceFuturesCsv", () => {
   it("dosya sonunda açık kalan pozisyonu içe aktarmaz ve uyarır", () => {
     const { rows, warnings } = parseBinanceFuturesCsv(
       csv([row({ time: "2026-08-30 22:41:58", symbol: "ZECUSDT", side: "SELL", price: 863.13, qty: 0.232, tradeId: "1" })]),
-      "u1",
       UTC3
     );
 
@@ -228,7 +219,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-20 10:02:00", symbol: "SOLUSDT", side: "SELL", price: 101, qty: 1, pnl: 1, tradeId: "3" }),
         row({ time: "2026-08-20 10:03:00", symbol: "BTCUSDT", side: "BUY", price: 59000, qty: 1, pnl: 1000, tradeId: "4" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -242,7 +232,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-20 10:00:00", symbol: "SOLUSDT", side: "BUY", price: 100, qty: 1, fee: "0.0001BNB", tradeId: "1" }),
         row({ time: "2026-08-20 10:02:00", symbol: "SOLUSDT", side: "SELL", price: 101, qty: 1, pnl: 1, tradeId: "2" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -257,7 +246,6 @@ describe("parseBinanceFuturesCsv", () => {
         row({ time: "2026-08-20 10:00:00", symbol: "SOLUSDT", side: "BUY", price: 100, qty: 1, fee: "0.5BNB", tradeId: "1" }),
         row({ time: "2026-08-20 10:02:00", symbol: "SOLUSDT", side: "SELL", price: 101, qty: 1, fee: "0.002USDT", pnl: 1, tradeId: "2" }),
       ]),
-      "u1",
       UTC3
     );
 
@@ -276,15 +264,15 @@ describe("parseBinanceFuturesCsv", () => {
       row({ time: "2026-08-20 10:02:00", symbol: "SOLUSDT", side: "SELL", price: 101, qty: 1, pnl: 1, tradeId: "556" }),
     ]);
 
-    const a = parseBinanceFuturesCsv(input, "u1", UTC3).rows[0];
-    const b = parseBinanceFuturesCsv(input, "u1", UTC3).rows[0];
+    const a = parseBinanceFuturesCsv(input, UTC3).rows[0];
+    const b = parseBinanceFuturesCsv(input, UTC3).rows[0];
     expect(a.externalRef).toBe(b.externalRef);
     expect(a.externalRef).toContain("555");
     expect(a.externalRef).toContain("556");
   });
 
   it("tanınmayan başlıklarda boş sonuç ve açıklayıcı uyarı döner", () => {
-    const { rows, warnings } = parseBinanceFuturesCsv("Foo,Bar\n1,2", "u1", UTC3);
+    const { rows, warnings } = parseBinanceFuturesCsv("Foo,Bar\n1,2", UTC3);
     expect(rows).toEqual([]);
     expect(warnings.join(" ")).toMatch(/kolonları tanınamadı/);
   });

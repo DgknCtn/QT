@@ -1,7 +1,7 @@
+import { quarterFields } from "@/lib/broker/quarter-fields";
+import { coverage } from "@/lib/broker/coverage";
 import Papa from "papaparse";
-import type { Session, QuarterCycle } from "@prisma/client";
-import { walkFlatToFlat, summarizeCycle } from "@/lib/broker/cycle-engine";
-import { resolveQuarter, type QIndex } from "@/lib/market-clock/quarters";
+import { shareByQty, sortFills, summarizeCycle, walkFlatToFlat } from "@/lib/broker/cycle-engine";
 import { toBaseAsset } from "@/lib/broker/symbols";
 import type { ParsedTradeRow, ParseResult } from "@/lib/broker/parsed-row";
 
@@ -26,15 +26,6 @@ export { guessUtcOffsetFromFilename } from "@/lib/broker/utc-offset";
  *     verilmek zorunda; yanlış offset tüm çeyrek analizini kaydırır.
  */
 
-const QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const satisfies readonly QuarterCycle[];
-
-const SESSION_BY_NAME: Record<string, Session> = {
-  London: "LONDON",
-  "NY AM": "NY_AM",
-  "NY PM": "NY_PM",
-  Asia: "ASIA",
-};
-
 type BinanceFill = {
   uid: string;
   symbol: string;
@@ -45,7 +36,7 @@ type BinanceFill = {
   fee: number;
   feeAsset: string;
   realizedProfit: number;
-  tradeId: string;
+  id: string;
 };
 
 /**
@@ -74,13 +65,8 @@ export function parseFeeCell(raw: string): { amount: number; asset: string } {
   return { amount: Number.isNaN(amount) ? 0 : amount, asset: m[2].toUpperCase() };
 }
 
-function quarterFromIndex(i: QIndex): QuarterCycle {
-  return QUARTERS[i];
-}
-
 export function parseBinanceFuturesCsv(
   csvText: string,
-  userId: string,
   utcOffset: number
 ): ParseResult {
   const warnings: string[] = [];
@@ -133,7 +119,7 @@ export function parseBinanceFuturesCsv(
       fee,
       feeAsset,
       realizedProfit: parseFloat(row["Realized Profit"] ?? "0") || 0,
-      tradeId: (row["Trade ID"] ?? "").trim(),
+      id: (row["Trade ID"] ?? "").trim(),
     });
   }
 
@@ -161,31 +147,38 @@ export function parseBinanceFuturesCsv(
   const rows: ParsedTradeRow[] = [];
   const stillOpen: string[] = [];
   const preExisting: string[] = [];
+  const ambiguous: string[] = [];
 
   for (const groupFills of groups.values()) {
-    const { cycles, leftover } = walkFlatToFlat(groupFills);
     const symbol = groupFills[0].symbol;
 
-    for (const cycle of cycles) {
-      // CSV her zaman bir yerden başlar. Bir pozisyonun *ilk* fill'i kâr/zarar
-      // realize etmişse, o fill aslında dosyadan önce açılmış bir pozisyonu
-      // kapatıyordur — giriş fiyatı elimizde olmadığı için içe aktarmak
-      // uydurma veri üretir.
-      if (cycle[0].realizedProfit !== 0) {
-        preExisting.push(symbol);
-        continue;
-      }
-      rows.push(buildRow(cycle));
+    // CSV her zaman bir yerden başlar. Baştaki fill'ler kâr/zarar realize
+    // ediyorsa dosyadan önce açılmış bir pozisyonu kapatıyorlardır; giriş
+    // fiyatı elimizde olmadığı için onu içe aktarmak uydurma veri üretir.
+    const sorted = sortFills(groupFills);
+    let start = 0;
+    while (start < sorted.length && sorted[start].realizedProfit !== 0) start++;
+    if (start > 0) preExisting.push(symbol);
+
+    const { cycles, leftover } = walkFlatToFlat(sorted.slice(start), splitFill);
+
+    // Net pozisyonu büyüten bir fill kâr realize edemez. Ediyorsa long ve short
+    // aynı anda taşınmış (hedge modu) ya da arada fill eksiktir; dosya hangisi
+    // olduğunu söylemediği için bu sembolün hiçbir sonucuna güvenilemez.
+    if ([...cycles, leftover].some((c) => c.some((f) => f.side === c[0].side && f.realizedProfit !== 0))) {
+      ambiguous.push(symbol);
+      continue;
     }
 
-    if (leftover.length > 0) {
-      // Artık fill'in ilki kâr realize etmişse bu "açık pozisyon" değil,
-      // dosya öncesinden gelen bir pozisyonun kapanış artığıdır.
-      if (leftover[0].realizedProfit !== 0) preExisting.push(symbol);
-      else stillOpen.push(symbol);
-    }
+    for (const cycle of cycles) rows.push(buildRow(cycle));
+    if (leftover.length > 0) stillOpen.push(symbol);
   }
 
+  if (ambiguous.length > 0) {
+    warnings.push(
+      `${[...new Set(ambiguous)].join(", ")} içe aktarılmadı: dolumlar tek bir net pozisyona uymuyor. Hedge modu (aynı anda long ve short) kullanılmış ya da dosyada eksik dolum var.`
+    );
+  }
   if (stillOpen.length > 0) {
     warnings.push(
       `Dosya sonunda hâlâ açık pozisyon var (${[...new Set(stillOpen)].join(", ")}) — kapandıktan sonra tekrar export edip yükleyin.`
@@ -193,12 +186,21 @@ export function parseBinanceFuturesCsv(
   }
   if (preExisting.length > 0) {
     warnings.push(
-      `${preExisting.length} pozisyon (${[...new Set(preExisting)].join(", ")}) dosya başlamadan önce açılmış görünüyor — giriş fiyatı bilinmediği için atlandı.`
+      `${[...new Set(preExisting)].join(", ")} için dosya başlamadan önce açılmış bir pozisyonun kapanışı var — giriş fiyatı bilinmediği için o kapanış atlandı.`
     );
   }
 
   rows.sort((a, b) => new Date(b.entryTime).getTime() - new Date(a.entryTime).getTime());
-  return { rows, warnings };
+  return { rows, warnings, meta: coverage(fills) };
+}
+
+/** The closing part realized all the profit; the fee is shared by size. */
+function splitFill(f: BinanceFill, closingQty: number) {
+  const fee = shareByQty(f.fee, f.qty, closingQty);
+  return {
+    closing: { ...f, qty: closingQty, fee: fee.closing },
+    opening: { ...f, qty: f.qty - closingQty, fee: fee.opening, realizedProfit: 0 },
+  };
 }
 
 function buildRow(cycle: BinanceFill[]): ParsedTradeRow {
@@ -226,11 +228,10 @@ function buildRow(cycle: BinanceFill[]): ParsedTradeRow {
 
   // Pozisyonun açıldığı andaki QT konumu. resolveQuarter hafta sonu ayrımı
   // yapmaz — kripto 7/24 işlem gördüğü için burada istediğimiz de bu.
-  const q = resolveQuarter(entryTime);
 
   // Trade ID'ler broker tarafında kalıcı; hash yerine onları kullanmak, üst üste
   // binen iki export'ta aynı pozisyonun aynı anahtarı almasını garanti eder.
-  const ids = cycle.map((f) => f.tradeId).filter(Boolean);
+  const ids = cycle.map((f) => f.id).filter(Boolean);
   const externalRef =
     ids.length > 0
       ? `binance:${cycle[0].uid}:${ids[0]}:${ids[ids.length - 1]}`
@@ -260,8 +261,6 @@ function buildRow(cycle: BinanceFill[]): ParsedTradeRow {
     needsManualPnl: false,
     fundingFee: null, // Binance funding'i bu export'ta vermiyor
     baseAsset: toBaseAsset(cycle[0].symbol),
-    session: SESSION_BY_NAME[q.session.name] ?? null,
-    quarter90: quarterFromIndex(q.activeQIndex),
-    quarterMicro: quarterFromIndex(q.microIndex),
+    ...quarterFields(entryTime),
   };
 }

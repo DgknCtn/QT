@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     dailyPrep: { create: db.create, updateMany: db.update, findFirst: db.prep },
     brokerTrade: { findMany: db.trades, findFirst: async () => ({ exitTime: day.now }) },
+    importBatch: { findFirst: async () => null },
     user: {
       findUnique: async () => ({ maxRiskPerTrade: 0.5, dailyLossLimitUsd: 100, maxConsecutiveLosses: 0 }),
     },

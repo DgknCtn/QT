@@ -42,6 +42,8 @@ export const parsedTradeRowSchema = z.object({
   externalRef: z.string().min(1).max(300),
   needsManualPnl: z.boolean(),
   fundingFee: finiteNullable,
+  costDataIncomplete: z.boolean().optional(),
+  uncountedFees: z.record(z.string().max(20), finite).optional(),
   baseAsset: z.string().max(50).nullable(),
   session: z.enum(["LONDON", "NY_AM", "NY_PM", "ASIA"]).nullable(),
   quarter90: z.enum(["Q1", "Q2", "Q3", "Q4"]).nullable(),
@@ -51,5 +53,18 @@ export const parsedTradeRowSchema = z.object({
 export const importPayloadSchema = z
   .array(parsedTradeRowSchema)
   .max(MAX_IMPORT_ROWS, `Tek seferde en fazla ${MAX_IMPORT_ROWS} pozisyon içe aktarılabilir.`);
+
+/** What the browser says about the file the rows came from. */
+export const importFileSchema = z.object({
+  source: z.enum(["TRADOVATE", "BINANCE_FUTURES", "OKX"]),
+  name: z.string().max(300),
+  hash: z.string().regex(/^[0-9a-f]{64}$/),
+  timeZone: z.string().max(50),
+  coveredFrom: isoDate.nullable(),
+  coveredUntil: isoDate.nullable(),
+  warnings: z.array(z.string().max(1000)).max(50),
+});
+
+export type ImportFile = z.infer<typeof importFileSchema>;
 
 export type ValidatedTradeRow = z.infer<typeof parsedTradeRowSchema>;

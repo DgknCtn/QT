@@ -1,3 +1,5 @@
+import { ApproxMark } from "@/components/broker-log/approx-mark";
+import { ImportHistory } from "@/components/broker-log/import-history";
 import { tradingDayKey } from "@/lib/time/trading-day";
 import { formatDay } from "@/lib/time/format";
 import { createClient } from "@/lib/supabase/server";
@@ -28,11 +30,12 @@ export default async function TradeLogPage({
   const where = { userId: user.id, source: { notIn: DEDICATED_SOURCES } };
 
   // Aggregate stats over ALL trades (cheap, indexed) — independent of pagination.
-  const [totalCount, agg, winCount, decidedCount, trades, dedicatedCounts] = await Promise.all([
+  const [totalCount, agg, winCount, decidedCount, approxCount, trades, dedicatedCounts] = await Promise.all([
     prisma.brokerTrade.count({ where }),
     prisma.brokerTrade.aggregate({ where, _sum: { netPnl: true } }),
     prisma.brokerTrade.count({ where: { ...where, netPnl: { gt: 0 } } }),
     prisma.brokerTrade.count({ where: { ...where, netPnl: { not: null } } }),
+    prisma.brokerTrade.count({ where: { ...where, costDataIncomplete: true } }),
     prisma.brokerTrade.findMany({
       where,
       orderBy: { entryTime: "desc" },
@@ -67,6 +70,7 @@ export default async function TradeLogPage({
             <span style={{ color: totalNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
               {totalNet >= 0 ? "+" : ""}${totalNet.toFixed(2)}
             </span>
+            {approxCount > 0 && <ApproxMark count={approxCount} />}
           </p>
           {dedicatedCounts.length > 0 && (
             <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
@@ -88,6 +92,8 @@ export default async function TradeLogPage({
         </div>
         <ImportUploader />
       </div>
+
+      <ImportHistory userId={user.id} sources={["TRADOVATE"]} />
 
       {trades.length === 0 ? (
         <div
