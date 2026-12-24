@@ -73,27 +73,27 @@ export function AccountForm({ account, brokerAccounts }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           {label("Başlangıç Bakiyesi ($)")}
-          <input name="startingBalance" type="number" step="0.01" defaultValue={account?.startingBalance ?? 10000} required className={field} style={fs} />
+          <input name="startingBalance" type="number" inputMode="decimal" step="0.01" defaultValue={account?.startingBalance ?? 10000} required className={field} style={fs} />
         </div>
         <div>
           {label("Güncel Equity ($)")}
-          <input name="currentEquity" type="number" step="0.01" defaultValue={account?.currentEquity ?? starting} required className={field} style={fs} />
+          <input name="currentEquity" type="number" inputMode="decimal" step="0.01" defaultValue={account?.currentEquity ?? starting} required className={field} style={fs} />
         </div>
       </div>
 
       {/* Row 4 — Limits */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           {label("Bu fazın kâr hedefi ($)")}
-          <input name="profitTarget" type="number" step="0.01" defaultValue={account?.profitTarget ?? 900} required className={field} style={fs} placeholder="900" />
+          <input name="profitTarget" type="number" inputMode="decimal" step="0.01" defaultValue={account?.profitTarget ?? 900} required className={field} style={fs} placeholder="900" />
         </div>
         <div>
           {label("Max Günlük Kayıp ($)")}
-          <input name="maxDailyLoss" type="number" step="0.01" defaultValue={account?.maxDailyLoss ?? 450} required className={field} style={fs} placeholder="450" />
+          <input name="maxDailyLoss" type="number" inputMode="decimal" step="0.01" defaultValue={account?.maxDailyLoss ?? 450} required className={field} style={fs} placeholder="450" />
         </div>
         <div>
           {label("Max Toplam Kayıp ($)")}
-          <input name="maxTotalLoss" type="number" step="0.01" defaultValue={account?.maxTotalLoss ?? 900} required className={field} style={fs} placeholder="900" />
+          <input name="maxTotalLoss" type="number" inputMode="decimal" step="0.01" defaultValue={account?.maxTotalLoss ?? 900} required className={field} style={fs} placeholder="900" />
         </div>
       </div>
 
@@ -116,22 +116,22 @@ export function AccountForm({ account, brokerAccounts }: Props) {
         </div>
         <div>
           {label("Minimum işlem günü (varsa)")}
-          <input name="minTradingDays" type="number" min="0" step="1" defaultValue={account?.minTradingDays ?? ""} className={field} style={fs} />
+          <input name="minTradingDays" type="number" inputMode="decimal" min="0" step="1" defaultValue={account?.minTradingDays ?? ""} className={field} style={fs} />
         </div>
         <div>
           {label("Consistency: en iyi gün en fazla kârın %'si (varsa)")}
-          <input name="consistencyPct" type="number" min="1" max="100" step="0.1" defaultValue={account?.consistencyPct ?? ""} className={field} style={fs} />
+          <input name="consistencyPct" type="number" inputMode="decimal" min="1" max="100" step="0.1" defaultValue={account?.consistencyPct ?? ""} className={field} style={fs} />
         </div>
         <div>
           {label("Phase 2 kâr hedefi ($)")}
-          <input name="phase2ProfitTarget" type="number" min="0" step="0.01" defaultValue={account?.phase2ProfitTarget ?? ""} className={field} style={fs} />
+          <input name="phase2ProfitTarget" type="number" inputMode="decimal" min="0" step="0.01" defaultValue={account?.phase2ProfitTarget ?? ""} className={field} style={fs} />
         </div>
         <label className="flex items-center gap-2 text-xs self-end pb-2" style={{ color: "var(--color-text-secondary)" }}>
           <input name="drawdownLocksAtStart" type="checkbox" defaultChecked={account?.drawdownLocksAtStart ?? false} />
           Drawdown tabanı başlangıç bakiyesinde durur
         </label>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           {label("Borsa hesabı (otomatik equity)")}
           <select name="broker" defaultValue={account?.brokerAccount ? `${account.brokerSource}|${account.brokerAccount}` : ""} className={field} style={fs}>
@@ -147,7 +147,7 @@ export function AccountForm({ account, brokerAccounts }: Props) {
         </div>
         <div>
           {label("Faz başlangıç bakiyesi ($)")}
-          <input name="phase2StartBalance" type="number" step="0.01" defaultValue={account?.phase2StartBalance ?? ""} className={field} style={fs} />
+          <input name="phase2StartBalance" type="number" inputMode="decimal" step="0.01" defaultValue={account?.phase2StartBalance ?? ""} className={field} style={fs} />
         </div>
       </div>
 

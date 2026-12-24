@@ -41,7 +41,7 @@ export function RiskLimitsForm({
           <span className="step-label">Günlük zarar limiti ($)</span>
           <input
             name="dailyLossLimitUsd"
-            type="number"
+            type="number" inputMode="decimal"
             step="10"
             min="0"
             defaultValue={initialDailyLoss}
@@ -56,7 +56,7 @@ export function RiskLimitsForm({
           <span className="step-label">Ardışık kayıp sınırı</span>
           <input
             name="maxConsecutiveLosses"
-            type="number"
+            type="number" inputMode="decimal"
             step="1"
             min="0"
             max="20"

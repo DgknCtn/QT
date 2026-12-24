@@ -27,23 +27,24 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         <h1 className="text-sm font-semibold text-primary">{title}</h1>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1 md:gap-3">
         <MarketClockCompact />
         {quickAdd && (
           <Link
             href={quickAdd.href}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-80"
+            aria-label={quickAdd.label}
+            className="flex items-center justify-center max-md:size-11 gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-80"
             style={{ background: "var(--color-accent)", color: "#fff" }}
           >
-            <Plus size={12} />
-            {quickAdd.label}
+            <Plus size={14} aria-hidden="true" />
+            <span className="max-md:hidden">{quickAdd.label}</span>
           </Link>
         )}
         <button
           onClick={toggle}
           aria-label={theme === "dark" ? "Açık temaya geç" : "Koyu temaya geç"}
           title={theme === "dark" ? "Açık temaya geç" : "Koyu temaya geç"}
-          className="p-1.5 rounded-lg text-muted hover-surface transition-colors"
+          className="p-1.5 max-md:size-11 flex items-center justify-center rounded-lg text-muted hover-surface transition-colors"
         >
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </button>

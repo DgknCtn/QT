@@ -93,7 +93,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           <div>
             <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Hesap Bakiyesi ($)</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               value={balance}
               onChange={(e) => writeStoredValue("rc-balance", e.target.value)}
               placeholder="10000"
@@ -104,7 +104,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           <div>
             <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Risk (%)</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               value={riskPct}
               onChange={(e) => setRiskPct(e.target.value)}
@@ -170,7 +170,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           <div>
             <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Entry Fiyatı</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={entry}
               onChange={(e) => setEntry(e.target.value)}
@@ -182,7 +182,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           <div>
             <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Stop Fiyatı</label>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={stop}
               onChange={(e) => setStop(e.target.value)}

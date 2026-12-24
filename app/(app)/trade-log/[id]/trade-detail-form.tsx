@@ -76,7 +76,7 @@ export function TradeDetailForm({
         <div>
           <label className="step-label">Risk ($)</label>
           <input
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={risk}
             onChange={(e) => setRisk(e.target.value)}

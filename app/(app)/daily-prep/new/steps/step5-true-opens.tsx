@@ -123,7 +123,7 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
             Şu anki fiyat
           </label>
           <input
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={data.currentPrice}
             onChange={(e) => setCurrentPrice(e.target.value)}
@@ -198,9 +198,9 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={to.price}
                 onChange={(e) => updateTO(key, "price", e.target.value)}

@@ -154,7 +154,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
       {/* Add form */}
       <div className="rounded-lg border p-3 space-y-3" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
         <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Add Economic Event</p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="col-span-2">
             <input
               type="text"
@@ -171,7 +171,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
             className="field-input"
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <input
             type="text"
             value={form.currency}

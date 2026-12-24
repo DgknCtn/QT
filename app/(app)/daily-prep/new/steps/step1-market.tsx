@@ -49,7 +49,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
         <label className="step-label">
           Session Focus <AutoFillBadge autoFilled={data.autoFilled} field="session" />
         </label>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {SESSIONS.map((s) => (
             <button
               key={s}

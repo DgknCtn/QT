@@ -120,11 +120,11 @@ export function EventForm({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>No-trade before (min)</label>
-              <input type="number" name="noTradeBefore" defaultValue={editEvent?.noTradeBeforeMinutes ?? ""} min="0" max="120" className={inputCls} />
+              <input type="number" inputMode="decimal" name="noTradeBefore" defaultValue={editEvent?.noTradeBeforeMinutes ?? ""} min="0" max="120" className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>No-trade after (min)</label>
-              <input type="number" name="noTradeAfter" defaultValue={editEvent?.noTradeAfterMinutes ?? ""} min="0" max="120" className={inputCls} />
+              <input type="number" inputMode="decimal" name="noTradeAfter" defaultValue={editEvent?.noTradeAfterMinutes ?? ""} min="0" max="120" className={inputCls} />
             </div>
           </div>
 

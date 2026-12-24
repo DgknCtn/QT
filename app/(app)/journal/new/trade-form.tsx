@@ -174,7 +174,7 @@ export function TradeForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
             <label className="step-label">Direction <span style={{ color: "var(--color-danger)" }}>*</span></label>
             <div className="flex gap-2">
@@ -240,7 +240,7 @@ export function TradeForm({
         </div>
 
         {/* Prices */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {[
             { key: "entryPrice", label: "Entry" },
             { key: "stopPrice",  label: "Stop" },
@@ -249,25 +249,25 @@ export function TradeForm({
           ].map(({ key, label }) => (
             <div key={key}>
               <label className="step-label">{label}</label>
-              <input type="number" step="0.01" value={form[key as keyof typeof form] as string}
+              <input type="number" inputMode="decimal" step="0.01" value={form[key as keyof typeof form] as string}
                 onChange={(e) => upd(key, e.target.value)} placeholder="—" className="field-input" />
             </div>
           ))}
         </div>
 
         {/* R result */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
             <label className="step-label">R Result</label>
-            <input type="number" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" />
+            <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" />
           </div>
           <div>
             <label className="step-label">PnL Points</label>
-            <input type="number" step="0.25" value={form.pnlPoints} onChange={(e) => upd("pnlPoints", e.target.value)} placeholder="—" className="field-input" />
+            <input type="number" inputMode="decimal" step="0.25" value={form.pnlPoints} onChange={(e) => upd("pnlPoints", e.target.value)} placeholder="—" className="field-input" />
           </div>
           <div>
             <label className="step-label">PnL ($)</label>
-            <input type="number" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" />
+            <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" />
           </div>
           <div>
             <label className="step-label">Link to Daily Prep</label>

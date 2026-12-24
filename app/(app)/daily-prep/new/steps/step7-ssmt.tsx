@@ -133,7 +133,7 @@ export function Step7SSMT({ data, update }: Props) {
               ))}
             </div>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={ssmt.locationPrice}
               onChange={(e) => upd(data, update, "locationPrice", e.target.value)}

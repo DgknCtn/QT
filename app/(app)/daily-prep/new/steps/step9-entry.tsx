@@ -68,7 +68,7 @@ export function Step9Entry({ data, update }: Props) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="step-label">Entry Price</label>
-          <input type="number" step="0.01" value={entry.entryPrice} onChange={(e) => upd(data, update, "entryPrice", e.target.value)} placeholder="Price" className="field-input" />
+          <input type="number" inputMode="decimal" step="0.01" value={entry.entryPrice} onChange={(e) => upd(data, update, "entryPrice", e.target.value)} placeholder="Price" className="field-input" />
         </div>
         <div>
           <label className="step-label">
@@ -77,7 +77,7 @@ export function Step9Entry({ data, update }: Props) {
               <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
             )}
           </label>
-          <input type="number" step="0.01" value={entry.stopPrice} onChange={(e) => upd(data, update, "stopPrice", e.target.value)} placeholder="Price" className="field-input" />
+          <input type="number" inputMode="decimal" step="0.01" value={entry.stopPrice} onChange={(e) => upd(data, update, "stopPrice", e.target.value)} placeholder="Price" className="field-input" />
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export function Step9Entry({ data, update }: Props) {
         {["tp1", "tp2", "tp3"].map((tp, i) => (
           <div key={tp}>
             <label className="step-label">TP{i + 1}{i === 0 && <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>}</label>
-            <input type="number" step="0.01" value={entry[tp as keyof typeof entry]} onChange={(e) => upd(data, update, tp, e.target.value)} placeholder="Price" className="field-input" />
+            <input type="number" inputMode="decimal" step="0.01" value={entry[tp as keyof typeof entry]} onChange={(e) => upd(data, update, tp, e.target.value)} placeholder="Price" className="field-input" />
           </div>
         ))}
       </div>
@@ -116,7 +116,7 @@ export function Step9Entry({ data, update }: Props) {
       {/* Main DOL */}
       <div>
         <label className="step-label">Main DOL (ultimate target)</label>
-        <input type="number" step="0.01" value={entry.mainDol} onChange={(e) => upd(data, update, "mainDol", e.target.value)} placeholder="Price" className="field-input w-48" />
+        <input type="number" inputMode="decimal" step="0.01" value={entry.mainDol} onChange={(e) => upd(data, update, "mainDol", e.target.value)} placeholder="Price" className="field-input w-48" />
       </div>
 
       {/* Risk + USD Risk + RR */}
@@ -128,11 +128,11 @@ export function Step9Entry({ data, update }: Props) {
               <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
             )}
           </label>
-          <input type="number" step="0.1" min="0.1" max="10" value={entry.riskPercent} onChange={(e) => upd(data, update, "riskPercent", e.target.value)} placeholder="1.0" className="field-input w-28" />
+          <input type="number" inputMode="decimal" step="0.1" min="0.1" max="10" value={entry.riskPercent} onChange={(e) => upd(data, update, "riskPercent", e.target.value)} placeholder="1.0" className="field-input w-28" />
         </div>
         <div>
           <label className="step-label">Risk (USD)</label>
-          <input type="number" step="1" min="0" value={entry.riskUsd} onChange={(e) => upd(data, update, "riskUsd", e.target.value)} placeholder="100" className="field-input w-28" />
+          <input type="number" inputMode="decimal" step="1" min="0" value={entry.riskUsd} onChange={(e) => upd(data, update, "riskUsd", e.target.value)} placeholder="100" className="field-input w-28" />
         </div>
         <div>
           <label className="step-label">Planlanan giriş saati (ET)</label>

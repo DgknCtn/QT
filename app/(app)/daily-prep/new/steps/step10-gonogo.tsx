@@ -78,7 +78,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
       {/* Decision buttons */}
       <div>
         <label className="step-label">Decision</label>
-        <div className={`grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-5"}`}>
+        <div className={`grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-2 md:grid-cols-5"}`}>
           {decisions.map(({ value, label, color, icon: Icon }) => {
             const isGoBlocked = value === "GO" && !canGo;
             const selected = data.goNoGoStatus === value;

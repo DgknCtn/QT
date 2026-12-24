@@ -80,7 +80,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
         </div>
 
         {/* Metrics grid */}
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             { label: "Result",  value: trade.result },
             { label: "R",       value: trade.rResult != null ? `${trade.rResult >= 0 ? "+" : ""}${trade.rResult.toFixed(1)}R` : "—" },
@@ -109,7 +109,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       {/* Entry details */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Entry Details</h3>
-        <div className="grid grid-cols-3 gap-3 text-sm">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
           {[
             { label: "Entry", value: trade.entryPrice },
             { label: "Stop",  value: trade.stopPrice },

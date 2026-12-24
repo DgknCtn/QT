@@ -188,7 +188,7 @@ export async function BrokerLogPage({
                     </span>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
                       <thead>
                         <tr style={{ color: "var(--color-text-muted)" }}>
                           <th className="text-left px-4 py-2">Saat</th>

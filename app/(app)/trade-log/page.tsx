@@ -117,7 +117,7 @@ export default async function TradeLogPage({
                     {dayNet >= 0 ? "+" : ""}${dayNet.toFixed(2)}
                   </span>
                 </div>
-                <table className="w-full text-xs">
+                <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
                   <thead>
                     <tr style={{ color: "var(--color-text-muted)" }}>
                       <th className="text-left px-4 py-2">Saat</th>

@@ -71,7 +71,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
             <input
               name="maxRiskPerTrade"
               defaultValue={initialMaxRisk}
-              type="number"
+              type="number" inputMode="decimal"
               step="0.25"
               min="0.1"
               max="10"

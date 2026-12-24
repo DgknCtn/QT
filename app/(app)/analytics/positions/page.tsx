@@ -57,7 +57,7 @@ export default async function CellPositionsPage({
         {stat.count} işlem{stat.small && " (az örnek)"}, net {usd(stat.net)}, medyan {usd(stat.median)}, en kötü {usd(stat.worst)}, en kötü hariç {usd(stat.netWithoutWorst)}
       </p>
       <div className="rounded-xl border overflow-x-auto" style={{ borderColor: "var(--color-bg-border)" }}>
-        <table className="w-full text-xs">
+        <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
           <thead>
             <tr style={{ color: "var(--color-text-muted)" }}>
               <th className="text-left px-4 py-2">Gün</th>

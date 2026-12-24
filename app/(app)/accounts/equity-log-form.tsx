@@ -23,11 +23,11 @@ export function EquityLogForm({ accountId, currentEquity }: { accountId: string;
     <form ref={formRef} onSubmit={handleSubmit} className="flex items-end gap-3">
       <div className="flex-1">
         <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Güncel Equity ($)</label>
-        <input name="equity" type="number" step="0.01" defaultValue={currentEquity} required className={field} style={fs} />
+        <input name="equity" type="number" inputMode="decimal" step="0.01" defaultValue={currentEquity} required className={field} style={fs} />
       </div>
       <div className="flex-1">
         <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&L ($)</label>
-        <input name="pnlToday" type="number" step="0.01" placeholder="120 veya -80" className={field} style={fs} />
+        <input name="pnlToday" type="number" inputMode="decimal" step="0.01" placeholder="120 veya -80" className={field} style={fs} />
       </div>
       <div className="flex-1">
         <label className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Not</label>

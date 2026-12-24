@@ -70,18 +70,18 @@ export function Step6DFR({ data, update }: Props) {
       </div>
 
       {/* DFR Levels */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
           <label className="step-label">DFR High</label>
-          <input type="number" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Price" className="field-input" />
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Price" className="field-input" />
         </div>
         <div>
           <label className="step-label">DFR Low</label>
-          <input type="number" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Price" className="field-input" />
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Price" className="field-input" />
         </div>
         <div>
           <label className="step-label">DFR 0.5 (auto)</label>
-          <input type="number" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" />
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" />
         </div>
       </div>
 

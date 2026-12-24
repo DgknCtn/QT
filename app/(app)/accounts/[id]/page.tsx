@@ -49,7 +49,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Güncel Equity",  value: fmt$(account.state.equity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "#34c97e" : "#ef4444" },
           { label: "Profit Hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "#6366f1" },

@@ -77,6 +77,13 @@ body {
   .hover-surface:hover { background: var(--color-bg-hover); }
 }
 
+/* Phones: iOS zooms into fields under 16px, and a thumb needs 44px. Outside the
+   layers so that it also wins over the text-xs/py-1 utilities. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 1rem !important; }
+  main button, main select, main input:not([type="checkbox"]):not([type="radio"]) { min-height: 2.75rem; }
+}
+
 /* ── Auth screen animated aurora background ───────────────────────────────── */
 @keyframes auth-blob-a {
   0%   { transform: translate(-8%, -6%) scale(1); }

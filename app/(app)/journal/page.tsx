@@ -75,7 +75,7 @@ export default async function JournalPage({
   return (
     <div className="max-w-4xl mx-auto space-y-4">
       {/* Header row */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-4">
           {[
             { label: "Trade",    value: stats.count },

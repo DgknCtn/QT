@@ -67,7 +67,7 @@ export function GoalForm({ defaultYear, defaultMonth, existing }: Props) {
         <div>
           <label className="text-xs mb-1.5 block" style={{ color: "var(--color-text-muted)" }}>Hedef R</label>
           <input
-            type="number" step="0.1" name="targetR"
+            type="number" inputMode="decimal" step="0.1" name="targetR"
             defaultValue={existing?.targetR ?? ""}
             placeholder="örn. 10"
             style={inputStyle}
@@ -76,7 +76,7 @@ export function GoalForm({ defaultYear, defaultMonth, existing }: Props) {
         <div>
           <label className="text-xs mb-1.5 block" style={{ color: "var(--color-text-muted)" }}>Hedef Win Rate %</label>
           <input
-            type="number" step="1" min="0" max="100" name="targetWinRate"
+            type="number" inputMode="decimal" step="1" min="0" max="100" name="targetWinRate"
             defaultValue={existing?.targetWinRate ?? ""}
             placeholder="örn. 60"
             style={inputStyle}
@@ -85,7 +85,7 @@ export function GoalForm({ defaultYear, defaultMonth, existing }: Props) {
         <div>
           <label className="text-xs mb-1.5 block" style={{ color: "var(--color-text-muted)" }}>Hedef Trade Sayısı</label>
           <input
-            type="number" step="1" min="1" name="targetTrades"
+            type="number" inputMode="decimal" step="1" min="1" name="targetTrades"
             defaultValue={existing?.targetTrades ?? ""}
             placeholder="örn. 20"
             style={inputStyle}

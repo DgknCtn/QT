@@ -203,14 +203,14 @@ export function AccountCard({ account }: Props) {
       <div className="flex gap-2 pt-1">
         <Link
           href={`/accounts/${account.id}`}
-          className="flex-1 text-center py-1.5 rounded-lg text-xs font-medium"
+          className="flex-1 flex items-center justify-center py-1.5 rounded-lg text-xs font-medium"
           style={{ background: "var(--color-accent)", color: "#fff" }}
         >
           Detay & Equity Log
         </Link>
         <Link
           href={`/accounts/${account.id}/edit`}
-          className="px-3 py-1.5 rounded-lg text-xs"
+          className="flex items-center px-3 py-1.5 rounded-lg text-xs"
           style={{ background: "var(--color-bg-surface)", color: "var(--color-text-secondary)", border: "1px solid var(--color-bg-border)" }}
         >
           Düzenle

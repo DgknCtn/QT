@@ -103,7 +103,7 @@ export function LevelForm({ level }: Props) {
           <label className={label} style={labelStyle}>Fiyat</label>
           <input
             name="price"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             defaultValue={level?.price ?? ""}
             required
