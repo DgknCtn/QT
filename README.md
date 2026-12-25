@@ -38,6 +38,7 @@ npm run dev          # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL'i. Tarayıcıya gider. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon anahtarı. Tarayıcıya gider. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sunucu tarafı yönetim işlemleri. **Asla** istemciye sızmamalı. |
+| `ALERT_WEBHOOK_URL` | İsteğe bağlı. Sunucu hatalarının kısa özeti bu Discord/Slack webhook'una gider; tutar ve not içermez. |
 
 ### Veritabanı
 
@@ -103,16 +104,20 @@ npm run test         # vitest
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
 npm run build
+npm run test:e2e     # Playwright, yerel veritabanı ve sahte Supabase ile
 ```
 
-## İşletim tarafında eksikler
+## İşletim
 
-Devralacak kişinin bilmesi gerekenler — bunlar repoda **yok**:
+**Yedek.** `npm run backup -- --drill` bütün tabloları ve ekran görüntülerini
+`~/QT-backups/auto` altına kopyalar, sonra bellekteki boş bir Postgres'e geri
+yükleyip birebir aynı olduğunu doğrular. `npm run backup:schedule` bunu her
+pazar 12:00'ye kurar, `npm run backup:schedule -- --off` kapatır. Son 12 yedek
+tutulur.
 
-- Staging / production ortam ayrımı.
-- Yedekleme ve geri yükleme tatbikatı.
-- Hata takibi ve başarısız import alarmı.
-- Yayın sonrası smoke test.
-- Supabase `screenshots` bucket'ının gerçek erişim ayarı doğrulanmadı. Kod
-  `getPublicUrl` üretiyor; bucket public ise bağlantıyı bilen herkes journal
-  görsellerine erişebilir. Private bucket + süreli imzalı URL'e geçilmeli.
+**İzleme.** Sunucu hataları tek satır JSON olarak Vercel loglarına yazılır;
+tutar, not ve sorgu metni maskelenir. `/api/health` veritabanına erişimi söyler
+ve GitHub Actions tarafından iki saatte bir yoklanır.
+
+**Hâlâ eksik:** ayrı bir staging Supabase projesi. Tarayıcı testleri yerelde ve
+CI'da kendi veritabanını kurduğu için üretime dokunmaz.

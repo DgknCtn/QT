@@ -1,9 +1,12 @@
 "use server";
 
+import { z } from "zod";
+import { assertId, parseInput, text } from "@/lib/schemas/fields";
+import { optionalString, requiredEnum, requiredString } from "@/lib/schemas/form";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUserId } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import type { ConceptCategory, ConfidenceLevel } from "@prisma/client";
+import { ConceptCategory, ConfidenceLevel } from "@prisma/client";
 
 /**
  * Concept content is shared and curated, so writes are admin-only. The per-user
@@ -13,16 +16,16 @@ import type { ConceptCategory, ConfidenceLevel } from "@prisma/client";
 export async function saveConcept(form: FormData): Promise<string> {
   await requireAdmin();
 
-  const id = form.get("id") as string | null;
+  const id = optionalString(form, "id");
   const content = {
-    title: form.get("title") as string,
-    category: form.get("category") as ConceptCategory,
-    definition: (form.get("definition") as string) || null,
-    whyItMatters: (form.get("whyItMatters") as string) || null,
-    whenToUse: (form.get("whenToUse") as string) || null,
-    whenNotToUse: (form.get("whenNotToUse") as string) || null,
-    requiredConditions: (form.get("requiredConditions") as string) || null,
-    commonMistakes: (form.get("commonMistakes") as string) || null,
+    title: requiredString(form, "title", "Başlık"),
+    category: requiredEnum(form, "category", Object.values(ConceptCategory), "Kategori"),
+    definition: optionalString(form, "definition"),
+    whyItMatters: optionalString(form, "whyItMatters"),
+    whenToUse: optionalString(form, "whenToUse"),
+    whenNotToUse: optionalString(form, "whenNotToUse"),
+    requiredConditions: optionalString(form, "requiredConditions"),
+    commonMistakes: optionalString(form, "commonMistakes"),
   };
 
   const concept = id
@@ -39,8 +42,9 @@ export async function saveConcept(form: FormData): Promise<string> {
  * not admin -- every user keeps their own notes on the shared concept.
  */
 export async function saveMyNotes(conceptId: string, notes: string): Promise<void> {
+  assertId(conceptId);
   const userId = await requireUserId();
-  const userNotes = notes.trim() || null;
+  const userNotes = parseInput(text("Notlar"), notes) || null;
 
   await prisma.conceptProgress.upsert({
     where: { userId_conceptId: { userId, conceptId } },
@@ -51,8 +55,10 @@ export async function saveMyNotes(conceptId: string, notes: string): Promise<voi
   revalidatePath(`/knowledge/${conceptId}`);
 }
 
-export async function updateConfidence(conceptId: string, level: ConfidenceLevel): Promise<void> {
+export async function updateConfidence(conceptId: string, input: ConfidenceLevel): Promise<void> {
+  assertId(conceptId);
   const userId = await requireUserId();
+  const level = parseInput(z.enum(ConfidenceLevel), input);
 
   await prisma.conceptProgress.upsert({
     where: { userId_conceptId: { userId, conceptId } },
@@ -65,6 +71,7 @@ export async function updateConfidence(conceptId: string, level: ConfidenceLevel
 }
 
 export async function deleteConcept(conceptId: string): Promise<void> {
+  assertId(conceptId);
   await requireAdmin();
   // ConceptProgress rows cascade with the concept.
   await prisma.concept.delete({ where: { id: conceptId } });

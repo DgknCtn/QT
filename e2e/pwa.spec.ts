@@ -28,3 +28,10 @@ test("a news reminder is shown through the service worker, once", async ({ page,
   await page.waitForTimeout(1500);
   expect(await shown()).toHaveLength(1);
 });
+
+test("health answers without a session", async ({ playwright, baseURL }) => {
+  const visitor = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const answer = await visitor.get("/api/health");
+  expect([answer.status(), await answer.json()]).toEqual([200, { ok: true }]);
+  await visitor.dispose();
+});

@@ -1,79 +1,81 @@
 import { describe, it, expect } from "vitest";
-import { assertValidTrade } from "./trade";
+import { parseTrade } from "./trade";
 
-describe("assertValidTrade", () => {
+const check = (form: Record<string, unknown>) => parseTrade({ date: "2026-08-10", ...form }, []);
+
+describe("parseTrade", () => {
   it("accepts a well-formed LONG trade", () => {
     expect(() =>
-      assertValidTrade({ direction: "LONG", entryPrice: "20100", stopPrice: "20050", riskPercent: "1" })
+      check({ direction: "LONG", entryPrice: "20100", stopPrice: "20050", riskPercent: "1" })
     ).not.toThrow();
   });
 
   it("accepts a well-formed SHORT trade", () => {
     expect(() =>
-      assertValidTrade({ direction: "SHORT", entryPrice: "20100", stopPrice: "20150", riskPercent: "1" })
+      check({ direction: "SHORT", entryPrice: "20100", stopPrice: "20150", riskPercent: "1" })
     ).not.toThrow();
   });
 
   it("allows empty optional fields (NO_TRADE / draft rows)", () => {
-    expect(() => assertValidTrade({})).not.toThrow();
+    expect(() => check({})).not.toThrow();
     expect(() =>
-      assertValidTrade({ direction: "LONG", entryPrice: "", stopPrice: "", riskPercent: "" })
+      check({ direction: "LONG", entryPrice: "", stopPrice: "", riskPercent: "" })
     ).not.toThrow();
   });
 
   describe("stop placement", () => {
     it("rejects a LONG whose stop sits above entry", () => {
       expect(() =>
-        assertValidTrade({ direction: "LONG", entryPrice: "20100", stopPrice: "20150" })
+        check({ direction: "LONG", entryPrice: "20100", stopPrice: "20150" })
       ).toThrow(/LONG/);
     });
 
     it("rejects a SHORT whose stop sits below entry", () => {
       expect(() =>
-        assertValidTrade({ direction: "SHORT", entryPrice: "20100", stopPrice: "20050" })
+        check({ direction: "SHORT", entryPrice: "20100", stopPrice: "20050" })
       ).toThrow(/SHORT/);
     });
 
     it("skips the direction check when stop equals entry (breakeven)", () => {
       expect(() =>
-        assertValidTrade({ direction: "LONG", entryPrice: "20100", stopPrice: "20100" })
+        check({ direction: "LONG", entryPrice: "20100", stopPrice: "20100" })
       ).not.toThrow();
     });
 
     it("ignores stop placement when direction is unknown", () => {
-      expect(() => assertValidTrade({ entryPrice: "20100", stopPrice: "20150" })).not.toThrow();
+      expect(() => check({ entryPrice: "20100", stopPrice: "20150" })).not.toThrow();
     });
   });
 
   describe("positive-price rules", () => {
     it("rejects a non-positive entry price", () => {
-      expect(() => assertValidTrade({ entryPrice: "0" })).toThrow();
-      expect(() => assertValidTrade({ entryPrice: "-5" })).toThrow();
+      expect(() => check({ entryPrice: "0" })).toThrow();
+      expect(() => check({ entryPrice: "-5" })).toThrow();
     });
 
     it("rejects a non-positive stop price", () => {
-      expect(() => assertValidTrade({ stopPrice: "0" })).toThrow();
+      expect(() => check({ stopPrice: "0" })).toThrow();
     });
   });
 
   describe("risk percent bounds", () => {
     it("rejects negative risk", () => {
-      expect(() => assertValidTrade({ riskPercent: "-1" })).toThrow();
+      expect(() => check({ riskPercent: "-1" })).toThrow();
     });
 
     it("rejects risk above 100", () => {
-      expect(() => assertValidTrade({ riskPercent: "101" })).toThrow();
+      expect(() => check({ riskPercent: "101" })).toThrow();
     });
 
     it("accepts the 0 and 100 boundaries", () => {
-      expect(() => assertValidTrade({ riskPercent: "0" })).not.toThrow();
-      expect(() => assertValidTrade({ riskPercent: "100" })).not.toThrow();
+      expect(() => check({ riskPercent: "0" })).not.toThrow();
+      expect(() => check({ riskPercent: "100" })).not.toThrow();
     });
   });
 
   it("accepts numbers as well as form strings", () => {
     expect(() =>
-      assertValidTrade({ direction: "LONG", entryPrice: 20100, stopPrice: 20050 })
+      check({ direction: "LONG", entryPrice: 20100, stopPrice: 20050 })
     ).not.toThrow();
   });
 });
@@ -82,23 +84,46 @@ describe("sayısal doğrulama sıkılığı", () => {
   it("tamamen sayısal olmayan girdiyi reddeder", () => {
     // Eskiden parseFloat("abc") -> NaN -> null'a düşüyor ve "alan boş"
     // sayılıyordu: risk-kritik bir stop fiyatı sessizce kayboluyordu.
-    expect(() => assertValidTrade({ entryPrice: "abc" })).toThrow(/Geçersiz sayı/);
+    expect(() => check({ entryPrice: "abc" })).toThrow(/Geçersiz sayı/);
   });
 
   it("sayıyla başlayan çöp girdiyi reddeder", () => {
     // parseFloat("100abc") 100 döndürüyordu — kullanıcının yazdığından
     // farklı bir değeri sessizce kaydetmek en kötü sonuç.
-    expect(() => assertValidTrade({ entryPrice: "100abc" })).toThrow(/Geçersiz sayı/);
+    expect(() => check({ entryPrice: "100abc" })).toThrow(/Geçersiz sayı/);
   });
 
   it("boş opsiyonel alan hâlâ geçerli", () => {
-    expect(() => assertValidTrade({ entryPrice: "", stopPrice: undefined })).not.toThrow();
-    expect(() => assertValidTrade({})).not.toThrow();
+    expect(() => check({ entryPrice: "", stopPrice: undefined })).not.toThrow();
+    expect(() => check({})).not.toThrow();
   });
 
   it("geçerli sayı biçimlerini kabul eder", () => {
-    expect(() => assertValidTrade({ entryPrice: "20100.25" })).not.toThrow();
-    expect(() => assertValidTrade({ entryPrice: ".5" })).not.toThrow();
-    expect(() => assertValidTrade({ entryPrice: 20100 })).not.toThrow();
+    expect(() => check({ entryPrice: "20100.25" })).not.toThrow();
+    expect(() => check({ entryPrice: ".5" })).not.toThrow();
+    expect(() => check({ entryPrice: 20100 })).not.toThrow();
+  });
+});
+
+describe("what a trade form may write", () => {
+  it("fills in what an unfinished form leaves blank", () => {
+    expect(check({ entryPrice: "20100", planFollowed: "", notes: undefined }).columns).toMatchObject({
+      instrument: "UNKNOWN", session: "NY_AM", result: "NO_TRADE", entryPrice: 20100, planFollowed: null, notes: null,
+      date: new Date("2026-08-10"),
+    });
+  });
+
+  it.each([
+    [{ session: "MOON" }, "Seans geçersiz"],
+    [{ result: "BIG_WIN" }, "Sonuç geçersiz"],
+    [{ date: "yesterday" }, "Tarih geçersiz"],
+    [{ notes: "x".repeat(10_001) }, "Notlar en fazla"],
+    [{ pnlCurrency: "lots" }, "P&L ($) geçerli bir sayı"],
+  ])("refuses %o", (form, message) => {
+    expect(() => check(form)).toThrow(message);
+  });
+
+  it("refuses a screenshot of an unknown kind", () => {
+    expect(() => parseTrade({ date: "2026-08-10" }, [{ url: "u/1.png", type: "SELFIE" }])).toThrow("Görsel türü");
   });
 });

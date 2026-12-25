@@ -1,3 +1,5 @@
+import { reportError } from "@/lib/observability/report";
+
 /**
  * Bir sorgunun sonucunun ne kadar güvenilir olduğunu taşıyan sarmalayıcı.
  *
@@ -32,18 +34,20 @@ export function failed<T>(fallback: T): DataResult<T> {
 }
 
 /**
- * Bir sorguyu `DataResult` içine alır. Hata yutulmaz, işaretlenir.
+ * Bir sorguyu `DataResult` içine alır. Hata yutulmaz, kaydedilir ve işaretlenir.
  *
  * `fallback` yalnızca sayfanın çökmemesi içindir; arayüz `status`'a bakmadan
  * bu değeri gerçek veri gibi göstermemelidir.
  */
 export async function tracked<T>(
+  area: string,
   query: Promise<T>,
   fallback: T,
 ): Promise<DataResult<T>> {
   try {
     return ok(await query);
-  } catch {
+  } catch (e) {
+    await reportError(area, e);
     return failed(fallback);
   }
 }

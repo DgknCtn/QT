@@ -1,5 +1,9 @@
 "use server";
 
+import { reportError } from "@/lib/observability/report";
+import { z } from "zod";
+import { assertId, decimal, httpsLink, parseInput, text } from "@/lib/schemas/fields";
+import { failure, type ActionResult } from "@/lib/schemas/result";
 import { findSuperseded } from "@/lib/broker/supersede";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
@@ -134,7 +138,10 @@ export async function commitImport(
       data: { importedCount: count, skippedCount: incoming.length - count },
     });
     return { ok: true, imported: count, skipped: incoming.length - count, replaced: replacements.length };
-  }, { timeout: 20_000 });
+  }, { timeout: 20_000 }).catch(async (e) => {
+    await reportError("import", e);
+    throw e;
+  });
 
   if (result.ok) revalidateBrokerPages();
   return result;
@@ -142,6 +149,7 @@ export async function commitImport(
 
 /** Deletes one import and the positions that came with it, nothing else. */
 export async function undoImport(batchId: string): Promise<{ deleted: number }> {
+  assertId(batchId);
   const userId = await requireUserId();
   const [{ count }] = await prisma.$transaction([
     prisma.brokerTrade.deleteMany({ where: { userId, importBatchId: batchId } }),
@@ -159,26 +167,40 @@ export async function confirmNoTrades(): Promise<void> {
 }
 
 export async function deleteBrokerTrade(id: string): Promise<void> {
+  assertId(id);
   const userId = await requireUserId();
   await prisma.brokerTrade.deleteMany({ where: { id, userId } });
   revalidateBrokerPages();
 }
 
+const detailsSchema = z.object({
+  riskUsd: decimal("Risk ($)").refine((n) => n === null || n >= 0, "Risk ($) negatif olamaz."),
+  journalNote: text("Not"),
+  chartUrl: httpsLink("Grafik bağlantısı"),
+});
+
 export async function updateBrokerTradeDetails(
   id: string,
-  data: { riskUsd: number | null; journalNote: string | null; chartUrl: string | null }
-): Promise<void> {
+  input: { riskUsd: number | null; journalNote: string | null; chartUrl: string | null }
+): Promise<ActionResult> {
   const userId = await requireUserId();
+  let data;
+  try {
+    data = parseInput(detailsSchema, input);
+  } catch (e) {
+    return failure(e);
+  }
   await prisma.brokerTrade.updateMany({
     where: { id, userId },
     data: {
       riskUsd: data.riskUsd,
-      journalNote: data.journalNote,
-      chartUrl: data.chartUrl,
+      journalNote: data.journalNote || null,
+      chartUrl: data.chartUrl || null,
     },
   });
   revalidatePath("/trade-log");
   revalidatePath(`/trade-log/${id}`);
+  return { ok: true };
 }
 
 // ─── Journal eşleştirme ─────────────────────────────────────────────────────
@@ -190,6 +212,7 @@ export async function updateBrokerTradeDetails(
  * yoktu: plan ile gerçek sonuç birbirini hiç görmüyordu.
  */
 export async function getMatchCandidates(brokerTradeId: string): Promise<ScoredCandidate[]> {
+  assertId(brokerTradeId);
   const userId = await requireUserId();
 
   const broker = await prisma.brokerTrade.findFirst({
@@ -225,6 +248,8 @@ export async function linkBrokerTradeToJournal(
   brokerTradeId: string,
   tradeId: string | null,
 ): Promise<void> {
+  assertId(brokerTradeId);
+  if (tradeId !== null) assertId(tradeId);
   const userId = await requireUserId();
 
   await assertOwnsBrokerTrade(userId, brokerTradeId);

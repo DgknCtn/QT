@@ -1,5 +1,6 @@
 import { journalWhere } from "@/lib/journal/filters";
 import { createClient } from "@/lib/supabase/server";
+import { toCsv } from "@/lib/csv";
 import { prisma } from "@/lib/prisma";
 import { formatDay, formatEt } from "@/lib/time/format";
 
@@ -31,18 +32,6 @@ export async function GET(request: Request) {
     const mistakes  = t.tags.filter((tt) => tt.tag.category === "MISTAKE").map((tt) => tt.tag.name).join("; ");
     const positives = t.tags.filter((tt) => tt.tag.category === "POSITIVE").map((tt) => tt.tag.name).join("; ");
 
-    const esc = (v: unknown) => {
-      let s = v == null ? "" : String(v);
-      // CSV formula injection: Excel/Sheets `=`, `+`, `-`, `@` veya bir kontrol
-      // karakteriyle baslayan hucreyi FORMUL olarak calistirir. Journal notlari
-      // disaridan kopyalanabildigi icin bu icerik kullanicinin kendi verisi
-      // olmayabilir. Tek tirnak oneki hucreyi metne sabitler (OWASP).
-      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-      return s.includes(",") || s.includes('"') || s.includes("\n")
-        ? `"${s.replace(/"/g, '""')}"`
-        : s;
-    };
-
     return [
       formatDay(t.date, "yyyy-MM-dd"),
       t.instrument,
@@ -69,13 +58,12 @@ export async function GET(request: Request) {
       mistakes,
       positives,
       t.notes ?? "",
-    ].map(esc).join(",");
+    ];
   });
 
-  const csv = [headers.join(","), ...rows].join("\r\n");
   const filename = `trades_${formatEt(new Date(), "yyyy-MM-dd")}.csv`;
 
-  return new Response("\uFEFF" + csv, {
+  return new Response(toCsv(headers, rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${filename}"`,

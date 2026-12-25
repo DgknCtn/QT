@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import { optionalInt, optionalNumber, optionalString, requiredInt } from "@/lib/schemas/form";
@@ -27,6 +28,7 @@ export async function saveGoal(formData: FormData) {
 }
 
 export async function deleteGoal(id: string) {
+  assertId(id);
   const user = await ensureUser();
   await prisma.monthlyGoal.deleteMany({ where: { id, userId: user.id } });
   revalidatePath("/goals");

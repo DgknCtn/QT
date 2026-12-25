@@ -9,8 +9,7 @@ import { useMediaQuery, useStoredValue, writeStoredValue } from "@/lib/use-store
 import { Settings, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getNavGroups } from "@/lib/nav";
-import { clearAllPrepDrafts } from "@/lib/use-prep-draft";
-import { clearAppCaches } from "@/lib/offline-cache";
+import { forgetDevice } from "@/lib/forget-device";
 
 /** The labelled menu, as a column on wide screens and as a drawer on phones. */
 export function AppSidebar({ isAdmin, mobileOpen, onMobileOpenChange }: {
@@ -68,11 +67,7 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
   async function handleLogout() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    // Oturum kapaninca kullaniciya ait yerel iz de kalmamali: localStorage ve
-    // service worker cache'i oturumdan bagimsiz yasar. Ortak bir cihazda bir
-    // sonraki kisi bunlari gorebiliyordu.
-    clearAllPrepDrafts();
-    await clearAppCaches();
+    await forgetDevice();
     router.push("/login");
   }
 

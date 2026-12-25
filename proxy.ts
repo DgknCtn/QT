@@ -9,7 +9,7 @@ const SIGNED_OUT_PAGES = ["/login", "/signup", "/forgot-password"];
  * must render with no session, and an emailed link has to reach the callback
  * even when this browser is already signed in.
  */
-const OPEN_PATHS = ["/offline", "/auth/callback"];
+const OPEN_PATHS = ["/offline", "/privacy", "/auth/callback", "/api/health"];
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });

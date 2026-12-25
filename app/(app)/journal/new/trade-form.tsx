@@ -125,17 +125,22 @@ export function TradeForm({
         const url = await uploadScreenshot(sc.file, userId);
         uploadedUrls.push({ url, type: sc.type });
       }
+      const result = tradeId ? await updateTrade(tradeId, form, uploadedUrls) : await saveTrade(form, uploadedUrls);
+      if (!result.ok) {
+        setError(result.error);
+        toast.error(result.error);
+        return;
+      }
       if (tradeId) {
-        await updateTrade(tradeId, form, uploadedUrls);
         toast.success("İşlem güncellendi");
         router.push(`/journal/${tradeId}`);
       } else {
-        await saveTrade(form, uploadedUrls);
         toast.success("İşlem kaydedildi");
         router.push("/journal");
       }
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Kaydedilemedi";
+      const message = "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.";
+      console.error("save trade failed", e);
       setError(message);
       toast.error(message);
     } finally {

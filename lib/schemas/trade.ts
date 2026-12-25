@@ -1,4 +1,8 @@
+import {
+  Direction, EntryModel, GoStatusAtEntry, MarketGroup, PlanFollowed, ScreenshotType, Session, SetupType, TradeResult, Triad,
+} from "@prisma/client";
 import { z } from "zod";
+import { choice, decimal, line, parseInput, text, withDefault } from "./fields";
 import { parseNumberInput, stopSideError } from "@/lib/risk/plan-geometry";
 
 /** Validates the risk-critical numeric integrity of a trade form.
@@ -41,11 +45,51 @@ const tradeIntegritySchema = z
     }
   });
 
-/** Throws an Error with a readable message if the trade form fails integrity checks. */
-export function assertValidTrade(form: Record<string, unknown>): void {
-  const result = tradeIntegritySchema.safeParse(form);
-  if (!result.success) {
-    const first = result.error.issues[0];
-    throw new Error(first?.message ?? "Trade doğrulaması başarısız");
-  }
+const tradeFields = z.object({
+  date: withDefault("", z.string().regex(/^\d{4}-\d{2}-\d{2}/, "Tarih geçersiz.")).transform((v) => new Date(v))
+    .refine((d) => !Number.isNaN(d.getTime()), "Tarih geçersiz."),
+  instrument: line("Enstrüman"),
+  marketGroup: choice(MarketGroup, "Market"),
+  triad: choice(Triad, "Triad"),
+  session: choice(Session, "Seans"),
+  direction: choice(Direction, "Yön"),
+  setupType: choice(SetupType, "Setup türü"),
+  entryModel: choice(EntryModel, "Giriş modeli"),
+  entryPrice: decimal("Giriş"), stopPrice: decimal("Stop"), tp1: decimal("TP1"), tp2: decimal("TP2"), tp3: decimal("TP3"),
+  riskPercent: decimal("Risk %"), rResult: decimal("R sonucu"), pnlPoints: decimal("P&L (puan)"), pnlCurrency: decimal("P&L ($)"),
+  result: choice(TradeResult, "Sonuç"),
+  planFollowed: choice(PlanFollowed, "Plana uyum"),
+  goStatusAtEntry: choice(GoStatusAtEntry, "GO durumu"),
+  notes: text("Notlar"),
+  dailyPrepId: line("Bağlı hazırlık", 64),
+  mistakeTags: withDefault([], z.array(line("Etiket", 60)).max(50)),
+  positiveTags: withDefault([], z.array(line("Etiket", 60)).max(50)),
+});
+
+const screenshotList = z.array(z.object({ url: z.string().max(2000), type: z.enum(ScreenshotType, "Görsel türü geçersiz.") })).max(20, "En fazla 20 görsel eklenebilir.");
+
+/** Everything a trade form may write, checked. Throws `FormValidationError` with a readable message. */
+export function parseTrade(form: unknown, screenshots: unknown) {
+  parseInput(tradeIntegritySchema, form);
+  const { dailyPrepId, mistakeTags, positiveTags, ...f } = parseInput(tradeFields, form);
+  return {
+    dailyPrepId: dailyPrepId || null,
+    mistakeTags,
+    positiveTags,
+    screenshots: parseInput(screenshotList, screenshots),
+    columns: {
+      ...f,
+      instrument: f.instrument || "UNKNOWN",
+      marketGroup: f.marketGroup || MarketGroup.INDICES,
+      triad: f.triad || Triad.NQ_ES_YM,
+      session: f.session || Session.NY_AM,
+      direction: f.direction || Direction.LONG,
+      setupType: f.setupType || SetupType.CUSTOM,
+      entryModel: f.entryModel || EntryModel.NO_ENTRY,
+      result: f.result || TradeResult.NO_TRADE,
+      planFollowed: f.planFollowed || null,
+      goStatusAtEntry: f.goStatusAtEntry || null,
+      notes: f.notes || null,
+    },
+  };
 }

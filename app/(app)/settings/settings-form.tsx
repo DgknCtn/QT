@@ -1,28 +1,19 @@
 "use client";
 
+import { TIME_ZONES } from "@/lib/time/zones";
 import { SESSION_LABELS } from "@/lib/labels";
 import { useActionState } from "react";
 import { saveSettings } from "./actions";
-
-const TIMEZONES = [
-  "America/New_York",
-  "America/Chicago",
-  "America/Los_Angeles",
-  "Europe/London",
-  "Europe/Istanbul",
-  "Asia/Tokyo",
-  "Asia/Singapore",
-  "UTC",
-];
 
 type Props = {
   initialName: string;
   initialEmail: string;
   initialTimezone: string;
+  initialSessions: string[];
   initialMaxRisk: number;
 };
 
-export function SettingsForm({ initialName, initialEmail, initialTimezone, initialMaxRisk }: Props) {
+export function SettingsForm({ initialName, initialEmail, initialTimezone, initialSessions, initialMaxRisk }: Props) {
   const [state, formAction, pending] = useActionState(saveSettings, { error: "", success: false });
 
   return (
@@ -53,7 +44,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
       <Section title="İşlem tercihleri">
         <Field label="Saat dilimi">
           <select name="timezone" defaultValue={initialTimezone} className="field-input">
-            {TIMEZONES.map((tz) => (
+            {TIME_ZONES.map((tz) => (
               <option key={tz} value={tz}>{tz}</option>
             ))}
           </select>
@@ -73,8 +64,8 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
               name="maxRiskPerTrade"
               defaultValue={initialMaxRisk}
               type="number" inputMode="decimal"
-              step="0.25"
-              min="0.1"
+              step="any"
+              min="0"
               max="10"
               className="field-input"
             />
@@ -99,7 +90,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
                 type="checkbox"
                 name="sessions"
                 value={s}
-                defaultChecked={s === "NY_AM"}
+                defaultChecked={initialSessions.includes(s)}
                 className="w-3.5 h-3.5 rounded accent-blue-500"
               />
               <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{label}</span>

@@ -1,8 +1,14 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { ensureUser, getSessionUser, requireUserId } from "@/lib/auth";
+import { deleteUserCompletely } from "@/lib/account/delete";
+import { reportError } from "@/lib/observability/report";
+import type { ActionResult } from "@/lib/schemas/result";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { preferencesSchema } from "@/lib/preferences";
+import { parseInput } from "@/lib/schemas/fields";
 import { FormValidationError, requiredNumber, requiredInt } from "@/lib/schemas/form";
 import { revalidatePath } from "next/cache";
 
@@ -10,28 +16,21 @@ type State = { error: string; success: boolean };
 
 export async function saveSettings(_prev: State, formData: FormData): Promise<State> {
   try {
-    const userId = await requireUserId();
-    const supabase = await createClient();
+    const { id: userId } = await ensureUser();
 
-    // İşlem başına risk %'si `User` tablosuna yazılıyor, metadata'ya değil:
-    // sunucu tarafındaki risk hesaplayıcı bunu okuyabilmek zorunda.
-    // Metadata'ya yazıldığı sürece hiçbir sorgu göremiyordu, yani ayar
-    // kaydediliyor ama hiçbir şeyi etkilemiyordu.
     const maxRiskPerTrade = requiredNumber(formData, "maxRiskPerTrade", "İşlem başına risk");
     if (maxRiskPerTrade <= 0 || maxRiskPerTrade > 10) {
       throw new FormValidationError("İşlem başına risk 0 ile 10 arasında olmalı.");
     }
 
-    const { error } = await supabase.auth.updateUser({
-      data: {
-        name: formData.get("name"),
-        timezone: formData.get("timezone"),
-        preferredSessions: formData.getAll("sessions"),
-      },
+    const preferences = parseInput(preferencesSchema, {
+      name: formData.get("name"),
+      timezone: formData.get("timezone"),
+      preferredSessions: formData.getAll("sessions"),
     });
-    if (error) return { error: error.message, success: false };
 
-    await prisma.user.update({ where: { id: userId }, data: { maxRiskPerTrade } });
+    await prisma.user.update({ where: { id: userId }, data: { ...preferences, maxRiskPerTrade } });
+    revalidatePath("/dashboard");
 
     revalidatePath("/settings");
     revalidatePath("/risk-calculator");
@@ -44,10 +43,6 @@ export async function saveSettings(_prev: State, formData: FormData): Promise<St
 
 /**
  * Risk Guard limitleri.
- *
- * Sayfadaki diğer tercihler Supabase `user_metadata`'da duruyor ve hiçbir
- * sunucu sorgusu onları göremiyor. Bu ikisi `User` tablosuna yazılıyor,
- * çünkü dashboard her yüklemede sunucu tarafında okumak zorunda.
  */
 export async function saveRiskLimits(_prev: State, formData: FormData): Promise<State> {
   try {
@@ -72,5 +67,24 @@ export async function saveRiskLimits(_prev: State, formData: FormData): Promise<
   } catch (e) {
     if (e instanceof FormValidationError) return { error: e.message, success: false };
     return { error: "Limitler kaydedilemedi.", success: false };
+  }
+}
+
+/** Asks for the password again: a session left open on a shared device must not be enough. */
+export async function deleteMyAccount(password: string): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (typeof password !== "string" || !password || !user.email) return { ok: false, error: "Şifreni yaz." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email: user.email, password });
+  if (error || data.user?.id !== user.id) {
+    return { ok: false, error: error && error.code !== "invalid_credentials" ? "Şifre şu an doğrulanamadı. Biraz sonra tekrar dene." : "Şifre yanlış." };
+  }
+  try {
+    await deleteUserCompletely(getAdminClient(), user.id);
+    return { ok: true };
+  } catch (e) {
+    await reportError("account.delete", e);
+    return { ok: false, error: "Hesap tamamen silinemedi. Tekrar dene." };
   }
 }

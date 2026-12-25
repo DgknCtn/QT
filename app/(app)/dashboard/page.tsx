@@ -25,7 +25,8 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const now = new Date();
-  const zone: string = user?.user_metadata?.timezone ?? MARKET_TIME_ZONE;
+  const profile = user && await prisma.user.findUnique({ where: { id: user.id }, select: { name: true, timezone: true } }).catch(() => null);
+  const zone = profile?.timezone ?? MARKET_TIME_ZONE;
   const greeting = getGreeting(zonedParts(now, zone).h);
 
   // Gun siniri piyasa gunune (ET) gore. `startOfDay` sunucunun saat dilimini
@@ -76,7 +77,7 @@ export default async function DashboardPage() {
       {guard && <RiskGuardPanel {...guard} />}
 
       {/* Header */}
-      <PageHeader title={<>{greeting}, {user?.user_metadata?.name || user?.email?.split("@")[0] || "Trader"}</>} sub={formatInZone(now, zone, "d MMMM yyyy, EEEE")} />
+      <PageHeader title={<>{greeting}, {profile?.name || user?.email?.split("@")[0] || "Trader"}</>} sub={formatInZone(now, zone, "d MMMM yyyy, EEEE")} />
 
       {/* High-risk news banner */}
       {highRiskEvents.length > 0 && (

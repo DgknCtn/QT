@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { loadBrokerAccounts, loadFundedAccounts } from "@/lib/funded/load-accounts";
 import { dayColumnKey } from "@/lib/time/format";
 import { MARKET_TIME_ZONE, startOfZonedDay, tradingDayKey } from "@/lib/time/trading-day";
@@ -24,6 +25,7 @@ const DRAWDOWN_MODES = ["STATIC", "TRAILING", "EOD"] as const satisfies readonly
 const DAILY_LOSS_BASES = ["DAY_START", "DAY_HIGH"] as const satisfies readonly DailyLossBase[];
 
 export async function saveAccount(accountId: string | null, form: FormData) {
+  if (accountId !== null) assertId(accountId);
   const user = await ensureUser();
 
   const existing = accountId
@@ -78,6 +80,7 @@ export async function saveAccount(accountId: string | null, form: FormData) {
 }
 
 export async function deleteAccount(accountId: string) {
+  assertId(accountId);
   const user = await getSessionUser();
   await prisma.fundedAccount.delete({ where: { id: accountId, userId: user.id } });
   revalidatePath("/accounts");
@@ -85,6 +88,7 @@ export async function deleteAccount(accountId: string) {
 
 /** Moves on only when the rules say the phase is passed, whatever the page showed. */
 export async function advancePhase(accountId: string) {
+  assertId(accountId);
   const user = await getSessionUser();
   const [account] = await loadFundedAccounts(user.id, accountId);
   if (!account) throw new Error("Account not found");
@@ -108,6 +112,7 @@ export async function advancePhase(accountId: string) {
 }
 
 export async function logEquity(accountId: string, form: FormData) {
+  assertId(accountId);
   const user = await getSessionUser();
 
   const account = await prisma.fundedAccount.findFirst({ where: { id: accountId, userId: user.id } });

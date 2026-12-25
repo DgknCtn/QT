@@ -1,5 +1,8 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
+import { parsePrep, prepColumns } from "@/lib/schemas/prep";
+import { failure } from "@/lib/schemas/result";
 import { prisma } from "@/lib/prisma";
 import { ensureUser, requireUserId } from "@/lib/auth";
 import { economicEventScope } from "@/lib/economic-events";
@@ -150,25 +153,6 @@ export async function getTrueOpenLevels(): Promise<Record<string, TrueOpenLevel[
   return byInstrument;
 }
 
-/**
- * Adım 4'teki "Disabled" seçeneği QuarterCycle enum'unda yok; `e()` körlemesine
- * cast ettiği için doğrudan Prisma'ya giderse kayıt runtime'da patlıyordu.
- */
-function quarterOrNull(v: string | undefined) {
-  const trimmed = v?.trim();
-  if (!trimmed || trimmed === "DISABLED") return null;
-  return e<"Q1" | "Q2" | "Q3" | "Q4">(trimmed) ?? null;
-}
-
-function parsePriceOrNull(v: string | undefined): number | null {
-  const n = Number(v?.trim());
-  return v?.trim() && Number.isFinite(n) ? n : null;
-}
-
-function e<T>(v: string | undefined): T | undefined {
-  return v && v.trim() !== "" ? (v as unknown as T) : undefined;
-}
-
 function computeCompletionScore(data: PrepFormData): number {
   let score = 0;
   if (data.triad && data.primaryInstrument && data.session) score += 10;
@@ -184,11 +168,19 @@ function computeCompletionScore(data: PrepFormData): number {
 }
 
 /** `blocks` says why the server refused the decision; nothing was saved then. */
-export type SavePrepResult = { ok: true } | { ok: false; blocks: string[] };
+export type SavePrepResult = { ok: true } | { ok: false; blocks: string[]; error?: string };
 
-export async function updateDailyPrep(prepId: string, data: PrepFormData): Promise<SavePrepResult> {
+export async function updateDailyPrep(prepId: string, input: PrepFormData): Promise<SavePrepResult> {
+  assertId(prepId);
   // Derive userId from the authenticated session, not a client-supplied argument.
   const userId = await requireUserId();
+
+  let data;
+  try {
+    data = parsePrep(input);
+  } catch (e) {
+    return { ...failure(e), blocks: [] };
+  }
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
@@ -208,38 +200,8 @@ export async function updateDailyPrep(prepId: string, data: PrepFormData): Promi
   await prisma.dailyPrep.updateMany({
     where: { id: prepId, userId },
     data: {
-      session: e(data.session) ?? "NY_AM",
-      marketGroup: e(data.marketGroup) ?? "INDICES",
-      triad: e(data.triad) ?? "NQ_ES_YM",
-      primaryInstrument: data.primaryInstrument || "NQ",
-      secondaryInstruments: data.secondaryInstruments,
-      htfBias: e(data.htfBias) ?? "WAIT",
-      htfBiasConfidence: e(data.htfBiasConfidence) ?? "MEDIUM",
-      htfInvalidation: data.htfInvalidation || null,
-      htfBiasExplanation: data.htfBiasExplanation || null,
-      weeklyPo3State: e(data.weeklyPo3State) ?? "UNKNOWN",
-      dailyPo3State: e(data.dailyPo3State) ?? "UNKNOWN",
-      mmxmStage: e(data.mmxmStage) ?? "UNKNOWN",
-      mainLiquidityTarget: e(data.mainLiquidityTarget) ?? null,
-      customLiqTarget: data.customLiqTarget || null,
-      activeCycleWeekly: e(data.activeCycleWeekly) ?? null,
-      activeCycleDaily: e(data.activeCycleDaily) ?? null,
-      active90mCycle: e(data.active90mCycle) ?? null,
-      activeMicroCycle: quarterOrNull(data.activeMicroCycle),
-      q1Quality: e(data.q1Quality) ?? null,
-      expectedBehavior: e(data.expectedBehavior) ?? null,
-      trueOpenSummary: data.trueOpens as object,
-      dfrSummary: data.dfr as object,
-      ssmtSummary: data.ssmt as object,
-      confirmationSummary: data.confirmation as object,
-      newsSummary: { events: data.newsEvents } as object,
-      entrySummary: data.entry as object,
-      currentPrice: parsePriceOrNull(data.currentPrice),
-      goNoGoStatus: e(data.goNoGoStatus) ?? null,
-      goNoGoReason: data.goNoGoReason || null,
+      ...prepColumns(data),
       completionScore,
-      isDraft: !data.goNoGoStatus,
-      notes: data.notes || null,
     },
   });
 
@@ -249,8 +211,15 @@ export async function updateDailyPrep(prepId: string, data: PrepFormData): Promi
   return { ok: true };
 }
 
-export async function saveDailyPrep(data: PrepFormData): Promise<SavePrepResult> {
+export async function saveDailyPrep(input: PrepFormData): Promise<SavePrepResult> {
   const { id: userId } = await ensureUser();
+
+  let data;
+  try {
+    data = parsePrep(input);
+  } catch (e) {
+    return { ...failure(e), blocks: [] };
+  }
 
   // Karar kurallari sunucuda yeniden calisiyor. Istemcideki kilit yalnizca
   // arayuz kolayligidir: kullanici GO secip geri donup stop'u silerse secim
@@ -266,38 +235,8 @@ export async function saveDailyPrep(data: PrepFormData): Promise<SavePrepResult>
     data: {
       userId,
       date: tradingDateColumn(new Date()),
-      session: e(data.session) ?? "NY_AM",
-      marketGroup: e(data.marketGroup) ?? "INDICES",
-      triad: e(data.triad) ?? "NQ_ES_YM",
-      primaryInstrument: data.primaryInstrument || "NQ",
-      secondaryInstruments: data.secondaryInstruments,
-      htfBias: e(data.htfBias) ?? "WAIT",
-      htfBiasConfidence: e(data.htfBiasConfidence) ?? "MEDIUM",
-      htfInvalidation: data.htfInvalidation || null,
-      htfBiasExplanation: data.htfBiasExplanation || null,
-      weeklyPo3State: e(data.weeklyPo3State) ?? "UNKNOWN",
-      dailyPo3State: e(data.dailyPo3State) ?? "UNKNOWN",
-      mmxmStage: e(data.mmxmStage) ?? "UNKNOWN",
-      mainLiquidityTarget: e(data.mainLiquidityTarget) ?? null,
-      customLiqTarget: data.customLiqTarget || null,
-      activeCycleWeekly: e(data.activeCycleWeekly) ?? null,
-      activeCycleDaily: e(data.activeCycleDaily) ?? null,
-      active90mCycle: e(data.active90mCycle) ?? null,
-      activeMicroCycle: quarterOrNull(data.activeMicroCycle),
-      q1Quality: e(data.q1Quality) ?? null,
-      expectedBehavior: e(data.expectedBehavior) ?? null,
-      trueOpenSummary: data.trueOpens as object,
-      dfrSummary: data.dfr as object,
-      ssmtSummary: data.ssmt as object,
-      confirmationSummary: data.confirmation as object,
-      newsSummary: { events: data.newsEvents } as object,
-      entrySummary: data.entry as object,
-      currentPrice: parsePriceOrNull(data.currentPrice),
-      goNoGoStatus: e(data.goNoGoStatus) ?? null,
-      goNoGoReason: data.goNoGoReason || null,
+      ...prepColumns(data),
       completionScore,
-      isDraft: !data.goNoGoStatus,
-      notes: data.notes || null,
     },
   });
 

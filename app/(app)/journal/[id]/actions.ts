@@ -1,44 +1,47 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { replaceTradeTags } from "@/lib/journal/trade-tags";
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { assertOwnScreenshotPaths } from "@/lib/storage/screenshots";
 import { revalidatePath } from "next/cache";
-import { assertValidTrade } from "@/lib/schemas/trade";
+import { parseTrade } from "@/lib/schemas/trade";
+import { failure, type ActionResult } from "@/lib/schemas/result";
 import { computeProcessScore } from "@/lib/journal/process-score";
 import { assertOwnsDailyPrep } from "@/lib/auth/assert-owns";
 
 export async function deleteTrade(id: string) {
+  assertId(id);
   const userId = await requireUserId();
 
   await prisma.trade.deleteMany({ where: { id, userId } });
   revalidatePath("/journal");
 }
 
-function e<T>(v: string | undefined): T | undefined {
-  return v && v.trim() !== "" ? (v as unknown as T) : undefined;
-}
-
-
 export async function updateTrade(
   tradeId: string,
   form: Record<string, unknown>,
   newScreenshots: { url: string; type: string }[]
-): Promise<void> {
+): Promise<ActionResult> {
   const userId = await requireUserId();
 
   const existing = await prisma.trade.findFirst({ where: { id: tradeId, userId } });
   if (!existing) throw new Error("Trade not found");
 
-  assertValidTrade(form);
-  const screenshotPaths = assertOwnScreenshotPaths(newScreenshots.map((s) => s.url), userId);
+  let parsed;
+  try {
+    parsed = parseTrade(form, newScreenshots);
+  } catch (e) {
+    return failure(e);
+  }
+  const { mistakeTags, positiveTags, screenshots } = parsed;
+  const screenshotPaths = assertOwnScreenshotPaths(screenshots.map((s) => s.url), userId);
 
   // Bagli prep'in bu kullaniciya ait oldugu, iliski kurulmadan once dogrulanir.
-  const ownedPrepId = await assertOwnsDailyPrep(userId, form.dailyPrepId as string | undefined);
+  // Trade'in kendi userId filtresi bu iliskiyi korumuyor.
+  const ownedPrepId = await assertOwnsDailyPrep(userId, parsed.dailyPrepId);
 
-  const mistakeTags = (form.mistakeTags as string[]) ?? [];
-  const positiveTags = (form.positiveTags as string[]) ?? [];
   const { score, grade } = computeProcessScore(form, mistakeTags);
 
   // One transaction: a failure halfway must not leave the trade without its tags.
@@ -46,30 +49,10 @@ export async function updateTrade(
     await tx.trade.update({
       where: { id: tradeId, userId },
       data: {
-        date: new Date(form.date as string),
-        instrument: (form.instrument as string) || "UNKNOWN",
-        marketGroup: e(form.marketGroup as string) ?? "INDICES",
-        triad: e(form.triad as string) ?? "NQ_ES_YM",
-        session: e(form.session as string) ?? "NY_AM",
-        direction: e(form.direction as string) ?? "LONG",
-        setupType: e(form.setupType as string) ?? "CUSTOM",
-        entryModel: e(form.entryModel as string) ?? "NO_ENTRY",
-        entryPrice: form.entryPrice ? parseFloat(form.entryPrice as string) : null,
-        stopPrice: form.stopPrice ? parseFloat(form.stopPrice as string) : null,
-        tp1: form.tp1 ? parseFloat(form.tp1 as string) : null,
-        tp2: form.tp2 ? parseFloat(form.tp2 as string) : null,
-        tp3: form.tp3 ? parseFloat(form.tp3 as string) : null,
-        riskPercent: form.riskPercent ? parseFloat(form.riskPercent as string) : null,
-        rResult: form.rResult ? parseFloat(form.rResult as string) : null,
-        pnlPoints: form.pnlPoints ? parseFloat(form.pnlPoints as string) : null,
-        pnlCurrency: form.pnlCurrency ? parseFloat(form.pnlCurrency as string) : null,
-        result: e(form.result as string) ?? "NO_TRADE",
+        ...parsed.columns,
         processScore: score,
         processGrade: grade as "A_PLUS" | "B" | "C" | "RULE_BREAK" | "UNREVIEWED",
-        planFollowed: e(form.planFollowed as string) ?? null,
-        goStatusAtEntry: e(form.goStatusAtEntry as string) ?? null,
         dailyPrepId: ownedPrepId,
-        notes: (form.notes as string) || null,
       },
     });
 
@@ -77,11 +60,11 @@ export async function updateTrade(
 
     // Append new screenshots
     await tx.screenshot.createMany({
-      data: newScreenshots.map(({ type }, i) => ({
+      data: screenshots.map(({ type }, i) => ({
         userId,
         tradeId,
         fileUrl: screenshotPaths[i],
-        screenshotType: type as "HTF_CONTEXT" | "ENTRY" | "EXIT" | "MISSED_SETUP" | "REVIEW",
+        screenshotType: type,
       })),
     });
   });
@@ -90,4 +73,5 @@ export async function updateTrade(
   revalidatePath("/journal");
   revalidatePath("/dashboard");
   revalidatePath("/analytics");
+  return { ok: true };
 }

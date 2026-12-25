@@ -7,6 +7,8 @@ export const AUTH_PORT = 3198;
 const DB_PORT = 3197;
 
 export const USER = { id: "00000000-0000-4000-8000-000000000001", email: "e2e@example.com" };
+/** Only the local stand-in for Supabase knows it. */
+export const PASSWORD = "e2e-password";
 
 const localDb = `postgresql://postgres:postgres@127.0.0.1:${DB_PORT}/postgres?sslmode=disable&pgbouncer=true&connection_limit=1`;
 /** CI brings its own Postgres; elsewhere the server starts one in memory. */
