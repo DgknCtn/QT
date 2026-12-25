@@ -12,6 +12,7 @@ test("one list holds every exchange and can be narrowed to one", async ({ page }
   await page.goto("/trade-log");
   await expect(page.getByRole("heading", { level: 1, name: "İşlemler" })).toBeVisible();
   const rows = page.locator('main a[href^="/trade-log/"]');
+  await expect(rows.first()).toBeVisible();
   const all = await rows.count();
   await page.getByRole("link", { name: /^OKX/ }).first().click();
   await expect(page).toHaveURL(/source=OKX/);
