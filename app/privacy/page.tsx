@@ -17,6 +17,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
       "Veritabanı, dosyalar ve giriş Supabase'de, site Vercel'de çalışır.",
       "Diğer kullanıcılar kayıtlarını göremez. Siteyi işleten kişi teknik olarak veritabanına erişebilir.",
       "Ekran görüntüleri herkese açık değildir; yalnızca sana, kısa süreli bağlantılarla gösterilir.",
+      "Mentorship'e katılırsan mentorun e-postanı, adını ve hangi dersleri bitirdiğini görür; işlemlerini görmez.",
       "Hata kayıtlarında tutarlar ve notlar gizlenir.",
       "Verin satılmaz, reklam için kullanılmaz. Takvim sayfasındaki TradingView aracı ile ders videoları (YouTube, Vimeo) açıldığında o siteler kendi çerezlerini kullanabilir.",
     ],

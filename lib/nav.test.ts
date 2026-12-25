@@ -54,8 +54,9 @@ describe("getNavGroups", () => {
     expect(getNavGroups().map((g) => [g.label, ...g.items.map((i) => i.label)])).toEqual([
       ["Bugün", "Dashboard", "Hazırlık", "Takvim"],
       ["İşlemler", "İşlemler", "Journal"],
-      ["Analiz", "Analytics", "Haftalık", "Hesaplar"],
+      ["Analiz", "Analytics", "Hesaplar"],
       ["Araçlar", "Risk", "Eğitim"],
+      ["Diğer", "Mentorship"],
     ]);
   });
 
@@ -65,7 +66,7 @@ describe("getNavGroups", () => {
 
   it("excludes deliberately hidden routes from the sidebar", () => {
     const visible = getNavGroups().flatMap((g) => g.items.map((i) => i.href));
-    for (const hidden of ["/mentorship", "/levels", "/setups", "/playbook", "/knowledge", "/goals", "/notion"]) {
+    for (const hidden of ["/weekly-review", "/levels", "/setups", "/playbook", "/knowledge", "/goals", "/notion"]) {
       expect(visible).not.toContain(hidden);
     }
   });
