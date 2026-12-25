@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUserId } from "@/lib/auth";
@@ -76,6 +77,7 @@ export async function confirmReview(input: ReviewInput): Promise<ReviewResult> {
 
 /** Ties the positions to an entry the user had already written by hand. */
 export async function linkReview(positionIds: string[], tradeId: string): Promise<ReviewResult> {
+  assertId(tradeId);
   const userId = await requireUserId();
   const ids = idsSchema.safeParse(positionIds);
   if (!ids.success) return { ok: false, error: STALE };

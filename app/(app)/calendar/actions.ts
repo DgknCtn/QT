@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { MARKET_TIME_ZONE } from "@/lib/time/trading-day";
 import { zonedInputToUtc } from "@/lib/time/format";
 import { prisma } from "@/lib/prisma";
@@ -73,6 +74,7 @@ export async function saveEvent(form: FormData): Promise<void> {
 }
 
 export async function deleteEvent(eventId: string): Promise<void> {
+  assertId(eventId);
   const user = await ensureUser();
   await prisma.economicEvent.deleteMany({ where: { id: eventId, ...writableScope(user) } });
   revalidatePath("/calendar");

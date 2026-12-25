@@ -47,6 +47,7 @@ export function TradeDetailForm({
   const [note, setNote] = useState(journalNote ?? "");
   const [link, setLink] = useState(chartUrl ?? "");
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   const riskNum = risk ? parseFloat(risk) : null;
   const r = riskNum && riskNum > 0 ? netPnl / riskNum : null;
@@ -54,12 +55,13 @@ export function TradeDetailForm({
   function handleSave() {
     setSaved(false);
     startTransition(async () => {
-      await updateBrokerTradeDetails(tradeId, {
+      const result = await updateBrokerTradeDetails(tradeId, {
         riskUsd: riskNum,
         journalNote: note || null,
         chartUrl: link || null,
       });
-      setSaved(true);
+      setError(result.ok ? "" : result.error);
+      setSaved(result.ok);
     });
   }
 
@@ -126,6 +128,7 @@ export function TradeDetailForm({
           {pending && <Loader2 size={14} className="animate-spin" />}
           Kaydet
         </button>
+        {error && !pending && <span role="alert" className="text-xs text-danger">{error}</span>}
         {saved && !pending && (
           <span className="text-xs" style={{ color: "var(--color-success)" }}>Kaydedildi ✓</span>
         )}

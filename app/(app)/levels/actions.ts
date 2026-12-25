@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { revalidatePath } from "next/cache";
 import { ensureUser, getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +19,7 @@ const LEVEL_TYPES = [
 ] as const satisfies readonly LevelType[];
 
 export async function saveLevel(levelId: string | null, form: FormData) {
+  if (levelId !== null) assertId(levelId);
   const user = await ensureUser();
 
   const data = {
@@ -42,12 +44,14 @@ export async function saveLevel(levelId: string | null, form: FormData) {
 }
 
 export async function deleteLevel(levelId: string) {
+  assertId(levelId);
   const user = await getSessionUser();
   await prisma.level.delete({ where: { id: levelId, userId: user.id } });
   revalidatePath("/levels");
 }
 
 export async function toggleLevelStatus(levelId: string, current: LevelStatus) {
+  assertId(levelId);
   const user = await getSessionUser();
 
   const next: LevelStatus = current === "ACTIVE" ? "INACTIVE" : "ACTIVE";

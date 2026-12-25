@@ -1,5 +1,8 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
+import { ResourceType } from "@prisma/client";
+import { optionalString, optionalUrl, requiredEnum, requiredString, requiredUrl } from "@/lib/schemas/form";
 import { prisma } from "@/lib/prisma";
 import { ensureUser, requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -18,6 +21,7 @@ export async function requestMenteeAccess() {
 }
 
 export async function approveMentee(userId: string) {
+  assertId(userId);
   await requireAdmin();
   await prisma.menteeProfile.update({
     where:  { userId },
@@ -27,6 +31,7 @@ export async function approveMentee(userId: string) {
 }
 
 export async function rejectMentee(userId: string) {
+  assertId(userId);
   await requireAdmin();
   await prisma.menteeProfile.update({
     where: { userId },
@@ -39,9 +44,9 @@ export async function rejectMentee(userId: string) {
 
 export async function saveCourse(formData: FormData) {
   await requireAdmin();
-  const id          = formData.get("id") as string | null;
-  const title       = formData.get("title") as string;
-  const description = (formData.get("description") as string) || null;
+  const id          = optionalString(formData, "id");
+  const title       = requiredString(formData, "title", "Başlık");
+  const description = optionalString(formData, "description");
   const isPublished = formData.get("isPublished") === "true";
 
   if (id) {
@@ -55,6 +60,7 @@ export async function saveCourse(formData: FormData) {
 }
 
 export async function deleteCourse(id: string) {
+  assertId(id);
   await requireAdmin();
   await prisma.course.delete({ where: { id } });
   revalidatePath("/mentorship/admin/courses");
@@ -62,6 +68,7 @@ export async function deleteCourse(id: string) {
 }
 
 export async function toggleCoursePublished(id: string, current: boolean) {
+  assertId(id);
   await requireAdmin();
   await prisma.course.update({ where: { id }, data: { isPublished: !current } });
   revalidatePath("/mentorship/admin/courses");
@@ -72,10 +79,10 @@ export async function toggleCoursePublished(id: string, current: boolean) {
 
 export async function saveChapter(formData: FormData) {
   await requireAdmin();
-  const id          = formData.get("id") as string | null;
-  const courseId    = formData.get("courseId") as string;
-  const title       = formData.get("title") as string;
-  const description = (formData.get("description") as string) || null;
+  const id          = optionalString(formData, "id");
+  const courseId    = requiredString(formData, "courseId");
+  const title       = requiredString(formData, "title", "Başlık");
+  const description = optionalString(formData, "description");
 
   if (id) {
     await prisma.chapter.update({ where: { id }, data: { title, description } });
@@ -87,6 +94,8 @@ export async function saveChapter(formData: FormData) {
 }
 
 export async function deleteChapter(id: string, courseId: string) {
+  assertId(id);
+  assertId(courseId);
   await requireAdmin();
   await prisma.chapter.delete({ where: { id } });
   revalidatePath(`/mentorship/admin/courses/${courseId}`);
@@ -96,13 +105,13 @@ export async function deleteChapter(id: string, courseId: string) {
 
 export async function saveLesson(formData: FormData) {
   await requireAdmin();
-  const id          = formData.get("id") as string | null;
-  const chapterId   = formData.get("chapterId") as string;
-  const courseId    = formData.get("courseId") as string;
-  const title       = formData.get("title") as string;
-  const content     = (formData.get("content") as string)     || null;
-  const videoUrl    = (formData.get("videoUrl") as string)    || null;
-  const documentUrl = (formData.get("documentUrl") as string) || null;
+  const id          = optionalString(formData, "id");
+  const chapterId   = requiredString(formData, "chapterId");
+  const courseId    = requiredString(formData, "courseId");
+  const title       = requiredString(formData, "title", "Başlık");
+  const content     = optionalString(formData, "content", "İçerik", 100_000);
+  const videoUrl    = optionalUrl(formData, "videoUrl", "Bağlantı");
+  const documentUrl = optionalUrl(formData, "documentUrl", "Bağlantı");
   const isPublished = formData.get("isPublished") !== "false";
 
   if (id) {
@@ -118,6 +127,8 @@ export async function saveLesson(formData: FormData) {
 }
 
 export async function deleteLesson(id: string, courseId: string) {
+  assertId(id);
+  assertId(courseId);
   await requireAdmin();
   await prisma.lesson.delete({ where: { id } });
   revalidatePath(`/mentorship/admin/courses/${courseId}`);
@@ -149,6 +160,7 @@ async function requireActiveMenteeForLesson(userId: string, lessonId: string) {
 }
 
 export async function markLessonComplete(lessonId: string) {
+  assertId(lessonId);
   const user = await ensureUser();
   await requireActiveMenteeForLesson(user.id, lessonId);
   await prisma.lessonProgress.upsert({
@@ -160,6 +172,7 @@ export async function markLessonComplete(lessonId: string) {
 }
 
 export async function unmarkLessonComplete(lessonId: string) {
+  assertId(lessonId);
   const user = await ensureUser();
   await prisma.lessonProgress.deleteMany({ where: { userId: user.id, lessonId } });
   revalidatePath("/mentorship");
@@ -169,13 +182,13 @@ export async function unmarkLessonComplete(lessonId: string) {
 
 export async function saveResource(formData: FormData) {
   await requireAdmin();
-  const id          = formData.get("id") as string | null;
-  const title       = formData.get("title") as string;
-  const description = (formData.get("description") as string) || null;
-  const type        = formData.get("type") as "VIDEO" | "DOCUMENT" | "LINK" | "IMAGE";
-  const url         = formData.get("url") as string;
-  const category    = (formData.get("category") as string) || null;
-  const lessonId    = (formData.get("lessonId") as string) || null;
+  const id          = optionalString(formData, "id");
+  const title       = requiredString(formData, "title", "Başlık");
+  const description = optionalString(formData, "description");
+  const type        = requiredEnum(formData, "type", Object.values(ResourceType), "Tür");
+  const url         = requiredUrl(formData, "url", "Bağlantı");
+  const category    = optionalString(formData, "category");
+  const lessonId    = optionalString(formData, "lessonId");
 
   if (id) {
     await prisma.resource.update({ where: { id }, data: { title, description, type, url, category, lessonId } });
@@ -188,6 +201,7 @@ export async function saveResource(formData: FormData) {
 }
 
 export async function deleteResource(id: string) {
+  assertId(id);
   await requireAdmin();
   await prisma.resource.delete({ where: { id } });
   revalidatePath("/mentorship/admin/resources");
@@ -197,14 +211,17 @@ export async function deleteResource(id: string) {
 // ─── Mentor Notes ─────────────────────────────────────────────────────────
 
 export async function addMentorNote(menteeId: string, formData: FormData) {
+  assertId(menteeId);
   await requireAdmin();
-  const content = (formData.get("content") as string)?.trim();
+  const content = optionalString(formData, "content", "Not");
   if (!content) return;
   await prisma.mentorNote.create({ data: { menteeId, content } });
   revalidatePath(`/mentorship/admin/mentees/${menteeId}`);
 }
 
 export async function deleteMentorNote(noteId: string, menteeId: string) {
+  assertId(noteId);
+  assertId(menteeId);
   await requireAdmin();
   await prisma.mentorNote.delete({ where: { id: noteId } });
   revalidatePath(`/mentorship/admin/mentees/${menteeId}`);
@@ -213,6 +230,7 @@ export async function deleteMentorNote(noteId: string, menteeId: string) {
 // ─── Admin: set user role ──────────────────────────────────────────────────
 
 export async function setUserRole(targetUserId: string, role: "ADMIN" | "STUDENT") {
+  assertId(targetUserId);
   const admin = await requireAdmin();
   if (role !== "ADMIN" && role !== "STUDENT") throw new Error("Geçersiz rol.");
   // Also guarantees that at least one admin always remains.

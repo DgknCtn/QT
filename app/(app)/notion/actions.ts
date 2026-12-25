@@ -1,16 +1,18 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
+import { optionalString, requiredString, requiredUrl } from "@/lib/schemas/form";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 export async function saveNotionPage(formData: FormData) {
   await requireAdmin();
-  const id       = (formData.get("id") as string) || null;
-  const title    = formData.get("title") as string;
-  const url      = formData.get("url") as string;
-  const category = (formData.get("category") as string) || null;
-  const emoji    = (formData.get("emoji") as string) || null;
+  const id       = optionalString(formData, "id");
+  const title    = requiredString(formData, "title", "Başlık");
+  const url      = requiredUrl(formData, "url", "Bağlantı");
+  const category = optionalString(formData, "category");
+  const emoji    = optionalString(formData, "emoji");
 
   if (id) {
     await prisma.notionPage.update({ where: { id }, data: { title, url, category, emoji } });
@@ -22,6 +24,7 @@ export async function saveNotionPage(formData: FormData) {
 }
 
 export async function deleteNotionPage(id: string) {
+  assertId(id);
   await requireAdmin();
   await prisma.notionPage.delete({ where: { id } });
   revalidatePath("/notion");

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/schemas/fields";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUserId } from "@/lib/auth";
@@ -27,6 +28,7 @@ export async function startExperiment(form: FormData): Promise<void> {
 }
 
 export async function deleteExperiment(id: string): Promise<void> {
+  assertId(id);
   const userId = await requireUserId();
   await prisma.experiment.deleteMany({ where: { id, userId } });
   revalidatePath("/analytics");

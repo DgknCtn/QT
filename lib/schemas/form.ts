@@ -16,6 +16,10 @@ export class FormValidationError extends Error {
   }
 }
 
+/** Most lines are names; most texts are notes. Neither needs to hold a book. */
+export const LINE_MAX = 300;
+export const TEXT_MAX = 10_000;
+
 function raw(form: FormData, key: string): string | null {
   const v = form.get(key);
   if (typeof v !== "string") return null;
@@ -23,14 +27,34 @@ function raw(form: FormData, key: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
-export function requiredString(form: FormData, key: string, label = key): string {
-  const v = raw(form, key);
-  if (v === null) throw new FormValidationError(`${label} zorunlu.`);
+function withinLimit(v: string, label: string, max: number): string {
+  if (v.length > max) throw new FormValidationError(`${label} en fazla ${max} karakter olabilir.`);
   return v;
 }
 
-export function optionalString(form: FormData, key: string): string | null {
-  return raw(form, key);
+export function requiredString(form: FormData, key: string, label = key, max = LINE_MAX): string {
+  const v = raw(form, key);
+  if (v === null) throw new FormValidationError(`${label} zorunlu.`);
+  return withinLimit(v, label, max);
+}
+
+export function optionalString(form: FormData, key: string, label = key, max = TEXT_MAX): string | null {
+  const v = raw(form, key);
+  return v === null ? null : withinLimit(v, label, max);
+}
+
+/** Only https, so a stored link can never run code when it is clicked. */
+export function optionalUrl(form: FormData, key: string, label = key): string | null {
+  const v = optionalString(form, key, label, 2000);
+  if (v === null) return null;
+  if (!URL.canParse(v) || new URL(v).protocol !== "https:") throw new FormValidationError(`${label} https:// ile başlayan bir adres olmalı.`);
+  return v;
+}
+
+export function requiredUrl(form: FormData, key: string, label = key): string {
+  const v = optionalUrl(form, key, label);
+  if (v === null) throw new FormValidationError(`${label} zorunlu.`);
+  return v;
 }
 
 export function requiredNumber(form: FormData, key: string, label = key): number {

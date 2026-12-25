@@ -14,7 +14,6 @@ vi.mock("@/lib/auth", () => ({
   requireUserId: async () => "user-a",
   ensureUser: async () => ({ id: "user-a" }),
 }));
-vi.mock("@/lib/schemas/trade", () => ({ assertValidTrade: () => {} }));
 vi.mock("@/lib/auth/assert-owns", () => ({ assertOwnsDailyPrep: async () => null }));
 vi.mock("@/lib/prisma", () => {
   const client = {

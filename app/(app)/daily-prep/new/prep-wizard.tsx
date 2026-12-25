@@ -222,7 +222,7 @@ export function PrepWizard({
         ? await updateDailyPrep(prepId, effectiveData)
         : await saveDailyPrep(effectiveData);
       if (!result.ok) {
-        setError(`GO kaydedilemez: ${result.blocks.join("; ")}`);
+        setError(result.error ?? `GO kaydedilemez: ${result.blocks.join("; ")}`);
         return;
       }
       // Kalıcı kayıt başarılı: taslak artık gereksiz, dönüşte sorulmasın.
@@ -230,7 +230,8 @@ export function PrepWizard({
       setDraftHandled(true);
       setSaved(true);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Kaydedilemedi");
+      console.error("save prep failed", e);
+      setError("Kaydedilemedi. Yazdıkların bu cihazda duruyor, tekrar dene.");
     } finally {
       setSaving(false);
     }
