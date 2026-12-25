@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCOUNT_STATUS_LABELS, labelOf } from "@/lib/labels";
 import { ConfirmButton } from "@/components/ui-kit/confirm-button";
 import { tint } from "@/lib/tint";
 import Link from "next/link";
@@ -47,10 +48,10 @@ export function AccountCard({ account }: Props) {
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="inline-flex px-2 py-0.5 rounded text-xs font-bold" style={{ background: tint(statusColor, 13), color: statusColor }}>
-              {account.status}
+              {labelOf(ACCOUNT_STATUS_LABELS, account.status)}
             </span>
             <span className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>
-              Phase {account.phase}
+              Faz {account.phase}
             </span>
             {account.accountId && (
               <span className="text-xs font-mono" style={{ color: "var(--color-text-muted)" }}>#{account.accountId}</span>
@@ -72,8 +73,8 @@ export function AccountCard({ account }: Props) {
       {/* Phase stepper */}
       <div className="flex items-center gap-1 text-xs">
         {[
-          { label: "Phase 1", step: 1 },
-          { label: "Phase 2", step: 2 },
+          { label: "Faz 1", step: 1 },
+          { label: "Faz 2", step: 2 },
           { label: "Funded",  step: 3 },
         ].map(({ label, step }, i) => {
           const done   = account.phase > step;
@@ -99,7 +100,7 @@ export function AccountCard({ account }: Props) {
         {account.phase < 3 && (
           <div>
             <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-              <span>Phase {account.phase} hedefi</span>
+              <span>Faz {account.phase} hedefi</span>
               <span style={{ color: profit >= account.profitTarget ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                 {formatUsd(profit, { decimals: 0, signed: true })} / {formatUsd(account.profitTarget, { decimals: 0 })}
               </span>
@@ -194,7 +195,7 @@ export function AccountCard({ account }: Props) {
             style={{ background: "rgba(234,179,8,0.2)", color: "var(--color-warning)", border: "1px solid #eab308" }}
           >
             <Trophy size={14} />
-            Funded Ol!
+            Funded ol!
           </button>
         </form>
       )}
@@ -206,7 +207,7 @@ export function AccountCard({ account }: Props) {
           className="flex-1 flex items-center justify-center py-1.5 rounded-lg text-xs font-medium"
           style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
-          Detay & Equity Log
+          Detay ve equity kayıtları
         </Link>
         <Link
           href={`/accounts/${account.id}/edit`}

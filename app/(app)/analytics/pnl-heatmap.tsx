@@ -106,7 +106,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                   type="button"
                   disabled={!day || day.count === 0}
                   key={di}
-                  title={day && day.count > 0 ? `${day.date}: ${fmt$(day.pnl)} (${day.count} trade)` : day?.date ?? ""}
+                  title={day && day.count > 0 ? `${day.date}: ${fmt$(day.pnl)} (${day.count} işlem)` : day?.date ?? ""}
                   className="rounded aspect-square flex flex-col items-center justify-center transition-opacity hover:opacity-80"
                   style={{
                     background: cellColor(day),
@@ -114,7 +114,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                     minHeight: 36,
                     cursor: day && day.count > 0 ? "pointer" : "default",
                   }}
-                  aria-label={day ? `${day.date}: ${fmt$(day.pnl)}, ${day.count} trade` : undefined}
+                  aria-label={day ? `${day.date}: ${fmt$(day.pnl)}, ${day.count} işlem` : undefined}
                   aria-hidden={day ? undefined : true}
                   onClick={() => day && setSelected(day)}
                 >
@@ -140,7 +140,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
       {selected && (
         <Modal
           title={new Date(selected.date + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
-          description={<><Money value={selected.pnl} /> · {selected.count} trade</>}
+          description={<><Money value={selected.pnl} /> · {selected.count} işlem</>}
           onClose={() => setSelected(null)}
           className="max-w-sm"
         >

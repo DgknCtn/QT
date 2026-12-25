@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
 import { useMarketClock } from "./use-market-clock";
 
 export function MarketClockCompact() {
@@ -20,7 +21,7 @@ export function MarketClockCompact() {
         </p>
         <p className="text-xs leading-none mt-0.5" style={{ color: "var(--color-text-muted)" }} suppressHydrationWarning>
           {ready
-            ? (marketClosed ? "Futures kapalı" : `${session.name} · Q${activeQIndex + 1} ${q90?.label}`)
+            ? (marketClosed ? "Futures kapalı" : `${labelOf(SESSION_LABELS, session.name.toUpperCase().replace(" ", "_"))} · Q${activeQIndex + 1} ${q90?.label}`)
             : ""}
         </p>
       </div>
@@ -29,7 +30,7 @@ export function MarketClockCompact() {
       <button
         onClick={toggleTz}
         aria-label={`Saat dilimini ${displayTz === "ET" ? "TR" : "ET"} olarak değiştir`}
-        title={ready ? `Switch to ${displayTz === "ET" ? "TR" : "ET"} time\nET: ${etTime} · TR: ${trTime}` : undefined}
+        title={ready ? `${displayTz === "ET" ? "TR" : "ET"} saatine geç\nET: ${etTime} · TR: ${trTime}` : undefined}
         suppressHydrationWarning
         className="flex flex-col items-center px-1.5 py-1 rounded border text-xs font-bold leading-none gap-0.5 transition-colors"
         style={{

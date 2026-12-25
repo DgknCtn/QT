@@ -1,9 +1,10 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { PERIODS, parsePeriod, periodStart, periodStartInstant } from "@/lib/analytics-period";
 import { dayColumnKey } from "@/lib/time/format";
-import { BROKER_SOURCES } from "@/lib/broker/sources";
+import { BROKER_SOURCES, findSource } from "@/lib/broker/sources";
 import { RealResults } from "./real-results";
 import { Experiments } from "./experiments";
 import { MARKET_TIME_ZONE, startOfZonedDay, zonedParts } from "@/lib/time/trading-day";
@@ -70,7 +71,7 @@ export default async function AnalyticsPage({
 }) {
   const sp = await searchParams;
   const period = parsePeriod(sp.period);
-  const source = Object.values(BROKER_SOURCES).find((s) => s.source === sp.source)?.source;
+  const source = findSource(sp.source)?.source;
   const pageQuery = (o: Record<string, string | undefined>) => new URLSearchParams(Object.entries(o).flatMap(([k, v]) => (v ? [[k, v]] : []))).toString();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -84,7 +85,7 @@ export default async function AnalyticsPage({
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
           <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
-            Log trade
+            İşlem ekle
           </Link>
         </div>
       </div>
@@ -119,7 +120,7 @@ export default async function AnalyticsPage({
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
           <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
-            Log trade
+            İşlem ekle
           </Link>
         </div>
       </div>
@@ -216,11 +217,8 @@ export default async function AnalyticsPage({
   const monthNames = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-
-      {/* Header with CSV export */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>Analytics</h1>
+    <Page>
+      <PageHeader title="Analytics">
         <a
           href="/api/trades/export"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border"
@@ -228,7 +226,7 @@ export default async function AnalyticsPage({
         >
           <Download size={12} /> CSV İndir
         </a>
-      </div>
+      </PageHeader>
 
       {/* Period filter */}
       {(() => {
@@ -267,8 +265,8 @@ export default async function AnalyticsPage({
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Win Rate" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} trade`} />
-        <StatCard label="Avg R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
+        <StatCard label="Kazanma oranı" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} işlem`} />
+        <StatCard label="Ortalama R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
         <StatCard label="Net P&L" value={formatUsd(stats.netPnl, { decimals: 0, signed: true })} sub={`${ft.length} kayıt`} />
         <StatCard
           label="Max Drawdown"
@@ -318,12 +316,12 @@ export default async function AnalyticsPage({
       {/* Cumulative R chart */}
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--color-text-muted)" }}>
-          Kümülatif R Eğrisi · {rCurve.length} trade
+          Kümülatif R Eğrisi · {rCurve.length} işlem
         </p>
         {rCurve.length > 1 ? (
           <CumulativeRChart points={rCurve} />
         ) : (
-          <p className="text-xs py-6 text-center" style={{ color: "var(--color-text-muted)" }}>En az 2 R değeri olan trade gerekli</p>
+          <p className="text-xs py-6 text-center" style={{ color: "var(--color-text-muted)" }}>En az 2 R değeri olan işlem gerekli</p>
         )}
       </div>
 
@@ -358,9 +356,9 @@ export default async function AnalyticsPage({
             <thead>
               <tr style={{ color: "var(--color-text-muted)" }}>
                 <th className="text-left pb-2 pr-4">Enstrüman</th>
-                <th className="text-right pb-2 px-3">Trade</th>
+                <th className="text-right pb-2 px-3">İşlem</th>
                 <th className="text-right pb-2 px-3">WR %</th>
-                <th className="text-right pb-2 px-3">Avg R</th>
+                <th className="text-right pb-2 px-3">Ortalama R</th>
                 <th className="text-right pb-2 px-3">Net P&L</th>
                 <th className="text-right pb-2 px-3">Long/Short</th>
               </tr>
@@ -395,6 +393,6 @@ export default async function AnalyticsPage({
       </div>
 
 
-    </div>
+    </Page>
   );
 }

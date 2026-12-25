@@ -12,7 +12,7 @@ export default async function NewAccountPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Yeni Funded Account</h1>
+        <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Yeni funded hesap</h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>Prop firm hesabı ekle</p>
       </div>
       <div

@@ -117,7 +117,7 @@ export function ConceptForm({ concept }: { concept?: Concept }) {
               className="flex-1 py-2 rounded-lg text-sm font-medium"
               style={{ background: "var(--color-accent-strong)", color: "#fff", opacity: pending ? 0.6 : 1 }}
             >
-              {pending ? "Saving…" : concept ? "Update Concept" : "Save Concept"}
+              {pending ? "Kaydediliyor…" : concept ? "Update Concept" : "Save Concept"}
             </button>
             <Link
               href={concept ? `/knowledge/${concept.id}` : "/knowledge"}

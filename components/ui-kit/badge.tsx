@@ -39,7 +39,7 @@ export function GradeBadge({ grade }: { grade: string | null }) {
   return <span className="text-xs font-bold" style={{ color: c }}>{grade.replace("_", "+")}</span>;
 }
 
-export function GoNoGoBadge({ status, fallback = "No prep today" }: { status: string | null; fallback?: string }) {
+export function GoNoGoBadge({ status, fallback = "Bugün hazırlık yok" }: { status: string | null; fallback?: string }) {
   if (!status) return <span className="text-xs text-muted">{fallback}</span>;
   const item = GONOGO[status] ?? { label: status, color: "var(--color-text-secondary)" };
   return <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: item.color }}>{item.label}</span>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { ANSWER_LABELS, labelOf } from "@/lib/labels";
 import type { PrepFormData } from "../types";
 
 const FORMED_OPTIONS = ["YES", "NO", "WATCHING", "NOT_APPLICABLE"];
@@ -14,7 +15,7 @@ const SSMT_LOCATIONS = [
   { value: "DFR_PROJECTION",    label: "DFR Projection" },
   { value: "TRUE_OPEN",         label: "True Open" },
   { value: "NWOG_NDOG",         label: "NWOG / NDOG" },
-  { value: "OTHER",             label: "Other" },
+  { value: "OTHER",             label: "Diğer" },
 ];
 const TIMEFRAMES = ["WEEKLY", "DAILY", "H4", "H1", "M90", "M15", "M5", "M1"];
 const THREE_STATE = ["YES", "NO", "PARTIAL", "UNSURE"];
@@ -24,9 +25,9 @@ const BEHAVIOR_OPTIONS: { value: string; label: string }[] = [
   { value: "RAIDED_LOW",    label: "Raided Low" },
   { value: "PROTECTED_HIGH",label: "Protected High" },
   { value: "PROTECTED_LOW", label: "Protected Low" },
-  { value: "CONFIRMED",     label: "Confirmed" },
-  { value: "DID_NOT_CONFIRM", label: "Did Not Confirm" },
-  { value: "NEUTRAL",       label: "Neutral" },
+  { value: "CONFIRMED",     label: "Onayladı" },
+  { value: "DID_NOT_CONFIRM", label: "Onaylamadı" },
+  { value: "NEUTRAL",       label: "Nötr" },
 ];
 
 // A behavior "points long" if it takes lows (raid low / protect low) and "points short" if it takes highs.
@@ -54,7 +55,7 @@ function Chip({ value, selected, onClick }: { value: string; selected: boolean; 
         color: selected ? "#fff" : "var(--color-text-secondary)",
       }}
     >
-      {value.replace(/_/g, " ")}
+      {labelOf(ANSWER_LABELS, value)}
     </button>
   );
 }
@@ -74,7 +75,7 @@ export function Step7SSMT({ data, update }: Props) {
     <div className="space-y-4 pt-3">
       {/* Formed */}
       <div>
-        <label className="step-label">Did SSMT Form?</label>
+        <label className="step-label">SSMT oluştu mu?</label>
         <div className="flex gap-2">
           {FORMED_OPTIONS.map((f) => (
             <button
@@ -94,7 +95,7 @@ export function Step7SSMT({ data, update }: Props) {
                   : "var(--color-text-secondary)",
               }}
             >
-              {f.replace("_", " ")}
+              {labelOf(ANSWER_LABELS, f)}
             </button>
           ))}
         </div>
@@ -104,7 +105,7 @@ export function Step7SSMT({ data, update }: Props) {
         <>
           {/* SSMT Type */}
           <div>
-            <label className="step-label">SSMT Type</label>
+            <label className="step-label">SSMT türü</label>
             <div className="flex flex-wrap gap-1.5">
               {SSMT_TYPES.map((t) => (
                 <Chip key={t} value={t} selected={ssmt.ssmtType === t} onClick={() => upd(data, update, "ssmtType", t)} />
@@ -114,7 +115,7 @@ export function Step7SSMT({ data, update }: Props) {
 
           {/* Location */}
           <div>
-            <label className="step-label">Location</label>
+            <label className="step-label">Konum</label>
             <div className="flex flex-wrap gap-1.5">
               {SSMT_LOCATIONS.map((l) => (
                 <button
@@ -132,19 +133,19 @@ export function Step7SSMT({ data, update }: Props) {
                 </button>
               ))}
             </div>
-            <input aria-label="Location price"
+            <input aria-label="Konum fiyatı"
               type="number" inputMode="decimal"
               step="0.01"
               value={ssmt.locationPrice}
               onChange={(e) => upd(data, update, "locationPrice", e.target.value)}
-              placeholder="Location price (optional)"
+              placeholder="Konum fiyatı (isteğe bağlı)"
               className="field-input mt-2 w-40"
             />
           </div>
 
           {/* Timeframe */}
           <div>
-            <label className="step-label">Timeframe</label>
+            <label className="step-label">Zaman dilimi</label>
             <div className="flex flex-wrap gap-1.5">
               {TIMEFRAMES.map((tf) => (
                 <Chip key={tf} value={tf} selected={ssmt.timeframe === tf} onClick={() => upd(data, update, "timeframe", tf)} />
@@ -154,7 +155,7 @@ export function Step7SSMT({ data, update }: Props) {
 
           {/* Triad behavior */}
           <div>
-            <label className="step-label">Triad Behavior</label>
+            <label className="step-label">Triad davranışı</label>
             <div className="space-y-2">
               {assets.map((asset, i) => {
                 const field = ["assetABehavior", "assetBBehavior", "assetCBehavior"][i];
@@ -219,7 +220,7 @@ export function Step7SSMT({ data, update }: Props) {
             })()}
             <div className="grid grid-cols-2 gap-2 mt-2">
               <div>
-                <label className="step-label">Strong Asset</label>
+                <label className="step-label">Güçlü asset</label>
                 <div className="flex gap-1.5">
                   {assets.map((a) => (
                     <button key={a} type="button" onClick={() => upd(data, update, "strongAsset", a)}
@@ -233,7 +234,7 @@ export function Step7SSMT({ data, update }: Props) {
                 </div>
               </div>
               <div>
-                <label className="step-label">Weak Asset</label>
+                <label className="step-label">Zayıf asset</label>
                 <div className="flex gap-1.5">
                   {assets.map((a) => (
                     <button key={a} type="button" onClick={() => upd(data, update, "weakAsset", a)}
@@ -252,7 +253,7 @@ export function Step7SSMT({ data, update }: Props) {
           {/* Alignment */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="step-label">Aligns with HTF Bias?</label>
+              <label className="step-label">HTF bias ile uyumlu mu?</label>
               <div className="flex gap-1.5">
                 {THREE_STATE.map((s) => (
                   <Chip key={s} value={s} selected={ssmt.alignsWithBias === s} onClick={() => upd(data, update, "alignsWithBias", s)} />
@@ -263,7 +264,7 @@ export function Step7SSMT({ data, update }: Props) {
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={ssmt.randomSmtFlag} onChange={(e) => upd(data, update, "randomSmtFlag", e.target.checked)} className="w-3.5 h-3.5 rounded accent-yellow-500" />
                 <span className="text-xs" style={{ color: ssmt.randomSmtFlag ? "var(--color-warning)" : "var(--color-text-secondary)" }}>
-                  Random swing SMT (lower quality)
+                  Rastgele swing SMT (daha düşük kalite)
                 </span>
               </label>
             </div>
@@ -275,14 +276,14 @@ export function Step7SSMT({ data, update }: Props) {
       {ssmt.formed === "NO" && (
         <div className="rounded-lg p-3" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
           <p className="text-xs" style={{ color: "var(--color-danger)" }}>
-            No SSMT logged. If this is a reversal idea, setup quality will be penalized. Continue only if this is a planned exception.
+            SSMT girilmedi. Bu bir reversal fikriyse setup kalitesi düşer. Yalnızca planlı bir istisnaysa devam et.
           </p>
         </div>
       )}
 
       <div>
-        <label className="block"><span className="step-label">Notes</span>
-        <textarea value={ssmt.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="SSMT context notes…" className="field-input resize-none" /></label>
+        <label className="block"><span className="step-label">Notlar</span>
+        <textarea value={ssmt.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="SSMT notları…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

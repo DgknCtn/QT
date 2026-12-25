@@ -39,7 +39,7 @@ export function CumulativeRChart({ points }: Props) {
           }}
           formatter={(value, name) => {
             const n = Number(value);
-            return [`${n >= 0 ? "+" : ""}${n.toFixed(2)}R`, name === "cumR" ? "Kümülatif R" : "Trade R"] as [string, string];
+            return [`${n >= 0 ? "+" : ""}${n.toFixed(2)}R`, name === "cumR" ? "Kümülatif R" : "İşlem R"] as [string, string];
           }}
           labelStyle={{ color: "var(--color-text-muted)", marginBottom: 4 }}
         />

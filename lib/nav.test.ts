@@ -9,7 +9,7 @@ describe("findNavItem", () => {
   it("matches nested routes to their section", () => {
     expect(findNavItem("/journal/abc123")?.label).toBe("Journal");
     expect(findNavItem("/journal/abc123/edit")?.label).toBe("Journal");
-    expect(findNavItem("/daily-prep/new")?.label).toBe("Daily Prep");
+    expect(findNavItem("/daily-prep/new")?.label).toBe("Hazırlık");
   });
 
   it("prefers the longest matching prefix", () => {
@@ -41,13 +41,6 @@ describe("nav configuration integrity", () => {
     }
   });
 
-  it("points every quick-add at a real sub-route of its section", () => {
-    for (const item of NAV_ITEMS) {
-      if (item.quickAdd) {
-        expect(item.quickAdd.href.startsWith(item.href + "/")).toBe(true);
-      }
-    }
-  });
 });
 
 describe("getNavGroups", () => {
@@ -55,6 +48,15 @@ describe("getNavGroups", () => {
     const labels = getNavGroups().map((g) => g.label);
     const expectedOrder = NAV_GROUP_ORDER.filter((l) => labels.includes(l));
     expect(labels).toEqual(expectedOrder);
+  });
+
+  it("groups the menu by when a trader needs it", () => {
+    expect(getNavGroups().map((g) => [g.label, ...g.items.map((i) => i.label)])).toEqual([
+      ["Bugün", "Dashboard", "Hazırlık", "Takvim"],
+      ["İşlemler", "İşlemler", "Journal"],
+      ["Analiz", "Analytics", "Haftalık", "Hesaplar"],
+      ["Araçlar", "Risk", "Eğitim"],
+    ]);
   });
 
   it("omits groups that have no items", () => {

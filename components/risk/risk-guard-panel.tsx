@@ -1,5 +1,5 @@
+import { tradeListHref } from "@/lib/broker/sources";
 import { NoTradesButton } from "./no-trades-button";
-import { tr } from "date-fns/locale";
 import { isSameTradingDay } from "@/lib/time/trading-day";
 import { formatEt } from "@/lib/time/format";
 import Link from "next/link";
@@ -71,15 +71,15 @@ export function RiskGuardPanel({
       >
         <ShieldAlert size={16} style={{ color: "var(--color-warning)" }} aria-hidden="true" />
         <span className="text-sm font-semibold" style={{ color: "var(--color-warning)" }}>
-          {coveredUntil ? `Veri ${formatEt(coveredUntil, "d MMMM yyyy", { locale: tr })} tarihine kadar.` : "Henüz işlem verisi yok."}
+          {coveredUntil ? `Veri ${formatEt(coveredUntil, "d MMMM yyyy")} tarihine kadar.` : "Henüz işlem verisi yok."}
         </span>
         <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
           Bugünkü riskin bilinmiyor.
         </span>
         <span className="text-xs ml-auto flex items-center gap-3">
           <NoTradesButton />
-          <Link href="/binance-log" style={{ color: "var(--color-accent)" }}>Binance CSV yükle</Link>
-          <Link href="/okx-log" style={{ color: "var(--color-accent)" }}>OKX CSV yükle</Link>
+          <Link href={tradeListHref("BINANCE_FUTURES")} style={{ color: "var(--color-accent)" }}>Binance CSV yükle</Link>
+          <Link href={tradeListHref("OKX")} style={{ color: "var(--color-accent)" }}>OKX CSV yükle</Link>
         </span>
       </div>
     );

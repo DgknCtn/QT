@@ -4,15 +4,15 @@ import { AutoFillBadge } from "@/components/ui-kit/auto-filled-hint";
 import type { PrepFormData } from "../types";
 
 const WEEKLY = [
-  { value: "MONDAY_Q1",     label: "Mon – Q1" },
-  { value: "TUESDAY_Q2",    label: "Tue – Q2" },
-  { value: "WEDNESDAY_Q3",  label: "Wed – Q3" },
-  { value: "THURSDAY_Q4",   label: "Thu – Q4" },
-  { value: "FRIDAY_SPECIAL",label: "Fri – Special" },
+  { value: "MONDAY_Q1",     label: "Pzt – Q1" },
+  { value: "TUESDAY_Q2",    label: "Sal – Q2" },
+  { value: "WEDNESDAY_Q3",  label: "Çar – Q3" },
+  { value: "THURSDAY_Q4",   label: "Per – Q4" },
+  { value: "FRIDAY_SPECIAL",label: "Cum – Özel" },
 ];
 const DAILY = [
-  { value: "ASIA",   label: "Asia  18:00–00:00" },
-  { value: "LONDON", label: "London  00:00–06:00" },
+  { value: "ASIA",   label: "Asya 18:00–00:00" },
+  { value: "LONDON", label: "Londra 00:00–06:00" },
   { value: "NY_AM",  label: "NY AM  06:00–12:00" },
   { value: "NY_PM",  label: "NY PM  12:00–18:00" },
 ];
@@ -23,11 +23,11 @@ const QUARTERS = [
   { value: "Q4", label: "Q4" },
 ];
 const Q1_QUALITIES = [
-  { value: "TIGHT_RANGE",       label: "Tight Range",        hint: "Expansion likely — but confirm narrative + crack" },
-  { value: "CLEAN_ACCUMULATION",label: "Clean Accumulation", hint: "High quality Q1" },
-  { value: "OVEREXTENDED",      label: "Overextended",       hint: "Q2 consolidation risk — avoid immediate expansion" },
-  { value: "DISTORTED",         label: "Distorted",          hint: "Treat with caution" },
-  { value: "UNKNOWN",           label: "Unknown",            hint: "" },
+  { value: "TIGHT_RANGE",       label: "Tight Range",        hint: "Expansion olası, ama narrative ve crack ile doğrula" },
+  { value: "CLEAN_ACCUMULATION",label: "Clean Accumulation", hint: "Kaliteli Q1" },
+  { value: "OVEREXTENDED",      label: "Overextended",       hint: "Q2'de konsolidasyon riski, hemen expansion bekleme" },
+  { value: "DISTORTED",         label: "Distorted",          hint: "Dikkatli ol" },
+  { value: "UNKNOWN",           label: "Bilinmiyor",            hint: "" },
 ];
 const BEHAVIORS = ["EXPANSION", "CONSOLIDATION", "REVERSAL", "CONTINUATION", "WAIT"];
 
@@ -70,22 +70,22 @@ export function Step4Cycle({ data, update }: Props) {
   return (
     <div className="space-y-4 pt-3">
       <div>
-        <SectionTitle autoFilled={data.autoFilled} field="activeCycleWeekly">Weekly Cycle</SectionTitle>
+        <SectionTitle autoFilled={data.autoFilled} field="activeCycleWeekly">Haftalık döngü</SectionTitle>
         <ChipRow items={WEEKLY} selected={data.activeCycleWeekly} onSelect={(v) => update({ activeCycleWeekly: v })} />
       </div>
 
       <div>
-        <SectionTitle autoFilled={data.autoFilled} field="activeCycleDaily">Daily Session</SectionTitle>
+        <SectionTitle autoFilled={data.autoFilled} field="activeCycleDaily">Günlük seans</SectionTitle>
         <ChipRow items={DAILY} selected={data.activeCycleDaily} onSelect={(v) => update({ activeCycleDaily: v })} />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <SectionTitle autoFilled={data.autoFilled} field="active90mCycle">Active 90m Quarter</SectionTitle>
+          <SectionTitle autoFilled={data.autoFilled} field="active90mCycle">Aktif 90 dk çeyrek</SectionTitle>
           <ChipRow items={QUARTERS} selected={data.active90mCycle} onSelect={(v) => update({ active90mCycle: v })} />
         </div>
         <div>
-          <SectionTitle autoFilled={data.autoFilled} field="activeMicroCycle">Micro Quarter</SectionTitle>
+          <SectionTitle autoFilled={data.autoFilled} field="activeMicroCycle">Mikro çeyrek</SectionTitle>
           {/* Eskiden burada bir "Disabled" çipi vardı; QuarterCycle enum'unda
               böyle bir değer yok ve seçilince kayıt Prisma hatasıyla patlıyordu.
               Yerine seçimi kaldıran bir bağlantı kondu. */}
@@ -104,7 +104,7 @@ export function Step4Cycle({ data, update }: Props) {
       </div>
 
       <div>
-        <SectionTitle>Q1 Quality</SectionTitle>
+        <SectionTitle>Q1 kalitesi</SectionTitle>
         <div className="space-y-1.5">
           {Q1_QUALITIES.map((q) => (
             <button
@@ -131,7 +131,7 @@ export function Step4Cycle({ data, update }: Props) {
       </div>
 
       <div>
-        <SectionTitle>Expected Next Behavior</SectionTitle>
+        <SectionTitle>Beklenen sonraki hareket</SectionTitle>
         <div className="flex flex-wrap gap-1.5">
           {BEHAVIORS.map((b) => (
             <button

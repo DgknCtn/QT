@@ -31,7 +31,7 @@ export function EquityLogForm({ accountId, currentEquity }: { accountId: string;
       </div>
       <div className="flex-1">
         <label className="block"><span className="block text-xs font-medium mb-1" style={{ color: "var(--color-text-muted)" }}>Not</span>
-        <input name="note" type="text" placeholder="opsiyonel" className={field} style={fs} /></label>
+        <input name="note" type="text" placeholder="isteğe bağlı" className={field} style={fs} /></label>
       </div>
       <button
         type="submit"

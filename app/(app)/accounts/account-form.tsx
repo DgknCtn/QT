@@ -1,5 +1,6 @@
 "use client";
 
+import { ACCOUNT_STATUS_LABELS, labelOf } from "@/lib/labels";
 import { tradingDayKey } from "@/lib/time/trading-day";
 import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -47,8 +48,8 @@ export function AccountForm({ account, brokerAccounts }: Props) {
         <div>
           <label className="block">{caption("Phase")}
           <select name="phase" defaultValue={account?.phase ?? 1} className={field} style={fs}>
-            <option value={1}>Phase 1</option>
-            <option value={2}>Phase 2</option>
+            <option value={1}>Faz 1</option>
+            <option value={2}>Faz 2</option>
             <option value={3}>Funded</option>
           </select></label>
         </div>
@@ -63,13 +64,13 @@ export function AccountForm({ account, brokerAccounts }: Props) {
         <div>
           <label className="block">{caption("Durum")}
           <select name="status" defaultValue={account?.status ?? "ACTIVE"} className={field} style={fs}>
-            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {STATUSES.map((s) => <option key={s} value={s}>{labelOf(ACCOUNT_STATUS_LABELS, s)}</option>)}
           </select></label>
         </div>
       </div>
 
       {/* Row 3 — Balances */}
-      <p className="text-xs font-semibold uppercase tracking-wide pt-1" style={{ color: "var(--color-text-muted)" }}>Bakiye & Kurallar</p>
+      <p className="text-xs font-semibold uppercase tracking-wide pt-1" style={{ color: "var(--color-text-muted)" }}>Bakiye ve kurallar</p>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block">{caption("Başlangıç Bakiyesi ($)")}

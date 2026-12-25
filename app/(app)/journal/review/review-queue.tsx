@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS, TAG_LABELS, labelOf } from "@/lib/labels";
 import { useEffect, useEffectEvent, useState } from "react";
 import Link from "next/link";
 import type { GoStatusAtEntry } from "@prisma/client";
@@ -156,7 +157,7 @@ export function ReviewQueue({ cards, total }: { cards: ReviewCard[]; total: numb
           </p>
           <p className="text-xs mt-1" style={{ color: "var(--color-text-secondary)" }}>
             <ZonedTime at={card.entryTime} pattern="dd.MM HH:mm" />
-            {card.session && ` · ${card.session.replace("_", " ")} ${card.quarters.join(", ")}`}
+            {card.session && ` · ${labelOf(SESSION_LABELS, card.session)} ${card.quarters.join(", ")}`}
             {card.positionIds.length > 1 && ` · ${card.positionIds.length} işlem birlikte`}
           </p>
           <p className="text-xs mt-1 font-mono" style={{ color: "var(--color-text-muted)" }}>
@@ -202,7 +203,7 @@ export function ReviewQueue({ cards, total }: { cards: ReviewCard[]; total: numb
         <legend className="step-label">Hata (varsa)</legend>
         <div className="flex flex-wrap gap-1.5">
           {MISTAKE_TAGS.map((t, i) => (
-            <Option key={t} hint={TAG_KEYS[i].toUpperCase()} color="var(--color-danger)" on={choice.mistakes.includes(t)} onClick={() => toggle(t)}>{t}</Option>
+            <Option key={t} hint={TAG_KEYS[i].toUpperCase()} color="var(--color-danger)" on={choice.mistakes.includes(t)} onClick={() => toggle(t)}>{labelOf(TAG_LABELS, t)}</Option>
           ))}
         </div>
       </fieldset>

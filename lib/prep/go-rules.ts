@@ -135,7 +135,7 @@ function planBlocks(data: PrepFormData, ctx: GoContext): string[] {
 
   if (entry === null) blocks.push("Giriş fiyatı yok (MARKET girişte planladığın fiyatı yaz)");
   else if (!usable(entry)) blocks.push("Giriş fiyatı geçersiz");
-  if (stop === null) blocks.push("No stop defined");
+  if (stop === null) blocks.push("Stop fiyatı yok");
   else if (!usable(stop)) blocks.push("Stop fiyatı geçersiz");
   if (tp1 !== null && !usable(tp1)) blocks.push("TP1 fiyatı geçersiz");
 
@@ -147,7 +147,7 @@ function planBlocks(data: PrepFormData, ctx: GoContext): string[] {
     if (targetError) blocks.push(targetError);
   }
 
-  if (risk === null) blocks.push("No risk % defined");
+  if (risk === null) blocks.push("Risk % yok");
   else if (!usable(risk)) blocks.push("Risk % sıfırdan büyük bir sayı olmalı");
   else if (risk > ctx.maxRiskPerTrade)
     blocks.push(`Risk %${risk}, ayarlarındaki işlem başına %${ctx.maxRiskPerTrade} sınırını aşıyor`);
@@ -157,11 +157,11 @@ function planBlocks(data: PrepFormData, ctx: GoContext): string[] {
 /** GO'yu imkânsız kılan koşullar. Boş dizi = GO seçilebilir. */
 export function checkHardBlocks(data: PrepFormData, ctx: GoContext): string[] {
   const blocks: string[] = [];
-  if (!data.htfBias || !data.htfBiasExplanation) blocks.push("HTF narrative incomplete");
+  if (!data.htfBias || !data.htfBiasExplanation) blocks.push("HTF narrative eksik");
   if (plansEntry(data)) blocks.push(...planBlocks(data, ctx));
   if (ctx.guardStatus === "STOPPED") blocks.push("Risk Guard: bugün bitti. Günlük risk kuralın aşıldı, yeni işlem yok.");
   if (data.ssmt.formed === "NO" && data.htfBias !== "WAIT" && data.htfBias !== "NEUTRAL")
-    blocks.push("No SSMT / crack on directional idea (reversal risk)");
+    blocks.push("Yönlü fikirde SSMT / crack yok (reversal riski)");
   const pd = premiumDiscountConflict(data);
   if (pd) blocks.push(pd);
   const ntw = noTradeWindowBlock(data);
@@ -184,8 +184,8 @@ export function checkSoftWarnings(data: PrepFormData, ctx: GoContext): string[] 
   if (ctx.guardStatus === "ERROR") warnings.push("Risk verisi alınamadı: bugünkü riskin bilinmiyor");
   const rr = plansEntry(data) ? planRewardToRisk(data) : null;
   if (typeof rr === "number" && rr < 1) warnings.push(`TP1'e kazanç/risk oranı 1'in altında (${rr.toFixed(2)})`);
-  if (!data.confirmation.confirmationType) warnings.push("No confirmation type selected");
-  if (data.dfr.dfrType && !data.dfr.dfrHigh) warnings.push("DFR type set but no levels entered");
+  if (!data.confirmation.confirmationType) warnings.push("Onay türü seçilmedi");
+  if (data.dfr.dfrType && !data.dfr.dfrHigh) warnings.push("DFR türü seçili ama seviye girilmemiş");
   if (!data.active90mCycle) warnings.push("90m quarter not selected");
   if (data.ssmt.formed === "YES") {
     const behaviors = [data.ssmt.assetABehavior, data.ssmt.assetBBehavior, data.ssmt.assetCBehavior];

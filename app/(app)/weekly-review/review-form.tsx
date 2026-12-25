@@ -15,7 +15,7 @@ const RATING_COLORS: Record<number, string> = {
 };
 
 const FIELDS = [
-  { key: "wentWell"   as const, label: "Bu hafta ne iyi gitti?",         placeholder: "Plana uyan trade'ler, iyi kararlar, güçlü yönler...",     color: "var(--color-success)" },
+  { key: "wentWell"   as const, label: "Bu hafta ne iyi gitti?",         placeholder: "Plana uyan işlemler, iyi kararlar, güçlü yönler...",     color: "var(--color-success)" },
   { key: "toImprove"  as const, label: "Ne iyileştirilmeli?",            placeholder: "Hatalar, tekrarlayan sorunlar, kaçırılan fırsatlar...",    color: "var(--color-warning)" },
   { key: "nextFocus"  as const, label: "Gelecek hafta odak noktası",     placeholder: "Çalışılacak setup, geliştirilecek alışkanlık...",          color: "var(--color-accent)" },
   { key: "commitment" as const, label: "Tek taahhüdüm",                placeholder: "Gelecek hafta tutacağım tek kural. Hazırlık ekranında karşıma çıkacak.",                            color: "var(--color-violet)" },

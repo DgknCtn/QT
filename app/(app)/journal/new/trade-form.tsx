@@ -1,5 +1,6 @@
 "use client";
 
+import { ANSWER_LABELS, SESSION_LABELS, TAG_LABELS, labelOf } from "@/lib/labels";
 import { tint } from "@/lib/tint";
 import { MISTAKE_TAGS, POSITIVE_TAGS } from "@/lib/journal/tags";
 import { useState, useRef } from "react";
@@ -42,8 +43,8 @@ type InitialData = {
 
 const SCREENSHOT_TYPES = ["HTF_CONTEXT", "ENTRY", "EXIT", "MISSED_SETUP", "REVIEW"];
 const SCREENSHOT_LABELS: Record<string, string> = {
-  HTF_CONTEXT: "HTF Context", ENTRY: "Entry", EXIT: "Exit",
-  MISSED_SETUP: "Missed Setup", REVIEW: "Review",
+  HTF_CONTEXT: "HTF Context", ENTRY: "Giriş", EXIT: "Çıkış",
+  MISSED_SETUP: "Kaçan setup", REVIEW: "İnceleme",
 };
 
 export function TradeForm({
@@ -113,7 +114,7 @@ export function TradeForm({
 
   async function handleSubmit() {
     if (!form.instrument || !form.direction || !form.result) {
-      setError("Instrument, direction and result are required.");
+      setError("Enstrüman, yön ve sonuç gerekli.");
       return;
     }
     setSaving(true);
@@ -134,7 +135,7 @@ export function TradeForm({
         router.push("/journal");
       }
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Save failed";
+      const message = e instanceof Error ? e.message : "Kaydedilemedi";
       setError(message);
       toast.error(message);
     } finally {
@@ -157,7 +158,7 @@ export function TradeForm({
               color: mode === m ? "#fff" : "var(--color-text-muted)",
             }}
           >
-            {m === "quick" ? "Quick Add" : "Full Review"}
+            {m === "quick" ? "Hızlı ekle" : "Tam inceleme"}
           </button>
         ))}
       </div>
@@ -166,18 +167,18 @@ export function TradeForm({
         {/* ── Core fields (both modes) ── */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block"><span className="step-label">Date</span>
+            <label className="block"><span className="step-label">Tarih</span>
             <input type="date" value={form.date} onChange={(e) => upd("date", e.target.value)} className="field-input" /></label>
           </div>
           <div>
-            <label className="block"><span className="step-label">Instrument <span style={{ color: "var(--color-danger)" }}>*</span></span>
+            <label className="block"><span className="step-label">Enstrüman <span style={{ color: "var(--color-danger)" }}>*</span></span>
             <input type="text" value={form.instrument} onChange={(e) => upd("instrument", e.target.value)} placeholder="NQ, ES, EUR/USD…" className="field-input" /></label>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
-            <label className="step-label">Direction <span style={{ color: "var(--color-danger)" }}>*</span></label>
+            <label className="step-label">Yön <span style={{ color: "var(--color-danger)" }}>*</span></label>
             <div className="flex gap-2">
               {["LONG", "SHORT"].map((d) => (
                 <button key={d} type="button" onClick={() => upd("direction", d)}
@@ -191,11 +192,11 @@ export function TradeForm({
             </div>
           </div>
           <div>
-            <label className="block"><span className="step-label">Session</span>
+            <label className="block"><span className="step-label">Seans</span>
             <select value={form.session} onChange={(e) => upd("session", e.target.value)} className="field-input">
               <option value="">—</option>
               {["LONDON", "NY_AM", "NY_PM", "ASIA"].map((s) => (
-                <option key={s} value={s}>{s.replace("_", " ")}</option>
+                <option key={s} value={s}>{labelOf(SESSION_LABELS, s)}</option>
               ))}
             </select></label>
           </div>
@@ -212,7 +213,7 @@ export function TradeForm({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block"><span className="step-label">Setup Type</span>
+            <label className="block"><span className="step-label">Setup türü</span>
             <select value={form.setupType} onChange={(e) => upd("setupType", e.target.value)} className="field-input">
               <option value="">—</option>
               {["REVERSAL", "CONTINUATION", "EXPANSION", "RETRACEMENT", "MISSED", "CUSTOM"].map((s) => (
@@ -221,7 +222,7 @@ export function TradeForm({
             </select></label>
           </div>
           <div>
-            <label className="step-label">Result <span style={{ color: "var(--color-danger)" }}>*</span></label>
+            <label className="step-label">Sonuç <span style={{ color: "var(--color-danger)" }}>*</span></label>
             <div className="flex flex-wrap gap-1.5">
               {["WIN", "LOSS", "BE", "PARTIAL", "MISSED", "NO_TRADE"].map((r) => {
                 const colors: Record<string, string> = { WIN: "var(--color-success)", LOSS: "var(--color-danger)", BE: "var(--color-warning)", PARTIAL: "var(--color-accent)" };
@@ -243,7 +244,7 @@ export function TradeForm({
         {/* Prices */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {[
-            { key: "entryPrice", label: "Entry" },
+            { key: "entryPrice", label: "Giriş" },
             { key: "stopPrice",  label: "Stop" },
             { key: "tp1",        label: "TP1" },
             { key: "riskPercent",label: "Risk %" },
@@ -259,24 +260,24 @@ export function TradeForm({
         {/* R result */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
-            <label className="block"><span className="step-label">R Result</span>
+            <label className="block"><span className="step-label">R sonucu</span>
             <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" /></label>
           </div>
           <div>
-            <label className="block"><span className="step-label">PnL Points</span>
+            <label className="block"><span className="step-label">P&L (puan)</span>
             <input type="number" inputMode="decimal" step="0.25" value={form.pnlPoints} onChange={(e) => upd("pnlPoints", e.target.value)} placeholder="—" className="field-input" /></label>
           </div>
           <div>
-            <label className="block"><span className="step-label">PnL ($)</span>
+            <label className="block"><span className="step-label">P&L ($)</span>
             <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" /></label>
           </div>
           <div>
-            <label className="block"><span className="step-label">Link to Daily Prep</span>
+            <label className="block"><span className="step-label">Hazırlığa bağla</span>
             <select value={form.dailyPrepId} onChange={(e) => upd("dailyPrepId", e.target.value)} className="field-input">
-              <option value="">— None —</option>
+              <option value="">— yok —</option>
               {recentPreps.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {formatDay(p.date, "MMM d")} · {p.triad?.replace(/_/g, "/")} · {p.htfBias}
+                  {formatDay(p.date, "d MMM")} · {p.triad?.replace(/_/g, "/")} · {p.htfBias}
                 </option>
               ))}
             </select></label>
@@ -289,7 +290,7 @@ export function TradeForm({
             <div className="pt-3 border-t space-y-4" style={{ borderColor: "var(--color-bg-border)" }}>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="step-label">Plan Followed?</label>
+                  <label className="step-label">Plana uyuldu mu?</label>
                   <div className="flex gap-1.5">
                     {["YES", "PARTIAL", "NO"].map((v) => (
                       <button key={v} type="button" onClick={() => upd("planFollowed", v)}
@@ -298,25 +299,25 @@ export function TradeForm({
                           background: form.planFollowed === v ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                           borderColor: form.planFollowed === v ? "var(--color-accent)" : "var(--color-bg-border)",
                           color: form.planFollowed === v ? "#fff" : "var(--color-text-muted)",
-                        }}>{v}</button>
+                        }}>{labelOf(ANSWER_LABELS, v)}</button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <label className="block"><span className="step-label">GO Status at Entry</span>
+                  <label className="block"><span className="step-label">Girişteki GO durumu</span>
                   <select value={form.goStatusAtEntry} onChange={(e) => upd("goStatusAtEntry", e.target.value)} className="field-input">
                     <option value="">—</option>
                     <option value="GO">GO</option>
-                    <option value="NO_GO_BUT_ENTERED">NO-GO but entered</option>
-                    <option value="WAIT_BUT_ENTERED">WAIT but entered</option>
-                    <option value="NO_CHECKLIST">No checklist</option>
+                    <option value="NO_GO_BUT_ENTERED">NO-GO&apos;ya rağmen girildi</option>
+                    <option value="WAIT_BUT_ENTERED">WAIT&apos;e rağmen girildi</option>
+                    <option value="NO_CHECKLIST">Kontrol listesi yok</option>
                   </select></label>
                 </div>
               </div>
 
               {/* Mistake tags */}
               <div>
-                <label className="step-label">Mistake Tags</label>
+                <label className="step-label">Hata etiketleri</label>
                 <div className="flex flex-wrap gap-1.5">
                   {MISTAKE_TAGS.map((t) => (
                     <button key={t} type="button" onClick={() => toggleTag("mistakeTags", t)}
@@ -325,14 +326,14 @@ export function TradeForm({
                         background: form.mistakeTags.includes(t) ? "rgba(239,68,68,0.15)" : "var(--color-bg-surface)",
                         borderColor: form.mistakeTags.includes(t) ? "var(--color-danger)" : "var(--color-bg-border)",
                         color: form.mistakeTags.includes(t) ? "var(--color-danger)" : "var(--color-text-muted)",
-                      }}>{t}</button>
+                      }}>{labelOf(TAG_LABELS, t)}</button>
                   ))}
                 </div>
               </div>
 
               {/* Positive tags */}
               <div>
-                <label className="step-label">Positive Tags</label>
+                <label className="step-label">Olumlu etiketler</label>
                 <div className="flex flex-wrap gap-1.5">
                   {POSITIVE_TAGS.map((t) => (
                     <button key={t} type="button" onClick={() => toggleTag("positiveTags", t)}
@@ -341,14 +342,14 @@ export function TradeForm({
                         background: form.positiveTags.includes(t) ? "rgba(52,201,126,0.15)" : "var(--color-bg-surface)",
                         borderColor: form.positiveTags.includes(t) ? "var(--color-success)" : "var(--color-bg-border)",
                         color: form.positiveTags.includes(t) ? "var(--color-success)" : "var(--color-text-muted)",
-                      }}>{t}</button>
+                      }}>{labelOf(TAG_LABELS, t)}</button>
                   ))}
                 </div>
               </div>
 
               {/* Screenshots */}
               <div>
-                <label className="step-label">Screenshots</label>
+                <label className="step-label">Ekran görüntüleri</label>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   {screenshots.map((sc, i) => (
                     <div key={i} className="relative rounded-lg overflow-hidden border group"
@@ -381,7 +382,7 @@ export function TradeForm({
                     className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed transition-colors"
                     style={{ borderColor: "var(--color-bg-border)", aspectRatio: "16/9", color: "var(--color-text-muted)" }}>
                     <Upload size={20} />
-                    <span className="text-xs">Add screenshot</span>
+                    <span className="text-xs">Ekran görüntüsü ekle</span>
                   </button>
                 </div>
                 <input
@@ -402,9 +403,9 @@ export function TradeForm({
 
         {/* Notes */}
         <div>
-          <label className="block"><span className="step-label">Notes / Reflection</span>
+          <label className="block"><span className="step-label">Notlar</span>
           <textarea value={form.notes} onChange={(e) => upd("notes", e.target.value)} rows={3}
-            placeholder="What happened? What did you learn? What would you do differently?"
+            placeholder="Ne oldu? Ne öğrendin? Neyi farklı yapardın?"
             className="field-input resize-none" /></label>
         </div>
       </div>
@@ -417,12 +418,12 @@ export function TradeForm({
         <button type="button" onClick={handleSubmit} disabled={saving}
           className="flex-1 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition-opacity"
           style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
-          {saving ? "Saving…" : tradeId ? "Güncelle" : "Save Trade"}
+          {saving ? "Kaydediliyor…" : tradeId ? "Güncelle" : "İşlemi kaydet"}
         </button>
         <button type="button" onClick={() => router.back()}
           className="px-4 py-2.5 rounded-xl text-sm border transition-colors"
           style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)" }}>
-          Cancel
+          Vazgeç
         </button>
       </div>
     </div>

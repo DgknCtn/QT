@@ -40,7 +40,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
         </Link>
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
-            {account.firmName} · Phase {account.phase}
+            {account.firmName} · Faz {account.phase}
           </h1>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
             {account.accountId ? `#${account.accountId} · ` : ""}Başlangıç: {fmtDate(account.startDate)}
@@ -52,7 +52,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Güncel Equity",  value: fmt$(account.state.equity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "var(--color-success)" : "var(--color-danger)" },
-          { label: "Profit Hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "var(--color-accent)" },
+          { label: "Kâr hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "var(--color-accent)" },
           { label: "Max Günlük Kayıp", value: fmt$(account.maxDailyLoss), sub: "günlük limit", color: "var(--color-warning)" },
           { label: "Max Toplam Kayıp", value: fmt$(account.maxTotalLoss), sub: "toplam limit", color: "var(--color-danger)" },
         ].map((s) => (
@@ -111,7 +111,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             <div className="px-4 py-2.5 flex gap-4 text-xs" style={{ borderTop: "1px solid var(--color-bg-border)", color: "var(--color-text-muted)" }}>
               <span style={{ color: "var(--color-success)" }}>{winDays} kazançlı gün</span>
               <span style={{ color: "var(--color-danger)" }}>{lossDays} kayıplı gün</span>
-              <span>Win rate: {((winDays / totalDays) * 100).toFixed(0)}%</span>
+              <span>Kazanma oranı: {((winDays / totalDays) * 100).toFixed(0)}%</span>
             </div>
           )}
         </div>

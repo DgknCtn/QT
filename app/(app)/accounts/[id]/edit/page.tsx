@@ -19,7 +19,7 @@ export default async function EditAccountPage({ params }: { params: Promise<{ id
       <div>
         <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Hesap Düzenle</h1>
         <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {account.firmName} · Phase {account.phase}
+          {account.firmName} · Faz {account.phase}
         </p>
       </div>
       <div

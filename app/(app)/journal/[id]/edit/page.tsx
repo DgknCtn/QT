@@ -61,7 +61,7 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
         <Link href={`/journal/${id}`} className="inline-flex items-center gap-1.5 text-xs hover:underline" style={{ color: "var(--color-text-muted)" }}>
           <ArrowLeft size={12} /> Geri
         </Link>
-        <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>Trade Düzenle</h1>
+        <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>İşlemi düzenle</h1>
       </div>
       <TradeForm
         userId={user.id}

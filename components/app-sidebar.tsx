@@ -188,7 +188,7 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
           }}
         >
           {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          {!collapsed && <span className="text-sm">Hide</span>}
+          {!collapsed && <span className="text-sm">Daralt</span>}
         </button>
         )}
 
@@ -196,7 +196,7 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
         <Link
           href="/settings"
           onClick={onNavigate}
-          title={collapsed ? "Settings" : undefined}
+          title={collapsed ? "Ayarlar" : undefined}
           className="w-full flex items-center rounded-lg text-sm transition-colors mb-1"
           style={{
             gap: collapsed ? 0 : 12,
@@ -214,13 +214,13 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
           }}
         >
           <Settings size={16} style={{ color: pathname === "/settings" ? "var(--color-accent)" : "var(--color-text-muted)", flexShrink: 0 }} />
-          {!collapsed && "Settings"}
+          {!collapsed && "Ayarlar"}
         </Link>
 
         {/* Logout */}
         <button
           onClick={handleLogout}
-          title={collapsed ? "Sign out" : undefined}
+          title={collapsed ? "Çıkış yap" : undefined}
           className="w-full flex items-center rounded-lg text-sm transition-colors"
           style={{
             gap: collapsed ? 0 : 12,
@@ -239,7 +239,7 @@ function SidebarContent({ isAdmin, collapsed, onNavigate, onToggle }: {
           }}
         >
           <LogOut size={16} style={{ flexShrink: 0 }} />
-          {!collapsed && "Sign out"}
+          {!collapsed && "Çıkış yap"}
         </button>
       </div>
     </>

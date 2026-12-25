@@ -11,7 +11,7 @@ import { rankMatchCandidates, type ScoredCandidate } from "@/lib/broker/match";
 import { assertOwnsBrokerTrade, assertOwnsTrade } from "@/lib/auth/assert-owns";
 
 function revalidateBrokerPages() {
-  for (const path of ["/trade-log", "/binance-log", "/okx-log", "/dashboard", "/analytics"]) revalidatePath(path);
+  for (const path of ["/trade-log", "/dashboard", "/analytics"]) revalidatePath(path);
 }
 
 /**
@@ -178,8 +178,6 @@ export async function updateBrokerTradeDetails(
     },
   });
   revalidatePath("/trade-log");
-  revalidatePath("/binance-log");
-  revalidatePath("/okx-log");
   revalidatePath(`/trade-log/${id}`);
 }
 

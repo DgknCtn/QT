@@ -8,9 +8,9 @@ import type { TrueOpenLevel } from "../actions";
 import type { PrepFormData, TrueOpenEntry } from "../types";
 
 const TRUE_OPENS = [
-  { key: "TYO",  label: "TYO", sub: "True Year Open",    tf: "Monthly" },
-  { key: "TMO",  label: "TMO", sub: "True Month Open",   tf: "Weekly" },
-  { key: "TWO",  label: "TWO", sub: "True Week Open",    tf: "Daily" },
+  { key: "TYO",  label: "TYO", sub: "True Year Open",    tf: "Aylık" },
+  { key: "TMO",  label: "TMO", sub: "True Month Open",   tf: "Haftalık" },
+  { key: "TWO",  label: "TWO", sub: "True Week Open",    tf: "Günlük" },
   { key: "TDO",  label: "TDO", sub: "True Day Open",     tf: "H1–H4" },
   { key: "TSO",  label: "TSO", sub: "True Session Open", tf: "90m" },
   { key: "TMSO", label: "TMSO",sub: "True Micro Session Open", tf: "15m" },
@@ -18,9 +18,9 @@ const TRUE_OPENS = [
 
 const POSITIONS = ["ABOVE", "BELOW", "AT"];
 const INTERPRETATIONS = [
-  { value: "PREMIUM",  label: "Premium / Short-Favorable" },
-  { value: "DISCOUNT", label: "Discount / Long-Favorable" },
-  { value: "NEUTRAL",  label: "Neutral" },
+  { value: "PREMIUM",  label: "Premium / short lehine" },
+  { value: "DISCOUNT", label: "Discount / long lehine" },
+  { value: "NEUTRAL",  label: "Nötr" },
 ];
 
 type Props = {
@@ -199,12 +199,12 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <input aria-label="Price"
+              <input aria-label="Fiyat"
                 type="number" inputMode="decimal"
                 step="0.01"
                 value={to.price}
                 onChange={(e) => updateTO(key, "price", e.target.value)}
-                placeholder="Price"
+                placeholder="Fiyat"
                 className="field-input"
               />
 
@@ -239,7 +239,7 @@ export function Step5TrueOpens({ data, update, trueOpenLevels = {} }: Props) {
                 onChange={(e) => updateTO(key, "interpretation", e.target.value)}
                 className="field-input"
               >
-                <option value="">— Context —</option>
+                <option value="">— Bağlam —</option>
                 {INTERPRETATIONS.map((i) => (
                   <option key={i.value} value={i.value}>{i.label}</option>
                 ))}

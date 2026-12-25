@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useTransition, useMemo, useRef } from "react";
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
@@ -27,7 +28,7 @@ function filterLabel(v: FilterValues): string {
   if (v.instrument) parts.push(v.instrument);
   if (v.result)     parts.push(v.result);
   if (v.direction)  parts.push(v.direction);
-  if (v.session)    parts.push(v.session.replace("_", " "));
+  if (v.session)    parts.push(labelOf(SESSION_LABELS, v.session));
   if (v.dateFrom || v.dateTo) parts.push(`${v.dateFrom ?? ""}→${v.dateTo ?? ""}`);
   return parts.join(" · ");
 }
@@ -225,7 +226,7 @@ export function JournalFilters({ initialValues }: { initialValues: FilterValues 
             <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Seans</span>
             <select value={vals.session} onChange={(e) => update("session", e.target.value)} style={selectStyle}>
               <option value="">Tümü</option>
-              {SESSIONS.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+              {SESSIONS.map((s) => <option key={s} value={s}>{labelOf(SESSION_LABELS, s)}</option>)}
             </select></label>
           </div>
 

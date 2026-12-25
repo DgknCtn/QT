@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { TradeRow } from "@/app/(app)/trade-log/trade-row";
 import { PERIODS, parsePeriod, periodStartInstant } from "@/lib/analytics-period";
 import { describePnl } from "@/lib/broker/edge";
-import { BROKER_SOURCES } from "@/lib/broker/sources";
+import { findSource } from "@/lib/broker/sources";
 import { QUARTER_ORDER, SESSION_ORDER } from "@/lib/broker/stats";
 import { formatDay } from "@/lib/time/format";
 import { tradingDayKey } from "@/lib/time/trading-day";
@@ -22,7 +22,7 @@ export default async function CellPositionsPage({
   const sp = await searchParams;
   const session = SESSION_ORDER.find((s) => s.key === sp.session);
   const quarter = QUARTER_ORDER.find((q) => q === sp.quarter);
-  const source = Object.values(BROKER_SOURCES).find((s) => s.source === sp.source);
+  const source = findSource(sp.source);
   const period = parsePeriod(sp.period);
   if (!session || !quarter) redirect("/analytics");
 

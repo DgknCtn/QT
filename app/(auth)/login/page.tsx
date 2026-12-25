@@ -43,12 +43,12 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
           {/* Right: sign-in card */}
           <div className="w-full max-w-md mx-auto lg:ml-auto">
             <div className="auth-card rounded-3xl p-7 md:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: "var(--color-accent)" }}>Sign in</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: "var(--color-accent)" }}>Giriş yap</p>
               <h2 className="text-2xl font-bold mb-1.5" style={{ color: "var(--color-text-primary)" }}>Hesabına giriş yap</h2>
               <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>Devam etmek için bilgilerini gir.</p>
 
               <form action={formAction} className="space-y-4">
-                <TextField label="Email" name="email" type="email" required autoComplete="email" autoFocus placeholder="trader@qt.io" />
+                <TextField label="E-posta" name="email" type="email" required autoComplete="email" autoFocus placeholder="trader@qt.io" />
                 <PasswordField autoComplete="current-password" />
 
                 {state?.error && <AuthError>{state.error}</AuthError>}

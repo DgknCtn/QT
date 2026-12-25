@@ -124,7 +124,7 @@ export default async function EditPrepPage({ params }: { params: Promise<{ id: s
     <div className="max-w-3xl mx-auto">
       <div className="mb-5">
         <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {formatDay(prep.date, "EEEE, MMMM d, yyyy")}
+          {formatDay(prep.date, "d MMMM yyyy, EEEE")}
         </p>
         <h2 className="text-base font-semibold" style={{ color: "var(--color-text-secondary)" }}>
           Daily Prep Düzenle

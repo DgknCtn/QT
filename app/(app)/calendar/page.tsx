@@ -1,3 +1,4 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { MARKET_TIME_ZONE, tradingDayKey, zonedParts } from "@/lib/time/trading-day";
 import { dayColumnKey, zonedInputToUtc } from "@/lib/time/format";
 import { requireUserId } from "@/lib/auth";
@@ -58,7 +59,8 @@ export default async function CalendarPage({
   }
 
   return (
-    <div className="p-6 space-y-8 max-w-5xl">
+    <Page width="wide" className="space-y-8">
+      <PageHeader title="Takvim" sub="Saatler ET" />
       {/* investing.com Economic Calendar */}
       <div>
         <h2 className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
@@ -75,10 +77,10 @@ export default async function CalendarPage({
       {/* Manuel olay listesi */}
       <div>
         <h2 className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
-          Events
+          Haberlerin
         </h2>
         <CalendarClient events={events} isAdmin={dbUser?.role === "ADMIN"} />
       </div>
-    </div>
+    </Page>
   );
 }

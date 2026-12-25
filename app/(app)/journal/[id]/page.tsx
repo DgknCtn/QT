@@ -1,3 +1,4 @@
+import { SESSION_LABELS, TAG_LABELS, labelOf } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
 import { signScreenshots } from "@/lib/supabase/screenshot-urls";
 import { prisma } from "@/lib/prisma";
@@ -63,10 +64,10 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
                 {trade.direction}
               </span>
               <span className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{trade.instrument}</span>
-              <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>{trade.session?.replace("_", " ")}</span>
+              <span className="text-sm" style={{ color: "var(--color-text-muted)" }}>{labelOf(SESSION_LABELS, trade.session)}</span>
             </div>
             <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-              {formatDay(trade.date, "EEEE, MMMM d, yyyy")}
+              {formatDay(trade.date, "d MMMM yyyy, EEEE")}
             </p>
           </div>
           <div className="text-right">
@@ -75,17 +76,17 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
                 {trade.processGrade.replace("_", "+")}
               </p>
             )}
-            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Process score: {trade.processScore ?? "—"}</p>
+            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Süreç puanı: {trade.processScore ?? "—"}</p>
           </div>
         </div>
 
         {/* Metrics grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: "Result",  value: trade.result },
+            { label: "Sonuç",  value: trade.result },
             { label: "R",       value: trade.rResult != null ? `${trade.rResult >= 0 ? "+" : ""}${trade.rResult.toFixed(1)}R` : "—" },
             { label: "Risk %",  value: trade.riskPercent ? `${trade.riskPercent}%` : "—" },
-            { label: "Points",  value: trade.pnlPoints ?? "—" },
+            { label: "Puan",  value: trade.pnlPoints ?? "—" },
           ].map(({ label, value }) => (
             <div key={label} className="rounded-lg p-3" style={{ background: "var(--color-bg-surface)" }}>
               <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>{label}</p>
@@ -99,7 +100,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       <div className="rounded-xl border overflow-hidden" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: "var(--color-bg-border)" }}>
           <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
-            {trade.instrument} · TradingView Chart
+            {trade.instrument} · TradingView grafiği
           </p>
           <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>H1</span>
         </div>
@@ -108,10 +109,10 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
 
       {/* Entry details */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Entry Details</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Giriş ayrıntıları</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
           {[
-            { label: "Entry", value: trade.entryPrice },
+            { label: "Giriş", value: trade.entryPrice },
             { label: "Stop",  value: trade.stopPrice },
             { label: "TP1",   value: trade.tp1 },
             { label: "TP2",   value: trade.tp2 },
@@ -125,11 +126,11 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           ))}
         </div>
         <div className="flex gap-4 pt-2 border-t text-xs" style={{ borderColor: "var(--color-bg-border)" }}>
-          <span style={{ color: "var(--color-text-muted)" }}>Plan followed: <strong style={{ color: "var(--color-text-secondary)" }}>{trade.planFollowed ?? "—"}</strong></span>
-          <span style={{ color: "var(--color-text-muted)" }}>GO status: <strong style={{ color: "var(--color-text-secondary)" }}>{trade.goStatusAtEntry?.replace(/_/g, " ") ?? "—"}</strong></span>
+          <span style={{ color: "var(--color-text-muted)" }}>Plana uyuldu: <strong style={{ color: "var(--color-text-secondary)" }}>{trade.planFollowed ?? "—"}</strong></span>
+          <span style={{ color: "var(--color-text-muted)" }}>GO durumu: <strong style={{ color: "var(--color-text-secondary)" }}>{trade.goStatusAtEntry?.replace(/_/g, " ") ?? "—"}</strong></span>
           {trade.dailyPrep && (
             <Link href={`/daily-prep/${trade.dailyPrep.id}`} className="hover:underline" style={{ color: "var(--color-accent)" }}>
-              View linked prep →
+              Bağlı hazırlığı aç →
             </Link>
           )}
         </div>
@@ -138,18 +139,18 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       {/* Tags */}
       {(mistakeTags.length > 0 || positiveTags.length > 0) && (
         <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Tags</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Etiketler</h3>
           {mistakeTags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {mistakeTags.map((t) => (
-                <span key={t} className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>{t}</span>
+                <span key={t} className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.12)", color: "var(--color-danger)" }}>{labelOf(TAG_LABELS, t)}</span>
               ))}
             </div>
           )}
           {positiveTags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {positiveTags.map((t) => (
-                <span key={t} className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.12)", color: "var(--color-success)" }}>{t}</span>
+                <span key={t} className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.12)", color: "var(--color-success)" }}>{labelOf(TAG_LABELS, t)}</span>
               ))}
             </div>
           )}
@@ -159,7 +160,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       {/* Screenshots */}
       {trade.screenshots.length > 0 && (
         <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Screenshots</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Ekran görüntüleri</h3>
           <div className="grid grid-cols-2 gap-3">
             {trade.screenshots.map((sc) => (
               <div key={sc.id} className="space-y-1">
@@ -180,7 +181,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       {/* Notes */}
       {trade.notes && (
         <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-text-muted)" }}>Notes</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-text-muted)" }}>Notlar</h3>
           <p className="text-sm whitespace-pre-wrap leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>{trade.notes}</p>
         </div>
       )}

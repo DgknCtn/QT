@@ -1,10 +1,11 @@
+import { SESSION_LABELS } from "@/lib/labels";
 import { describePnl, type PnlStat, type PnlTrade } from "./edge";
 import type { Session, QuarterCycle } from "@prisma/client";
 
 /** Kronolojik seans sırası (ET): gün Asya ile başlar. */
 export const SESSION_ORDER: { key: Session; label: string }[] = [
-  { key: "ASIA", label: "Asya" },
-  { key: "LONDON", label: "Londra" },
+  { key: "ASIA", label: SESSION_LABELS.ASIA },
+  { key: "LONDON", label: SESSION_LABELS.LONDON },
   { key: "NY_AM", label: "NY AM" },
   { key: "NY_PM", label: "NY PM" },
 ];

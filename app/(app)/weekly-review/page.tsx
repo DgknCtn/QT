@@ -1,3 +1,5 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
+import { TAG_LABELS, labelOf } from "@/lib/labels";
 import { tint } from "@/lib/tint";
 import { BrokerWeek } from "./broker-week";
 import { CommitmentNote } from "@/components/commitment-note";
@@ -8,7 +10,6 @@ import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { tr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ReviewForm } from "./review-form";
 import { formatUsd } from "@/lib/money";
@@ -87,17 +88,11 @@ export default async function WeeklyReviewPage({
   const nextLink = `/weekly-review?w=${Math.max(weekOffset - 1, 0)}`;
 
   return (
-    <div className="p-6 max-w-6xl space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Haftalık Review</h1>
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-            {formatDay(weekStart, "d MMM", { locale: tr })} – {formatDay(weekEnd, "d MMM yyyy", { locale: tr })}
+    <Page width="wide">
+      <PageHeader title="Haftalık değerlendirme" sub={<>
+            {formatDay(weekStart, "d MMM")} – {formatDay(weekEnd, "d MMM yyyy")}
             {isCurrentWeek && <span className="ml-2 px-1.5 py-0.5 rounded text-xs" style={{ background: tint("var(--color-accent)", 8), color: "var(--color-accent)" }}>Bu hafta</span>}
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
+          </>}>
           <Link href={prevLink} aria-label="Önceki hafta"
             className="p-2 rounded-lg border transition-colors"
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)", background: "var(--color-bg-elevated)" }}>
@@ -113,8 +108,7 @@ export default async function WeeklyReviewPage({
             }}>
             <ChevronRight size={14} />
           </Link>
-        </div>
-      </div>
+      </PageHeader>
 
       {commitment && <CommitmentNote text={commitment} />}
 
@@ -124,8 +118,8 @@ export default async function WeeklyReviewPage({
           {/* Stat cards */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { label: "Trade",    value: stats.count },
-              { label: "Win Rate", value: stats.winRate != null ? `${stats.winRate}%` : "—" },
+              { label: "İşlem",    value: stats.count },
+              { label: "Kazanma oranı", value: stats.winRate != null ? `${stats.winRate}%` : "—" },
               { label: "Net R",    value: `${netR >= 0 ? "+" : ""}${netR.toFixed(2)}R`, hint: rCoverage(stats) },
             ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
               <div key={label} title={hint} className="rounded-xl border p-3 text-center" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
@@ -150,7 +144,7 @@ export default async function WeeklyReviewPage({
           {/* Grade breakdown */}
           {Object.keys(gradeCounts).length > 0 && (
             <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Process Grade</p>
+              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Süreç notu</p>
               {Object.entries(gradeCounts).map(([grade, count]) => (
                 <div key={grade} className="flex items-center gap-2">
                   <span className="text-xs font-bold w-20" style={{ color: GRADE_COLORS[grade] ?? "var(--color-text-muted)" }}>
@@ -177,10 +171,10 @@ export default async function WeeklyReviewPage({
                   <li>⚠️ En kötü: <span style={{ color: "var(--color-text-primary)" }}>{worstTrade.instrument} {worstTrade.setupType?.replace(/_/g, " ")}</span> <span style={{ color: "var(--color-danger)" }}>{(worstTrade.rResult ?? 0).toFixed(1)}R</span></li>
                 )}
                 {topMistake && (
-                  <li>🔁 En çok tekrar eden hata: <span style={{ color: "var(--color-danger)" }}>{topMistake[0]}</span> ({topMistake[1]}x)</li>
+                  <li>🔁 En çok tekrar eden hata: <span style={{ color: "var(--color-danger)" }}>{labelOf(TAG_LABELS, topMistake[0])}</span> ({topMistake[1]}x)</li>
                 )}
                 {adherencePct != null && (
-                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "var(--color-success)" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{taken.length} trade)</li>
+                  <li>📋 Plana uyum: <span style={{ color: adherencePct >= 70 ? "var(--color-success)" : "var(--color-warning)" }}>{adherencePct}%</span> ({followedCount}/{taken.length} işlem)</li>
                 )}
               </ul>
             </div>
@@ -190,7 +184,7 @@ export default async function WeeklyReviewPage({
           {trades.length > 0 ? (
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--color-bg-border)" }}>
               <div className="px-4 py-2.5 border-b" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Trade Listesi</p>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>İşlem listesi</p>
               </div>
               <div className="divide-y" style={{ borderColor: "var(--color-bg-border)" }}>
                 {trades.map((t) => {
@@ -201,7 +195,7 @@ export default async function WeeklyReviewPage({
                       style={{ background: "var(--color-bg-surface)" }}>
                       <div className="flex items-center gap-2">
                         <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                          {formatDay(t.date, "EEE dd", { locale: tr })}
+                          {formatDay(t.date, "EEE dd")}
                         </span>
                         <span className="text-xs font-bold"
                           style={{ color: t.direction === "LONG" ? "var(--color-success)" : "var(--color-danger)" }}>
@@ -240,7 +234,7 @@ export default async function WeeklyReviewPage({
           ) : (
             <div className="rounded-xl border flex items-center justify-center py-10"
               style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-              <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Bu haftaya ait trade kaydı yok</p>
+              <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Bu haftaya ait işlem kaydı yok</p>
             </div>
           )}
         </div>
@@ -274,7 +268,7 @@ export default async function WeeklyReviewPage({
                   style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                      {formatDay(wStart, "d MMM", { locale: tr })} – {formatDay(wEnd, "d MMM", { locale: tr })}
+                      {formatDay(wStart, "d MMM")} – {formatDay(wEnd, "d MMM")}
                     </p>
                     {r.overallRating && (
                       <span className="text-sm font-black" style={{ color: RATING_COLORS[r.overallRating] }}>
@@ -293,6 +287,6 @@ export default async function WeeklyReviewPage({
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

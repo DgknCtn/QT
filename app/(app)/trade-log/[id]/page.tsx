@@ -34,7 +34,7 @@ export default async function BrokerTradeDetailPage({ params }: { params: Promis
         </Link>
         <div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {formatEt(trade.entryTime, "EEEE, MMMM d, yyyy")}
+            {formatEt(trade.entryTime, "d MMMM yyyy, EEEE")}
           </p>
           <h2 className="text-base font-semibold" style={{ color: "var(--color-text-primary)" }}>
             {trade.instrument} · {trade.direction}
@@ -70,7 +70,7 @@ export default async function BrokerTradeDetailPage({ params }: { params: Promis
             <p className="font-mono font-semibold" style={{ color: "var(--color-text-primary)" }}>{trade.exitPrice}</p>
           </div>
           <div>
-            <p style={{ color: "var(--color-text-muted)" }}>Komisyon/Fee</p>
+            <p style={{ color: "var(--color-text-muted)" }}>Komisyon</p>
             <p className="font-mono font-semibold" style={{ color: "var(--color-text-primary)" }}>
               {formatUsd((trade.commission ?? 0) + (trade.fees ?? 0))}
             </p>

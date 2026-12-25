@@ -1,5 +1,6 @@
 "use client";
 
+import { IMPACT_LABELS, NEWS_TAG_LABELS, labelOf } from "@/lib/labels";
 import { ConfirmButton } from "@/components/ui-kit/confirm-button";
 import { tint } from "@/lib/tint";
 import { useState } from "react";
@@ -73,21 +74,21 @@ export function CalendarClient({
     setDeleting(eventId);
     try {
       await deleteEvent(eventId);
-      toast.success("Etkinlik silindi");
+      toast.success("Haber silindi");
     } catch {
-      toast.error("Etkinlik silinemedi");
+      toast.error("Haber silinemedi");
     } finally {
       setDeleting(null);
     }
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {events.length} event{events.length !== 1 ? "s" : ""} tracked
+            {events.length} haber
           </p>
         </div>
         <button
@@ -95,7 +96,7 @@ export function CalendarClient({
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
           style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
-          <Plus size={12} /> Add Event
+          <Plus size={12} /> Haber ekle
         </button>
       </div>
 
@@ -104,7 +105,7 @@ export function CalendarClient({
         {(["HIGH", "MEDIUM", "LOW"] as const).map((impact) => (
           <span key={impact} className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full inline-block" style={{ background: impactColor[impact] }} />
-            {impact}
+            {labelOf(IMPACT_LABELS, impact)}
           </span>
         ))}
       </div>
@@ -115,7 +116,7 @@ export function CalendarClient({
           className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
         >
-          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>No events. Add news events manually.</p>
+          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Haber yok. Elle ekleyebilirsin.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -129,12 +130,12 @@ export function CalendarClient({
                     className="text-xs font-semibold"
                     style={{ color: isToday ? "var(--color-accent)" : "var(--color-text-muted)" }}
                   >
-                    {isToday ? "TODAY — " : ""}
-                    {formatDay(dateKey, "EEEE, MMMM d")}
+                    {isToday ? "BUGÜN · " : ""}
+                    {formatDay(dateKey, "d MMMM, EEEE")}
                   </p>
                   {isToday && (
                     <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
-                      today
+                      bugün
                     </span>
                   )}
                 </div>
@@ -174,15 +175,15 @@ export function CalendarClient({
                                 }}
                               >
                                 {riskTagIcon(ev.userRiskTag)}
-                                {ev.userRiskTag.replace(/_/g, " ")}
+                                {labelOf(NEWS_TAG_LABELS, ev.userRiskTag)}
                               </span>
                             )}
                           </div>
                           {(ev.noTradeBeforeMinutes || ev.noTradeAfterMinutes) && (
                             <p className="text-xs" style={{ color: "var(--color-warning)" }}>
-                              No-trade: {ev.noTradeBeforeMinutes ? `${ev.noTradeBeforeMinutes}min before` : ""}
+                              İşlem yok: {ev.noTradeBeforeMinutes ? `${ev.noTradeBeforeMinutes}dk önce` : ""}
                               {ev.noTradeBeforeMinutes && ev.noTradeAfterMinutes ? " / " : ""}
-                              {ev.noTradeAfterMinutes ? `${ev.noTradeAfterMinutes}min after` : ""}
+                              {ev.noTradeAfterMinutes ? `${ev.noTradeAfterMinutes}dk sonra` : ""}
                             </p>
                           )}
                           {ev.notes && (
@@ -211,7 +212,7 @@ export function CalendarClient({
                               <Pencil size={12} />
                             </button>
                             <ConfirmButton
-                              question="Bu etkinlik silinsin mi?"
+                              question="Bu haber silinsin mi?"
                               aria-label="Etkinliği sil"
                               onConfirm={() => handleDelete(ev.id)}
                               disabled={deleting === ev.id}

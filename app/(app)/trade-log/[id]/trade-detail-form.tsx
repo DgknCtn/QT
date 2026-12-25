@@ -89,18 +89,18 @@ export function TradeDetailForm({
       {/* Journal */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Journal</h3>
-        <textarea aria-label="Bu trade hakkında ne düşünüyorsun? Tıkla ve yaz"
+        <textarea aria-label="Bu işlem hakkında ne düşünüyorsun? Tıkla ve yaz"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={4}
-          placeholder="Bu trade hakkında ne düşünüyorsun? Tıkla ve yaz…"
+          placeholder="Bu işlem hakkında ne düşünüyorsun? Tıkla ve yaz…"
           className="field-input resize-none"
         />
       </div>
 
       {/* Chart link */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Chart Linki</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Grafik bağlantısı</h3>
         <input aria-label="TradingView veya başka chart linki ekle"
           type="url"
           value={link}

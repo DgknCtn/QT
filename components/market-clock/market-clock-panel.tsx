@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
 import { tint } from "@/lib/tint";
 import { useMarketClock, type QIndex } from "./use-market-clock";
 
@@ -61,7 +62,7 @@ export function MarketClockPanel() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-            Aktif Session: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{session.name}</span>
+            Aktif seans: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{labelOf(SESSION_LABELS, session.name.toUpperCase().replace(" ", "_"))}</span>
             {ready && marketClosed && (
               <span className="ml-2 text-[9px] font-bold px-1 py-0.5 rounded align-middle" style={{ background: "rgba(90,90,106,0.18)", color: "var(--color-text-muted)" }}>
                 FUTURES KAPALI

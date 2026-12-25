@@ -1,3 +1,5 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
+import { SESSION_LABELS, TAG_LABELS, labelOf } from "@/lib/labels";
 import { loadReviewQueue } from "@/lib/journal/load-review-queue";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
@@ -73,28 +75,12 @@ export default async function JournalPage({
   const pageHref = (n: number) => `/journal?${query ? `${query}&` : ""}page=${n}`;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      {/* Header row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-4">
-          {[
-            { label: "Trade",    value: stats.count },
-            { label: "Win Rate", value: stats.winRate !== null ? `${stats.winRate}%` : "—" },
-            { label: "Avg R",    value: stats.avgR?.toFixed(2) ?? "—", hint: rCoverage(stats) },
-            { label: "Net P&L",  value: formatUsd(stats.netPnl, { decimals: 0, signed: true }) },
-          ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
-            <div key={label}>
-              <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{label}</p>
-              <p className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>{value}</p>
-              {hint && <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{hint}</p>}
-            </div>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
+    <Page>
+      <PageHeader title="Journal" sub="Kendi girdiğin işlemler">
           <a
             href={`/api/trades/export${query ? `?${query}` : ""}`}
             download
-            title={`${matching.length} trade'i CSV olarak indir`}
+            title={`${matching.length} işlemi CSV olarak indir`}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)", background: "var(--color-bg-elevated)" }}
           >
@@ -105,10 +91,24 @@ export default async function JournalPage({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
             style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
-            <Plus size={12} /> Log Trade
+            <Plus size={12} /> İşlem ekle
           </Link>
+      </PageHeader>
+
+        <div className="flex gap-4">
+          {[
+            { label: "İşlem",    value: stats.count },
+            { label: "Kazanma oranı", value: stats.winRate !== null ? `${stats.winRate}%` : "—" },
+            { label: "Ortalama R",    value: stats.avgR?.toFixed(2) ?? "—", hint: rCoverage(stats) },
+            { label: "Net P&L",  value: formatUsd(stats.netPnl, { decimals: 0, signed: true }) },
+          ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
+            <div key={label}>
+              <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{label}</p>
+              <p className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>{value}</p>
+              {hint && <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>{hint}</p>}
+            </div>
+          ))}
         </div>
-      </div>
 
       {waiting > 0 && (
         <Link href="/journal/review" className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-accent)", color: "var(--color-text-primary)" }}>
@@ -135,11 +135,11 @@ export default async function JournalPage({
         >
           <BookOpen size={32} style={{ color: "var(--color-text-muted)" }} />
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
-            {hasFilters ? "Filtreye uyan trade bulunamadı" : "Henüz trade eklenmedi"}
+            {hasFilters ? "Filtreye uyan işlem bulunamadı" : "Henüz işlem eklenmedi"}
           </p>
           {!hasFilters && (
             <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
-              İlk trade&apos;i ekle
+              İlk işlemi ekle
             </Link>
           )}
         </div>
@@ -158,7 +158,7 @@ export default async function JournalPage({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>
-                      {formatDay(trade.date, "MMM d")}
+                      {formatDay(trade.date, "d MMM")}
                     </span>
                     <span
                       className="text-sm font-bold"
@@ -170,7 +170,7 @@ export default async function JournalPage({
                       {trade.instrument}
                     </span>
                     <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                      {trade.session?.replace("_", " ")} · {trade.setupType}
+                      {labelOf(SESSION_LABELS, trade.session)} · {trade.setupType}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -190,10 +190,10 @@ export default async function JournalPage({
                 {(mistakeTags.length > 0 || positiveTags.length > 0) && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {mistakeTags.slice(0, 3).map((t) => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-danger)" }}>{t}</span>
+                      <span key={t} className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-danger)" }}>{labelOf(TAG_LABELS, t)}</span>
                     ))}
                     {positiveTags.slice(0, 2).map((t) => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.1)", color: "var(--color-success)" }}>{t}</span>
+                      <span key={t} className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(52,201,126,0.1)", color: "var(--color-success)" }}>{labelOf(TAG_LABELS, t)}</span>
                     ))}
                   </div>
                 )}
@@ -218,6 +218,6 @@ export default async function JournalPage({
           )}
         </div>
       )}
-    </div>
+    </Page>
   );
 }

@@ -1013,7 +1013,7 @@ export default function KatmanlarPage() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Quarterly Theory</p>
-            <h2 className="text-xl font-semibold" style={{ color: "var(--color-text-primary)" }}>Education</h2>
+            <h1 className="text-xl font-semibold" style={{ color: "var(--color-text-primary)" }}>Eğitim</h1>
           </div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }} suppressHydrationWarning>
             {ready ? `Toplam ${totalRead}/${EDU_SECTION_COUNT} okundu` : ""}

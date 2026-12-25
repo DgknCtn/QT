@@ -1,5 +1,6 @@
 "use client";
 
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { useState } from "react";
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 import {
@@ -78,13 +79,10 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
   };
 
   return (
-    <div className="max-w-lg mx-auto p-6 space-y-5">
-      <div>
-        <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Risk Hesaplayıcı</h1>
-        <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
+    <Page width="narrow">
+      <PageHeader title="Risk hesaplayıcı" sub={<>
           Hesap büyüklüğü + risk % + entry/stop → kaç kontrat alacağını hesapla
-        </p>
-      </div>
+        </>} />
 
       {/* Input card */}
       <div className="rounded-xl border p-5 space-y-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
@@ -270,6 +268,6 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

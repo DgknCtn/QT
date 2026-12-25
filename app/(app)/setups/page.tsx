@@ -193,7 +193,7 @@ export default async function SetupsPage() {
                         style={{ background: "var(--color-bg-surface)" }}
                       >
                         <div className="flex items-center gap-3 text-xs">
-                          <span style={{ color: "var(--color-text-muted)" }}>{formatDay(t.date, "MMM d")}</span>
+                          <span style={{ color: "var(--color-text-muted)" }}>{formatDay(t.date, "d MMM")}</span>
                           <span style={{ color: t.direction === "LONG" ? "var(--color-long)" : "var(--color-short)" }}>{t.direction}</span>
                           <span style={{ color: "var(--color-text-secondary)" }}>{t.instrument}</span>
                           <span style={{ color: "var(--color-text-muted)" }}>{t.session?.replace("_", " ")}</span>

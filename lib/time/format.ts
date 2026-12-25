@@ -1,5 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { format, type FormatOptions } from "date-fns";
+import { tr } from "date-fns/locale/tr";
 import { MARKET_TIME_ZONE, dayKeyInZone, tradingDayKey } from "./trading-day";
 
 /**
@@ -13,9 +14,9 @@ import { MARKET_TIME_ZONE, dayKeyInZone, tradingDayKey } from "./trading-day";
  *                 UTC midnight, so converting it to ET would move it a day back.
  */
 
-/** An instant as wall time in `zone`. */
+/** An instant as wall time in `zone`, with Turkish day and month names. */
 export function formatInZone(d: Date | string, zone: string, pattern: string, options?: FormatOptions): string {
-  return format(new TZDate(new Date(d).getTime(), zone), pattern, options);
+  return format(new TZDate(new Date(d).getTime(), zone), pattern, { locale: tr, ...options });
 }
 
 /** An instant in market time (ET). Add the "ET" label wherever it shows a clock time. */

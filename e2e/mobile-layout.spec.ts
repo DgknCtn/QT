@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGES = [
-  "/dashboard", "/daily-prep", "/daily-prep/new", "/journal", "/journal/new", "/journal/review", "/binance-log", "/okx-log",
+  "/dashboard", "/daily-prep", "/daily-prep/new", "/journal", "/journal/new", "/journal/review", "/trade-log?source=BINANCE_FUTURES", "/okx-log",
   "/trade-log", "/calendar", "/analytics", "/analytics/positions?session=ASIA&quarter=Q1", "/weekly-review", "/accounts",
   "/accounts/new", "/risk-calculator", "/katmanlar", "/settings",
 ];
