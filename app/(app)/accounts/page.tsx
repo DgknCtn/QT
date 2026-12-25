@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadFundedAccounts } from "@/lib/funded/load-accounts";
 import { AccountCard } from "./account-card";
 import { GoalsPanel } from "../goals/goals-panel";
-import { formatUsd } from "@/lib/money";
+import { formatPercent, formatUsd } from "@/lib/money";
 
 export default async function AccountsPage() {
   const supabase = await createClient();
@@ -37,7 +37,7 @@ export default async function AccountsPage() {
       {/* Combined summary */}
       {activeAccounts.length > 1 && (
         <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--color-text-muted)" }}>
+          <p className="text-xs font-semibold mb-4" style={{ color: "var(--color-text-muted)" }}>
             Toplam Özet ({activeAccounts.length} aktif hesap)
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -55,7 +55,7 @@ export default async function AccountsPage() {
                 {formatUsd(totalProfit, { decimals: 0, signed: true })}
               </p>
               <p className="text-xs mt-0.5" style={{ color: totalProfit >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-                {totalProfitPct >= 0 ? "+" : ""}{totalProfitPct.toFixed(2)}%
+                {formatPercent(totalProfitPct, { decimals: 2, signed: true })}
               </p>
             </div>
             <div>

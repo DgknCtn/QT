@@ -8,7 +8,7 @@ import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Trophy } from "lu
 import { deleteAccount, advancePhase } from "./actions";
 import type { DrawdownMode } from "@prisma/client";
 import type { LoadedFundedAccount } from "@/lib/funded/load-accounts";
-import { formatUsd } from "@/lib/money";
+import { formatPercent, formatUsd } from "@/lib/money";
 import { ProgressBar } from "@/components/ui-kit/progress-bar";
 
 const DRAWDOWN_LABELS: Record<DrawdownMode, string> = { STATIC: "sabit", TRAILING: "trailing", EOD: "gün sonu" };
@@ -65,7 +65,7 @@ export function AccountCard({ account }: Props) {
           </p>
           <p className="text-sm flex items-center justify-end gap-1 mt-0.5" style={{ color: profit >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
             {profit >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            {profit >= 0 ? "+" : ""}{profit.toFixed(2)} ({profitPct >= 0 ? "+" : ""}{profitPct.toFixed(2)}%)
+            {formatUsd(profit, { signed: true })} ({formatPercent(profitPct, { decimals: 2, signed: true })})
           </p>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function AccountCard({ account }: Props) {
         {/* Daily Loss */}
         <div>
           <div className="flex justify-between text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>
-            <span>Bugünkü Kayıp</span>
+            <span>Bugünkü kayıp</span>
             <span style={{ color: state.dayLoss >= account.maxDailyLoss * 0.8 ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
               {formatUsd(state.dayLoss, { decimals: 0 })} / {formatUsd(account.maxDailyLoss, { decimals: 0 })} limitten
             </span>

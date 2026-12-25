@@ -82,7 +82,7 @@ export default async function LevelsPage() {
 
       {Object.entries(groups).map(([group, items]) => (
         <div key={group} className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
             {group}
           </p>
           <div

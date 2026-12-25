@@ -1,3 +1,4 @@
+import { DeleteBrokerTradeButton } from "../delete-button";
 import { ZonedTime } from "@/components/zoned-time";
 import { formatEt } from "@/lib/time/format";
 import { notFound } from "next/navigation";
@@ -40,12 +41,13 @@ export default async function BrokerTradeDetailPage({ params }: { params: Promis
             {trade.instrument} · {trade.direction}
           </h2>
         </div>
+        <span className="ml-auto"><DeleteBrokerTradeButton id={trade.id} leave /></span>
       </div>
 
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Net P&L</p>
+            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Net P&L</p>
             <p className="text-3xl font-black" style={{ color: netPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
               {formatUsd(netPnl, { signed: true })}
             </p>

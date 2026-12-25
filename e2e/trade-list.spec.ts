@@ -34,3 +34,16 @@ test("every main page has exactly one main heading and speaks Turkish", async ({
     await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   }
 });
+
+test("a position can be deleted from its own page, and only after asking", async ({ page }) => {
+  await page.goto("/trade-log");
+  const total = page.getByText(/^\d+ pozisyon$/);
+  const before = parseInt((await total.textContent()) ?? "", 10);
+  await page.locator('main a[href^="/trade-log/"]').last().click();
+  await expect(page).toHaveURL(/\/trade-log\/.+/);
+  await page.getByRole("button", { name: "İşlemi sil" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Sil", exact: true }).click();
+  await expect(page).toHaveURL(/\/trade-log$/);
+  await expect(total).toHaveText(`${before - 1} pozisyon`);
+});

@@ -95,7 +95,7 @@ function TableOfContents({
         onClick={() => setCollapsed((c) => !c)}
         className="w-full flex items-center justify-between px-3 py-2.5"
       >
-        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+        <span className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
           İçindekiler · {readCount}/{sections.length}
         </span>
         <ChevronDown size={14} style={{ color: "var(--color-text-muted)", transform: collapsed ? "rotate(-90deg)" : "none", transition: "transform 150ms" }} />

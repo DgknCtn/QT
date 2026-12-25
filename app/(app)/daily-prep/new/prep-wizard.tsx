@@ -326,7 +326,7 @@ export function PrepWizard({
         <div className="flex-1">
           <div className="flex justify-between text-xs mb-1.5" style={{ color: "var(--color-text-muted)" }}>
             <span>Tamamlanma</span>
-            <span>{pct}%</span>
+            <span>%{pct}</span>
           </div>
           <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
             <div

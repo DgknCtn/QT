@@ -58,7 +58,7 @@ export function MonthlyQuarterGrid({
   return (
     <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+        <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
           Aylık Quarter (Q1-Q4)
         </h3>
         <div className="flex items-center gap-3">

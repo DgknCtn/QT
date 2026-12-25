@@ -61,7 +61,7 @@ export function MarketClockPanel() {
       {/* Header row — big clock */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ color: "var(--color-text-muted)" }}>
+          <p className="text-xs font-semibold mb-0.5" style={{ color: "var(--color-text-muted)" }}>
             Aktif seans: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{labelOf(SESSION_LABELS, session.name.toUpperCase().replace(" ", "_"))}</span>
             {ready && marketClosed && (
               <span className="ml-2 text-[9px] font-bold px-1 py-0.5 rounded align-middle" style={{ background: "rgba(90,90,106,0.18)", color: "var(--color-text-muted)" }}>
@@ -87,7 +87,7 @@ export function MarketClockPanel() {
             </p>
             <p className="text-xs mt-0.5 text-right" style={{ color: "var(--color-text-muted)" }} suppressHydrationWarning>
               {ready
-                ? (displayTz === "ET" ? `${etDateLabel} · New York` : `${trDateLabel} · Istanbul (${etDateLabel} ${etTime} ET)`)
+                ? (displayTz === "ET" ? `${etDateLabel} · New York` : `${trDateLabel} · İstanbul (${etDateLabel} ${etTime} ET)`)
                 : ""}
             </p>
           </div>
@@ -158,7 +158,7 @@ export function MarketClockPanel() {
           const color = CYCLE_Q_COLORS[qIdx] ?? "var(--color-text-muted)";
           return (
             <div key={c.key} className="rounded-lg border p-2.5" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
-              <p className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: "var(--color-text-muted)" }}>{c.key}</p>
+              <p className="text-xs font-semibold mb-1.5" style={{ color: "var(--color-text-muted)" }}>{c.key}</p>
               <div
                 className="inline-flex items-center justify-center rounded text-xs font-bold px-1.5 py-0.5 mb-1"
                 style={{ background: tint(color, 13), color }}

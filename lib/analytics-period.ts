@@ -3,10 +3,10 @@ import { MARKET_TIME_ZONE, startOfZonedDay } from "@/lib/time/trading-day";
 
 export const PERIODS = [
   { value: "all", label: "Tümü" },
-  { value: "week", label: "Bu Hafta" },
-  { value: "month", label: "Bu Ay" },
-  { value: "30d", label: "Son 30 Gün" },
-  { value: "90d", label: "Son 90 Gün" },
+  { value: "week", label: "Bu hafta" },
+  { value: "month", label: "Bu ay" },
+  { value: "30d", label: "Son 30 gün" },
+  { value: "90d", label: "Son 90 gün" },
 ] as const;
 
 export type Period = (typeof PERIODS)[number]["value"];

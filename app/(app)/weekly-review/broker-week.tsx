@@ -43,7 +43,7 @@ export async function BrokerWeek({ userId, weekStart, weekEnd }: { userId: strin
 
   return (
     <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+      <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
         Borsadan gelen sonuç
       </p>
       <ul className="space-y-1.5 text-xs" style={{ color: "var(--color-text-secondary)" }}>

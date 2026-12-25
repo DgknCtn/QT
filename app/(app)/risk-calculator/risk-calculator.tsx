@@ -81,7 +81,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
   return (
     <Page width="narrow">
       <PageHeader title="Risk hesaplayıcı" sub={<>
-          Hesap büyüklüğü + risk % + entry/stop → kaç kontrat alacağını hesapla
+          Bakiye, risk, giriş ve stop ile kaç kontrat alacağını hesapla.
         </>} />
 
       {/* Input card */}
@@ -89,7 +89,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
         {/* Balance + Risk row */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Hesap Bakiyesi ($)</span>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Hesap bakiyesi ($)</span>
             <input
               type="number" inputMode="decimal"
               value={balance}
@@ -166,7 +166,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
         {/* Entry + Stop */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Entry Fiyatı</span>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Giriş fiyatı</span>
             <input
               type="number" inputMode="decimal"
               step="0.01"
@@ -178,7 +178,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
             /></label>
           </div>
           <div>
-            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Stop Fiyatı</span>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Stop fiyatı</span>
             <input
               type="number" inputMode="decimal"
               step="0.01"
@@ -191,6 +191,12 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           </div>
         </div>
       </div>
+
+      {!valid && (
+        <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)" }}>
+          Bakiye, giriş ve stop fiyatını yazınca kontrat sayısı burada görünür.
+        </p>
+      )}
 
       {/* Result card */}
       {valid && (

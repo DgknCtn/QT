@@ -52,4 +52,17 @@ export function formatR(n: number | null | undefined, decimals = 2): string {
   return `${n < 0 ? MINUS : "+"}${abs}R`;
 }
 
+/** Turkish puts the sign first: `%57`. */
+export function formatPercent(n: number | null | undefined, { decimals = 0, signed = false } = {}): string {
+  if (n == null || !Number.isFinite(n)) return "—";
+  const abs = Math.abs(n).toFixed(decimals);
+  const sign = Number(abs) === 0 ? "" : n < 0 ? MINUS : signed ? "+" : "";
+  return `${sign}%${abs}`;
+}
+
+/** Green for a gain, red for a loss, plain for nothing. */
+export function gainColor(n: number | null | undefined): string {
+  return !n ? "var(--color-text-secondary)" : n > 0 ? "var(--color-success)" : "var(--color-danger)";
+}
+
 export { MINUS as MINUS_SIGN };

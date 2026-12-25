@@ -55,7 +55,7 @@ export function JournalLink({
     >
       <div className="flex items-center justify-between gap-3">
         <h3
-          className="text-xs font-semibold uppercase tracking-wide"
+          className="text-xs font-semibold"
           style={{ color: "var(--color-text-muted)" }}
         >
           Journal bağlantısı

@@ -50,7 +50,7 @@ export default async function TradeLogPage({ searchParams }: { searchParams: Pro
   const chips: { label: string; source?: BrokerSource }[] = [{ label: "Tümü" }, ...SOURCES.map((s) => ({ label: s.label, source: s.source }))];
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHeader title="İşlemler" sub={`${total} pozisyon${info ? ` · ${info.label}` : ""}`}>
         {info ? <ImportUploader key={info.source} source={info.source} /> : <ImportMenu />}
       </PageHeader>
@@ -98,7 +98,7 @@ export default async function TradeLogPage({ searchParams }: { searchParams: Pro
 
           <div className="space-y-4">
             {[...groups.entries()].map(([day, dayTrades]) => (
-              <div key={day} className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--color-bg-border)" }}>
+              <div key={day} className="rounded-xl border overflow-hidden" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
                 <div className="flex items-center justify-between px-4 py-2" style={{ background: "var(--color-bg-surface)" }}>
                   <span className="text-xs font-medium text-secondary">
                     {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} pozisyon
@@ -108,18 +108,18 @@ export default async function TradeLogPage({ searchParams }: { searchParams: Pro
                   </span>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
+                  <table className="w-full text-xs md:table-fixed md:min-w-[760px] max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
                     <thead>
                       <tr className="text-muted">
-                        <th className="text-left px-4 py-2">Saat</th>
+                        <th className="text-left px-4 py-2 w-24">Saat</th>
                         <th className="text-left px-3 py-2">Sembol</th>
-                        <th className="text-left px-3 py-2">Yön</th>
-                        <th className="text-left px-3 py-2">Çeyrek</th>
-                        <th className="text-right px-3 py-2">{info?.quantityLabel ?? "Miktar"}</th>
-                        <th className="text-right px-3 py-2">Giriş</th>
-                        <th className="text-right px-3 py-2">Çıkış</th>
-                        <th className="text-right px-3 py-2">Net P&L</th>
-                        <th className="px-3 py-2"><span className="sr-only">Sil</span></th>
+                        <th className="text-left px-3 py-2 w-20">Yön</th>
+                        <th className="text-left px-3 py-2 w-28">Çeyrek</th>
+                        <th className="text-right px-3 py-2 w-24">{info?.quantityLabel ?? "Miktar"}</th>
+                        <th className="text-right px-3 py-2 w-28">Giriş</th>
+                        <th className="text-right px-3 py-2 w-28">Çıkış</th>
+                        <th className="text-right px-3 py-2 w-28">Net P&L</th>
+                        <th className="px-3 py-2 w-12"><span className="sr-only">Sil</span></th>
                       </tr>
                     </thead>
                     <tbody>

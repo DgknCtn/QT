@@ -144,6 +144,6 @@ describe("computeState — clock and timezone", () => {
   });
 
   it("labels the ET date", () => {
-    expect(at(etTime(10, 12)).etDateLabel).toBe("Mon 10 Aug 2026");
+    expect(at(etTime(10, 12)).etDateLabel).toBe("Pzt 10 Ağu 2026");
   });
 });

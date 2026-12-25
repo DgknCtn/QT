@@ -35,7 +35,7 @@ type Props = { data: PrepFormData; update: (p: Partial<PrepFormData>) => void };
 
 function SectionTitle({ children, autoFilled, field }: { children: React.ReactNode; autoFilled?: string[]; field?: string }) {
   return (
-    <p className="text-xs font-semibold uppercase tracking-wide mb-2 mt-1 flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
+    <p className="text-xs font-semibold mb-2 mt-1 flex items-center gap-1.5" style={{ color: "var(--color-text-muted)" }}>
       {children}
       {autoFilled && field && <AutoFillBadge autoFilled={autoFilled} field={field} />}
     </p>

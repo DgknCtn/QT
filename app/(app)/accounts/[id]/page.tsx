@@ -1,3 +1,4 @@
+import { formatPercent } from "@/lib/money";
 import { MARKET_TIME_ZONE, tradingDayKey } from "@/lib/time/trading-day";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -111,7 +112,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             <div className="px-4 py-2.5 flex gap-4 text-xs" style={{ borderTop: "1px solid var(--color-bg-border)", color: "var(--color-text-muted)" }}>
               <span style={{ color: "var(--color-success)" }}>{winDays} kazançlı gün</span>
               <span style={{ color: "var(--color-danger)" }}>{lossDays} kayıplı gün</span>
-              <span>Kazanma oranı: {((winDays / totalDays) * 100).toFixed(0)}%</span>
+              <span>Kazanma oranı: {formatPercent((winDays / totalDays) * 100)}</span>
             </div>
           )}
         </div>
