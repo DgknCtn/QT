@@ -54,7 +54,8 @@ export function NotificationSettings() {
     setTimeout(() => setSaved(false), 2500);
   }
 
-  const supported = typeof Notification !== "undefined";
+  // The server cannot know; assume yes until the browser has taken over.
+  const supported = !hydrated || typeof Notification !== "undefined";
 
   return (
     <div className="rounded-xl border p-5 space-y-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
