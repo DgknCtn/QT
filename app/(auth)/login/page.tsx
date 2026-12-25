@@ -48,7 +48,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
               <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>Devam etmek için bilgilerini gir.</p>
 
               <form action={formAction} className="space-y-4">
-                <TextField label="E-posta" name="email" type="email" required autoComplete="email" autoFocus placeholder="trader@qt.io" />
+                <TextField label="E-posta" name="email" type="email" defaultValue={state.email} required autoComplete="email" autoFocus placeholder="trader@qt.io" />
                 <PasswordField autoComplete="current-password" />
 
                 {state?.error && <AuthError>{state.error}</AuthError>}

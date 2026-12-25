@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 export function TextField({
-  label, name, type = "text", placeholder, required, autoComplete, autoFocus, minLength,
+  label, name, type = "text", placeholder, required, autoComplete, autoFocus, minLength, defaultValue,
 }: {
   label: string;
   name: string;
@@ -14,6 +14,7 @@ export function TextField({
   autoComplete?: string;
   autoFocus?: boolean;
   minLength?: number;
+  defaultValue?: string;
 }) {
   return (
     <div>
@@ -21,6 +22,7 @@ export function TextField({
       <input
         name={name}
         type={type}
+        defaultValue={defaultValue}
         required={required}
         autoComplete={autoComplete}
         autoFocus={autoFocus}
