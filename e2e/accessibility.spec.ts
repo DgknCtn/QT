@@ -5,6 +5,7 @@ const PAGES = [
   "/dashboard", "/daily-prep", "/daily-prep/new", "/journal", "/journal/new", "/journal/review", "/trade-log?source=BINANCE_FUTURES", "/trade-log",
   "/calendar", "/analytics", "/analytics/positions?session=ASIA&quarter=Q1", "/weekly-review", "/accounts", "/accounts/new",
   "/risk-calculator", "/katmanlar", "/settings", "/privacy",
+  "/mentorship", "/mentorship/admin/mentees", "/mentorship/admin/mentees/e2e-student", "/mentorship/admin/courses", "/mentorship/admin/courses/e2e-course", "/mentorship/admin/courses/e2e-course/lessons/e2e-lesson", "/mentorship/admin/resources", "/mentorship/courses/e2e-course", "/mentorship/courses/e2e-course/lessons/e2e-lesson", "/mentorship/resources",
 ];
 
 for (const theme of ["dark", "light"]) {

@@ -55,8 +55,7 @@ export async function saveCourse(formData: FormData) {
     const maxOrder = await prisma.course.aggregate({ _max: { order: true } });
     await prisma.course.create({ data: { title, description, isPublished, order: (maxOrder._max.order ?? 0) + 1 } });
   }
-  revalidatePath("/mentorship/admin/courses");
-  revalidatePath("/mentorship");
+  revalidatePath("/mentorship", "layout");
 }
 
 export async function deleteCourse(id: string) {
@@ -112,7 +111,7 @@ export async function saveLesson(formData: FormData) {
   const content     = optionalString(formData, "content", "İçerik", 100_000);
   const videoUrl    = optionalUrl(formData, "videoUrl", "Bağlantı");
   const documentUrl = optionalUrl(formData, "documentUrl", "Bağlantı");
-  const isPublished = formData.get("isPublished") !== "false";
+  const isPublished = formData.get("isPublished") === "true";
 
   if (id) {
     await prisma.lesson.update({ where: { id }, data: { title, content, videoUrl, documentUrl, isPublished } });

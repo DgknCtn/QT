@@ -53,24 +53,24 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/journal",    label: "Journal",   icon: BookOpen,        group: "İşlemler" },
 
   { href: "/analytics",     label: "Analytics", icon: BarChart3,     group: "Analiz" },
-  { href: "/weekly-review", label: "Haftalık",  icon: CalendarCheck, group: "Analiz" },
   { href: "/accounts",      label: "Hesaplar",  icon: Wallet,        group: "Analiz" },
 
   { href: "/risk-calculator", label: "Risk",   icon: Calculator, group: "Araçlar" },
   { href: "/katmanlar",       label: "Eğitim", icon: Layers,     group: "Araçlar" },
 
+  { href: "/mentorship",      label: "Mentorship", icon: GraduationCap, group: "Diğer" },
   // The Market Research sub-app renders its own <h1> and tab bar.
   { href: "/market-research", label: "Market Research", icon: Radar, group: "Diğer", hideTopBarTitle: true, adminOnly: true },
 
   // DELIBERATELY HIDDEN from the sidebar (owner's decision) -- reachable by
   // direct URL only. They are listed here purely so the top bar can title them.
   // Do not add a `group` to these without asking first.
+  { href: "/weekly-review", label: "Haftalık",  icon: CalendarCheck },
   { href: "/levels",        label: "Levels",         icon: TrendingUp },
   { href: "/setups",        label: "Setups",         icon: Target },
   { href: "/playbook",      label: "Playbook",       icon: NotebookPen },
   { href: "/knowledge",     label: "Knowledge Base", icon: Brain },
   { href: "/goals",         label: "Goals",          icon: Target },
-  { href: "/mentorship",    label: "Mentorship",     icon: GraduationCap },
   { href: "/notion",        label: "Notion",         icon: FileText },
   { href: "/settings",      label: "Ayarlar",        icon: FileText, hideTopBarTitle: true },
 ];

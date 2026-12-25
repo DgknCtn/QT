@@ -37,6 +37,29 @@ export default async function seed() {
   await prisma.economicEvent.create({
     data: { userId: USER.id, eventName: "Core PCE Price Index m/m", currency: "USD", impact: "HIGH", dateTime: new Date(now + 600_000) },
   });
+  await prisma.user.deleteMany({ where: { id: "e2e-student" } });
+  await prisma.course.deleteMany({ where: { id: "e2e-course" } });
+  await prisma.course.create({
+    data: {
+      id: "e2e-course", title: "Quarterly Theory'ye giriş", description: "Çeyrekler, True Open ve SSMT ile bir günü okumak.", isPublished: true,
+      chapters: { create: [
+        { title: "Temeller", order: 1, lessons: { create: [
+          { id: "e2e-lesson", title: "Bir günün dört çeyreği", order: 1, isPublished: true, content: "## Özet\n\n- Q1 birikim\n- Q2 manipülasyon" },
+          { title: "True Open nedir, nerede çizilir", order: 2, isPublished: true },
+        ] } },
+        { title: "Uygulama", order: 2, lessons: { create: [{ title: "Örnek bir NY AM seansı", order: 1 }] } },
+      ] },
+    },
+  });
+  await prisma.user.create({
+    data: {
+      id: "e2e-student", email: "ogrenci@example.com", name: "Örnek Öğrenci",
+      menteeProfile: { create: { status: "ACTIVE", approvedAt: new Date(now), progress: { create: { lessonId: "e2e-lesson" } } } },
+      mentorNotes: { create: { content: "Girişi beklemeyi iyi öğrendin. Bu hafta yalnızca A+ setup'lara bak." } },
+    },
+  });
+  await prisma.resource.deleteMany({ where: { id: "e2e-resource" } });
+  await prisma.resource.create({ data: { id: "e2e-resource", title: "İşlem öncesi kontrol listesi", type: "DOCUMENT", url: "https://example.com/liste", category: "Risk" } });
   await prisma.$disconnect();
 
   // The app reads the session from this cookie; the local auth server accepts any token.
