@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/money";
 import type { SymbolStat } from "@/lib/broker/stats";
 
 /** Sembol bazlı performans — en çok kazandırandan en çok kaybettirene. */
@@ -31,10 +32,10 @@ export function SymbolTable({ stats }: { stats: SymbolStat[] }) {
                   %{Math.round((s.wins / s.count) * 100)}
                 </td>
                 <td className="px-3 py-1.5 text-right font-mono" style={{ color: "var(--color-text-muted)" }}>
-                  ${s.fees.toFixed(2)}
+                  {formatUsd(s.fees)}
                 </td>
                 <td className="px-3 py-1.5 text-right font-mono font-semibold" style={{ color }}>
-                  {positive ? "+" : ""}${s.net.toFixed(2)}
+                  {formatUsd(s.net, { signed: true })}
                 </td>
                 <td className="px-3 py-1.5">
                   {/* Ortadan iki yana büyüyen çubuk: kazandıran semboller sağa,

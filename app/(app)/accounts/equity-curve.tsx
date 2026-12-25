@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUsd } from "@/lib/money";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
 
 interface Props {
@@ -47,7 +48,7 @@ export function EquityCurve({ logs, startingBalance }: Props) {
           formatter={(value, name) => {
             const n = Number(value);
             return [
-              name === "equity" ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}` : `${n >= 0 ? "+" : ""}$${n.toFixed(2)}`,
+              name === "equity" ? formatUsd(n) : formatUsd(n, { signed: true }),
               name === "equity" ? "Equity" : "P&L",
             ] as [string, string];
           }}
@@ -56,10 +57,10 @@ export function EquityCurve({ logs, startingBalance }: Props) {
         <Line
           type="monotone"
           dataKey="equity"
-          stroke="#6366f1"
+          stroke="var(--color-accent)"
           strokeWidth={2}
           dot={false}
-          activeDot={{ r: 4, fill: "#6366f1" }}
+          activeDot={{ r: 4, fill: "var(--color-accent)" }}
         />
       </LineChart>
     </ResponsiveContainer>

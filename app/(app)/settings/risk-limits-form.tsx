@@ -41,7 +41,7 @@ export function RiskLimitsForm({
           <span className="step-label">Günlük zarar limiti ($)</span>
           <input
             name="dailyLossLimitUsd"
-            type="number"
+            type="number" inputMode="decimal"
             step="10"
             min="0"
             defaultValue={initialDailyLoss}
@@ -56,7 +56,7 @@ export function RiskLimitsForm({
           <span className="step-label">Ardışık kayıp sınırı</span>
           <input
             name="maxConsecutiveLosses"
-            type="number"
+            type="number" inputMode="decimal"
             step="1"
             min="0"
             max="20"
@@ -81,7 +81,7 @@ export function RiskLimitsForm({
           type="submit"
           disabled={pending}
           className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           {pending && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
           Limitleri kaydet

@@ -35,8 +35,8 @@ function Breakdown({ title, rows }: { title: string; rows: ReturnType<typeof bre
         </thead>
         <tbody>
           {rows.map(({ label, stat }) => (
-            <tr key={label} className="border-t" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)", opacity: stat.small ? 0.6 : 1 }}>
-              <td className="py-1.5" style={{ color: "var(--color-text-primary)" }}>{label}{stat.small && " · az örnek"}</td>
+            <tr key={label} className="border-t" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}>
+              <td className="py-1.5" style={{ color: stat.small ? "var(--color-text-muted)" : "var(--color-text-primary)" }}>{label}{stat.small && " · az örnek"}</td>
               <td className="text-right pl-3">{stat.count}</td>
               <td className="text-right pl-3 font-mono" style={{ color: stat.net >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>{usd(stat.net)}</td>
               <td className="text-right pl-3 font-mono">{usd(stat.median)}</td>

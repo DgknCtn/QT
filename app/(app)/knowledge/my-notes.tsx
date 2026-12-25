@@ -44,7 +44,7 @@ export function MyNotes({ conceptId, initialNotes }: { conceptId: string; initia
             onClick={handleSave}
             disabled={pending}
             className="rounded-lg px-2.5 py-1 text-xs font-medium transition-opacity disabled:opacity-50"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             {pending ? "Kaydediliyor…" : "Kaydet"}
           </button>

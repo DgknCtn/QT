@@ -56,7 +56,8 @@ export function QuarterMatrix({
                       </td>
                     );
                   }
-                  const intensity = maxAbs > 0 ? Math.min(Math.abs(c.net) / maxAbs, 1) : 0;
+                  // A small sample stays pale, however large its result.
+                  const intensity = c.small ? 0 : maxAbs > 0 ? Math.min(Math.abs(c.net) / maxAbs, 1) : 0;
                   const positive = c.net >= 0;
                   return (
                     <td key={q} className="px-1 py-1 text-center">
@@ -64,7 +65,6 @@ export function QuarterMatrix({
                         href={cellHref(key, q)}
                         className="block rounded-md px-2 py-1.5 hover:brightness-125"
                         style={{
-                          opacity: c.small ? 0.6 : 1,
                           background: positive
                             ? `rgba(34,197,94,${0.08 + intensity * 0.34})`
                             : `rgba(239,68,68,${0.08 + intensity * 0.34})`,
@@ -75,17 +75,17 @@ export function QuarterMatrix({
                           className="font-mono font-semibold"
                           style={{ color: positive ? "var(--color-success)" : "var(--color-danger)" }}
                         >
-                          {positive ? "+" : ""}{c.net.toFixed(0)}
+                          {usd(c.net)}
                         </div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>
+                        <div style={{ color: "var(--color-text-secondary)", fontSize: 11 }}>
                           {c.count} işlem · %{Math.round((c.wins / c.count) * 100)}
                         </div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>medyan {usd(c.median)}</div>
-                        <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>en kötü {usd(c.worst)}</div>
+                        <div style={{ color: "var(--color-text-secondary)", fontSize: 11 }}>medyan {usd(c.median)}</div>
+                        <div style={{ color: "var(--color-text-secondary)", fontSize: 11 }}>en kötü {usd(c.worst)}</div>
                         {c.netWithoutWorst != null && (
-                          <div style={{ color: "var(--color-text-muted)", fontSize: 10 }}>onsuz {usd(c.netWithoutWorst)}</div>
+                          <div style={{ color: "var(--color-text-secondary)", fontSize: 11 }}>onsuz {usd(c.netWithoutWorst)}</div>
                         )}
-                        {c.small && <div style={{ color: "var(--color-warning)", fontSize: 10 }}>az örnek</div>}
+                        {c.small && <div style={{ color: "var(--color-text-secondary)", fontSize: 11 }}>az örnek</div>}
                       </Link>
                     </td>
                   );
@@ -95,7 +95,7 @@ export function QuarterMatrix({
                   className="px-3 py-2 text-right font-mono font-semibold whitespace-nowrap"
                   style={{ color: rowCount === 0 ? "var(--color-text-muted)" : rowNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}
                 >
-                  {rowCount === 0 ? "—" : `${rowNet >= 0 ? "+" : ""}$${rowNet.toFixed(0)}`}
+                  {rowCount === 0 ? "—" : usd(rowNet)}
                 </td>
               </tr>
             );

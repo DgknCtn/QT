@@ -39,7 +39,7 @@ export function CumulativeRChart({ points }: Props) {
           }}
           formatter={(value, name) => {
             const n = Number(value);
-            return [`${n >= 0 ? "+" : ""}${n.toFixed(2)}R`, name === "cumR" ? "Kümülatif R" : "Trade R"] as [string, string];
+            return [`${n >= 0 ? "+" : ""}${n.toFixed(2)}R`, name === "cumR" ? "Kümülatif R" : "İşlem R"] as [string, string];
           }}
           labelStyle={{ color: "var(--color-text-muted)", marginBottom: 4 }}
         />
@@ -47,10 +47,10 @@ export function CumulativeRChart({ points }: Props) {
         <Line
           type="monotone"
           dataKey="cumR"
-          stroke="#6366f1"
+          stroke="var(--color-accent)"
           strokeWidth={2}
           dot={false}
-          activeDot={{ r: 4, fill: "#6366f1" }}
+          activeDot={{ r: 4, fill: "var(--color-accent)" }}
         />
       </LineChart>
     </ResponsiveContainer>

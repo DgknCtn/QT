@@ -15,7 +15,7 @@ function ProgressBar({ value, target, color }: { value: number; target: number; 
     <div className="space-y-1">
       <div className="flex justify-between text-xs" style={{ color: "var(--color-text-muted)" }}>
         <span>{value.toFixed(value % 1 === 0 ? 0 : 1)} / {target}</span>
-        <span style={{ color: done ? "#34c97e" : "var(--color-text-muted)" }}>{Math.round(pct)}%{done ? " ✓" : ""}</span>
+        <span style={{ color: done ? "var(--color-success)" : "var(--color-text-muted)" }}>{Math.round(pct)}%{done ? " ✓" : ""}</span>
       </div>
       <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
@@ -78,10 +78,10 @@ export async function GoalsPanel({ userId }: { userId: string }) {
             {currentGoal.targetR != null && (
               <div className="rounded-lg p-3 space-y-2" style={{ background: "var(--color-bg-surface)" }}>
                 <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Toplam R</p>
-                <p className="text-xl font-bold" style={{ color: totalR >= 0 ? "#34c97e" : "#ef4444" }}>
+                <p className="text-xl font-bold" style={{ color: totalR >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                   {totalR >= 0 ? "+" : ""}{totalR.toFixed(1)}R
                 </p>
-                <ProgressBar value={Math.max(totalR, 0)} target={currentGoal.targetR} color="#6366f1" />
+                <ProgressBar value={Math.max(totalR, 0)} target={currentGoal.targetR} color="var(--color-accent)" />
               </div>
             )}
 
@@ -92,7 +92,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                 <p className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
                   {winRate !== null ? `${winRate}%` : "—"}
                 </p>
-                <ProgressBar value={winRate ?? 0} target={currentGoal.targetWinRate} color="#34c97e" />
+                <ProgressBar value={winRate ?? 0} target={currentGoal.targetWinRate} color="var(--color-success)" />
               </div>
             )}
 
@@ -101,7 +101,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
               <div className="rounded-lg p-3 space-y-2" style={{ background: "var(--color-bg-surface)" }}>
                 <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Trade Sayısı</p>
                 <p className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>{count}</p>
-                <ProgressBar value={count} target={currentGoal.targetTrades} color="#f59e0b" />
+                <ProgressBar value={count} target={currentGoal.targetTrades} color="var(--color-warning)" />
               </div>
             )}
 
@@ -155,7 +155,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                     {g.targetR != null && (
                       <span>
                         <span style={{ color: "var(--color-text-muted)" }}>R: </span>
-                        <span style={{ color: actuals.totalR >= g.targetR ? "#34c97e" : "var(--color-text-secondary)" }}>
+                        <span style={{ color: actuals.totalR >= g.targetR ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                           {actuals.totalR >= 0 ? "+" : ""}{actuals.totalR.toFixed(2)}R
                         </span>
                         <span style={{ color: "var(--color-text-muted)" }}> / +{g.targetR}R</span>
@@ -164,7 +164,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                     {g.targetWinRate != null && (
                       <span>
                         <span style={{ color: "var(--color-text-muted)" }}>WR: </span>
-                        <span style={{ color: (actuals.winRate ?? 0) >= g.targetWinRate ? "#34c97e" : "var(--color-text-secondary)" }}>
+                        <span style={{ color: (actuals.winRate ?? 0) >= g.targetWinRate ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                           {actuals.winRate ?? "—"}%
                         </span>
                         <span style={{ color: "var(--color-text-muted)" }}> / {g.targetWinRate}%</span>
@@ -173,7 +173,7 @@ export async function GoalsPanel({ userId }: { userId: string }) {
                     {g.targetTrades != null && (
                       <span>
                         <span style={{ color: "var(--color-text-muted)" }}>Trades: </span>
-                        <span style={{ color: actuals.count >= g.targetTrades ? "#34c97e" : "var(--color-text-secondary)" }}>
+                        <span style={{ color: actuals.count >= g.targetTrades ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                           {actuals.count}
                         </span>
                         <span style={{ color: "var(--color-text-muted)" }}> / {g.targetTrades}</span>

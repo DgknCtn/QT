@@ -37,11 +37,11 @@ export default async function AdminCourseEditorPage({ params }: { params: Promis
         <h2 className="text-sm font-semibold mb-3" style={{ color: "var(--color-text-primary)" }}>Yeni Bölüm Ekle</h2>
         <form action={saveChapter} className="flex gap-2">
           <input type="hidden" name="courseId" value={id} />
-          <input name="title" required placeholder="Bölüm başlığı"
+          <input aria-label="Bölüm başlığı" name="title" required placeholder="Bölüm başlığı"
             className="flex-1 rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
           <button type="submit" className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium shrink-0"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             <Plus size={14} /> Ekle
           </button>
         </form>
@@ -63,7 +63,7 @@ export default async function AdminCourseEditorPage({ params }: { params: Promis
                 </Link>
                 <form action={deleteChapter.bind(null, chapter.id, id)}>
                   <button type="submit" className="p-1 rounded text-xs"
-                    style={{ color: "#ef4444" }} title="Bölümü Sil">
+                    style={{ color: "var(--color-danger)" }} title="Bölümü Sil">
                     <Trash2 size={14} />
                   </button>
                 </form>
@@ -85,7 +85,7 @@ export default async function AdminCourseEditorPage({ params }: { params: Promis
                     </span>
                     {!lesson.isPublished && (
                       <span className="text-xs px-1.5 py-0.5 rounded shrink-0"
-                        style={{ color: "#f59e0b", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
+                        style={{ color: "var(--color-warning)", background: "rgba(245,158,11,0.1)" }}>Taslak</span>
                     )}
                   </div>
                   <div className="flex gap-2 shrink-0">
@@ -96,7 +96,7 @@ export default async function AdminCourseEditorPage({ params }: { params: Promis
                     </Link>
                     <form action={deleteLesson.bind(null, lesson.id, id)}>
                       <button type="submit" className="p-1 rounded"
-                        style={{ color: "#ef4444" }} title="Dersi Sil">
+                        style={{ color: "var(--color-danger)" }} title="Dersi Sil">
                         <Trash2 size={13} />
                       </button>
                     </form>

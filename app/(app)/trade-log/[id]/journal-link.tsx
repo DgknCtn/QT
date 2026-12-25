@@ -97,7 +97,7 @@ export function JournalLink({
               onClick={loadCandidates}
               disabled={pending}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40"
-              style={{ background: "var(--color-accent)", color: "#fff" }}
+              style={{ background: "var(--color-accent-strong)", color: "#fff" }}
             >
               <Search size={13} aria-hidden="true" />
               Journal kaydı ara

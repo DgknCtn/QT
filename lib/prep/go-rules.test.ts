@@ -40,7 +40,7 @@ describe("evaluateGoBlockers", () => {
     d.entry.stopPrice = "";
     const e = evaluateGoBlockers(d);
     expect(e.canGo).toBe(false);
-    expect(e.hardBlocks).toContain("No stop defined");
+    expect(e.hardBlocks).toContain("Stop fiyatı yok");
     expect(e.allowedDecisions).not.toContain("GO");
   });
 
@@ -54,7 +54,7 @@ describe("evaluateGoBlockers", () => {
     const d = validGoPrep();
     d.ssmt.formed = "NO";
     expect(evaluateGoBlockers(d).hardBlocks).toContain(
-      "No SSMT / crack on directional idea (reversal risk)"
+      "Yönlü fikirde SSMT / crack yok (reversal riski)"
     );
   });
 
@@ -191,7 +191,7 @@ describe("decisionBlocks — sunucu kapısı", () => {
     // Kullanıcı GO seçtikten sonra geri dönüp stop'u sildi; state'te GO kaldı.
     const d = validGoPrep();
     d.entry.stopPrice = "";
-    expect(decisionBlocks(d, "GO", ctx())).toContain("No stop defined");
+    expect(decisionBlocks(d, "GO", ctx())).toContain("Stop fiyatı yok");
     expect(decisionBlocks(d, "NO_GO", ctx())).toEqual([]);
   });
 

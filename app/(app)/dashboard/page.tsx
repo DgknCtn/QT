@@ -1,3 +1,4 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { nextStep, type NextStep } from "@/lib/dashboard/next-step";
 import { loadReviewQueue } from "@/lib/journal/load-review-queue";
 import { ZonedTime } from "@/components/zoned-time";
@@ -70,19 +71,12 @@ export default async function DashboardPage() {
   const highRiskEvents = todayEvents.filter((e) => ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(e.userRiskTag ?? "") || e.impact === "HIGH");
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <Page width="wide">
       {step && <NextStepCard step={step} />}
       {guard && <RiskGuardPanel {...guard} />}
 
       {/* Header */}
-      <div>
-        <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {formatInZone(now, zone, "EEEE, MMMM d, yyyy")}
-        </p>
-        <h2 className="text-xl font-semibold" style={{ color: "var(--color-text-primary)" }}>
-          {greeting}, {user?.user_metadata?.name || user?.email?.split("@")[0] || "Trader"}
-        </h2>
-      </div>
+      <PageHeader title={<>{greeting}, {user?.user_metadata?.name || user?.email?.split("@")[0] || "Trader"}</>} sub={formatInZone(now, zone, "d MMMM yyyy, EEEE")} />
 
       {/* High-risk news banner */}
       {highRiskEvents.length > 0 && (
@@ -93,7 +87,7 @@ export default async function DashboardPage() {
           <Ban size={16} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-danger)" }} />
           <div>
             <p className="text-xs font-semibold mb-1" style={{ color: "var(--color-danger)" }}>
-              High-risk events today — review no-trade windows
+              Bugün yüksek riskli haber var, işlem yapılmayacak saatlere bak
             </p>
             <div className="flex flex-wrap gap-2">
               {highRiskEvents.map((ev) => (
@@ -103,7 +97,7 @@ export default async function DashboardPage() {
               ))}
             </div>
           </div>
-          <Link href="/calendar" className="ml-auto flex-shrink-0 text-xs" style={{ color: "var(--color-accent)" }}>View →</Link>
+          <Link href="/calendar" className="ml-auto flex-shrink-0 text-xs" style={{ color: "var(--color-accent)" }}>Aç →</Link>
         </div>
       )}
 
@@ -111,19 +105,19 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         {/* Today's Prep */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs mb-2 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Today&apos;s Prep</p>
+          <p className="text-xs mb-2 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü hazırlık</p>
           <p className="text-2xl font-bold mb-1" style={{ color: "var(--color-text-primary)" }}>
             {todayPrep ? (todayPrep.goNoGoStatus ?? "—") : "—"}
           </p>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {todayPrep ? (todayPrep.htfBias ?? "No bias") : <Link href="/daily-prep/new" style={{ color: "var(--color-accent)" }}>Hazırlığa başla →</Link>}
+            {todayPrep ? (todayPrep.htfBias ?? "Bias yok") : <Link href="/daily-prep/new" style={{ color: "var(--color-accent)" }}>Hazırlığa başla →</Link>}
           </p>
         </div>
 
         {/* Today's Bias */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Today&apos;s Bias</p>
+            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü bias</p>
             <TrendingUp size={14} style={{ color: "var(--color-text-muted)" }} />
           </div>
           {todayPrep ? (
@@ -149,13 +143,13 @@ export default async function DashboardPage() {
         {/* Today's Events */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Today&apos;s Events</p>
+            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü haberler</p>
             <AlertTriangle size={14} style={{ color: "var(--color-text-muted)" }} />
           </div>
           {todayEvents.length === 0 ? (
             <div className="space-y-1">
-              <p className="text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>No events</p>
-              <Link href="/calendar" className="text-xs" style={{ color: "var(--color-accent)" }}>Add →</Link>
+              <p className="text-sm font-medium" style={{ color: "var(--color-text-muted)" }}>Haber yok</p>
+              <Link href="/calendar" className="text-xs" style={{ color: "var(--color-accent)" }}>Ekle →</Link>
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -175,7 +169,7 @@ export default async function DashboardPage() {
               })}
               {todayEvents.length > 3 && (
                 <Link href="/calendar" className="text-xs" style={{ color: "var(--color-accent)" }}>
-                  +{todayEvents.length - 3} more →
+                  +{todayEvents.length - 3} tane daha →
                 </Link>
               )}
             </div>
@@ -212,7 +206,7 @@ export default async function DashboardPage() {
 
       {/* Market Clock Panel */}
       <MarketClockPanel />
-    </div>
+    </Page>
   );
 }
 
@@ -239,8 +233,8 @@ function NextStepCard({ step }: { step: NextStep }) {
 }
 
 function getGreeting(h: number) {
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return "Günaydın";
+  if (h < 17) return "İyi günler";
+  return "İyi akşamlar";
 }
 

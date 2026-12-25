@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
     <AuthCard title="Şifreni sıfırla">
       <form action={formAction} className="space-y-4">
         <AuthText>Sana yeni şifre belirleyebileceğin bir bağlantı gönderelim.</AuthText>
-        <TextField label="Email" name="email" type="email" required autoComplete="email" autoFocus />
+        <TextField label="E-posta" name="email" type="email" required autoComplete="email" autoFocus />
         {state.error && <AuthError>{state.error}</AuthError>}
         <AuthSubmit pending={pending}>Bağlantı gönder</AuthSubmit>
       </form>

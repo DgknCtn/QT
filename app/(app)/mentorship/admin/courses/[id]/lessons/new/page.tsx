@@ -39,31 +39,31 @@ export default async function NewLessonPage({
         <input type="hidden" name="courseId" value={id} />
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Ders Başlığı *</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Ders Başlığı *</span>
           <input name="title" required placeholder="Ders başlığı"
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Video URL (YouTube, Vimeo vb.)</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Video URL (YouTube, Vimeo vb.)</span>
           <input name="videoUrl" type="url" placeholder="https://..."
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Doküman / PDF URL (Drive, Notion vb.)</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Doküman / PDF URL (Drive, Notion vb.)</span>
           <input name="documentUrl" type="url" placeholder="https://..."
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Açıklama / Notlar (Markdown)</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Açıklama / Notlar (Markdown)</span>
           <textarea name="content" rows={8} placeholder="Ders içeriği, notlar..."
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none resize-y"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div className="flex items-center gap-2">
@@ -74,7 +74,7 @@ export default async function NewLessonPage({
         <div className="flex gap-3">
           <button type="submit"
             className="px-5 py-2.5 rounded-lg text-sm font-semibold"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             Kaydet
           </button>
           <Link href={`/mentorship/admin/courses/${id}`}

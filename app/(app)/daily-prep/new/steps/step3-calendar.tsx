@@ -1,5 +1,6 @@
 "use client";
 
+import { IMPACT_LABELS, NEWS_TAG_LABELS, labelOf } from "@/lib/labels";
 import { useState } from "react";
 import { Plus, Trash2, CalendarDays } from "lucide-react";
 import type { PrepFormData, NewsEvent } from "../types";
@@ -7,13 +8,6 @@ import type { CalendarEventItem } from "../actions";
 
 const IMPACTS = ["HIGH", "MEDIUM", "LOW"];
 const RISK_TAGS = ["IGNORE", "WATCH", "HIGH_RISK", "NO_TRADE_WINDOW", "DATA_HIGH_LOW_RELEVANT"];
-const RISK_LABELS: Record<string, string> = {
-  IGNORE: "Ignore",
-  WATCH: "Watch",
-  HIGH_RISK: "High Risk",
-  NO_TRADE_WINDOW: "No Trade Window",
-  DATA_HIGH_LOW_RELEVANT: "Data H/L Relevant",
-};
 
 const IMPACT_COLOR: Record<string, { bg: string; color: string }> = {
   HIGH:   { bg: "rgba(239,68,68,0.15)",   color: "var(--color-danger)" },
@@ -88,7 +82,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
                   }}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={ic}>{evt.impact}</span>
+                    <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={ic}>{labelOf(IMPACT_LABELS, evt.impact)}</span>
                     <span className="text-xs font-medium" style={{ color: "var(--color-text-primary)" }}>{evt.eventName}</span>
                     <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{evt.timeStr} ET · {evt.currency}</span>
                   </div>
@@ -120,7 +114,7 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
                       color: evt.impact === "HIGH" ? "var(--color-danger)" : evt.impact === "MEDIUM" ? "var(--color-warning)" : "var(--color-success)",
                     }}
                   >
-                    {evt.impact}
+                    {labelOf(IMPACT_LABELS, evt.impact)}
                   </span>
                   <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>{evt.eventName}</span>
                   <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{evt.time} · {evt.currency}</span>
@@ -137,12 +131,12 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
                     onClick={() => updateEvent(evt.id, "riskTag", tag)}
                     className="px-2 py-0.5 rounded text-xs border transition-colors"
                     style={{
-                      background: evt.riskTag === tag ? "var(--color-accent)" : "transparent",
+                      background: evt.riskTag === tag ? "var(--color-accent-strong)" : "transparent",
                       borderColor: evt.riskTag === tag ? "var(--color-accent)" : "var(--color-bg-border)",
                       color: evt.riskTag === tag ? "#fff" : "var(--color-text-muted)",
                     }}
                   >
-                    {RISK_LABELS[tag]}
+                    {labelOf(NEWS_TAG_LABELS, tag)}
                   </button>
                 ))}
               </div>
@@ -153,37 +147,37 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
 
       {/* Add form */}
       <div className="rounded-lg border p-3 space-y-3" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
-        <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Add Economic Event</p>
-        <div className="grid grid-cols-3 gap-2">
+        <p className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>Ekonomik haber ekle</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="col-span-2">
-            <input
+            <input aria-label="Haber adı"
               type="text"
               value={form.eventName}
               onChange={(e) => setForm((f) => ({ ...f, eventName: e.target.value }))}
-              placeholder="Event name (CPI, NFP, FOMC…)"
+              placeholder="Haber adı (CPI, NFP, FOMC…)"
               className="field-input"
             />
           </div>
-          <input
+          <input aria-label="Haber saati (ET)"
             type="time"
             value={form.time}
             onChange={(e) => setForm((f) => ({ ...f, time: e.target.value }))}
             className="field-input"
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <input
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input aria-label="USD / EUR"
             type="text"
             value={form.currency}
             onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}
             placeholder="USD / EUR…"
             className="field-input"
           />
-          <select value={form.impact} onChange={(e) => setForm((f) => ({ ...f, impact: e.target.value }))} className="field-input">
-            {IMPACTS.map((i) => <option key={i} value={i}>{i}</option>)}
+          <select aria-label="Etki" value={form.impact} onChange={(e) => setForm((f) => ({ ...f, impact: e.target.value }))} className="field-input">
+            {IMPACTS.map((i) => <option key={i} value={i}>{labelOf(IMPACT_LABELS, i)}</option>)}
           </select>
-          <select value={form.riskTag} onChange={(e) => setForm((f) => ({ ...f, riskTag: e.target.value }))} className="field-input">
-            {RISK_TAGS.map((t) => <option key={t} value={t}>{RISK_LABELS[t]}</option>)}
+          <select aria-label="Risk etiketi" value={form.riskTag} onChange={(e) => setForm((f) => ({ ...f, riskTag: e.target.value }))} className="field-input">
+            {RISK_TAGS.map((t) => <option key={t} value={t}>{labelOf(NEWS_TAG_LABELS, t)}</option>)}
           </select>
         </div>
         <button
@@ -191,9 +185,9 @@ export function Step3Calendar({ data, update, calendarEvents = [] }: Props) {
           onClick={addEvent}
           disabled={!form.eventName || !form.time}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 transition-opacity"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
-          <Plus size={12} /> Add Event
+          <Plus size={12} /> Haber ekle
         </button>
       </div>
     </div>

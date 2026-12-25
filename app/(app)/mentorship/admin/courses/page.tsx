@@ -30,15 +30,15 @@ export default async function AdminCoursesPage() {
         <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--color-text-primary)" }}>Yeni Kurs</h2>
         <form action={saveCourse} className="space-y-3">
           <input type="hidden" name="isPublished" value="false" />
-          <input name="title" required placeholder="Kurs başlığı"
+          <input aria-label="Kurs başlığı" name="title" required placeholder="Kurs başlığı"
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
-          <input name="description" placeholder="Açıklama (isteğe bağlı)"
+          <input aria-label="Açıklama" name="description" placeholder="Açıklama (isteğe bağlı)"
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
           <button type="submit"
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             <Plus size={14} /> Oluştur
           </button>
         </form>
@@ -60,7 +60,7 @@ export default async function AdminCoursesPage() {
               </p>
             </div>
             <span className="px-2 py-0.5 rounded text-xs font-medium shrink-0"
-              style={{ color: c.isPublished ? "#34c97e" : "#f59e0b", background: c.isPublished ? "rgba(52,201,126,0.12)" : "rgba(245,158,11,0.12)" }}>
+              style={{ color: c.isPublished ? "var(--color-success)" : "var(--color-warning)", background: c.isPublished ? "rgba(52,201,126,0.12)" : "rgba(245,158,11,0.12)" }}>
               {c.isPublished ? "Yayında" : "Taslak"}
             </span>
             <div className="flex gap-2 shrink-0">
@@ -77,7 +77,7 @@ export default async function AdminCoursesPage() {
               </form>
               <form action={deleteCourse.bind(null, c.id)}>
                 <button type="submit" className="px-3 py-1 rounded text-xs font-medium"
-                  style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444" }}>
+                  style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-danger)" }}>
                   Sil
                 </button>
               </form>

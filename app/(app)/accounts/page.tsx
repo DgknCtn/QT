@@ -1,3 +1,4 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import Link from "next/link";
 import { Plus, Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -22,23 +23,16 @@ export default async function AccountsPage() {
   const todayPnlTotal  = activeAccounts.reduce((s, a) => s + a.state.todayPnl, 0);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Funded Accounts</h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-            {accounts.length} hesap · {activeAccounts.length} aktif
-          </p>
-        </div>
+    <Page>
+      <PageHeader title="Hesaplar" sub={`${accounts.length} hesap · ${activeAccounts.length} aktif`}>
         <Link
           href="/accounts/new"
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
-          <Plus size={14} /> Hesap Ekle
+          <Plus size={14} /> Hesap ekle
         </Link>
-      </div>
+      </PageHeader>
 
       {/* Combined summary */}
       {activeAccounts.length > 1 && (
@@ -54,20 +48,20 @@ export default async function AccountsPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Toplam Kar/Zarar</p>
+              <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Toplam kâr/zarar</p>
               <p className="text-xl font-black font-mono flex items-center gap-1"
-                style={{ color: totalProfit >= 0 ? "#34c97e" : "#ef4444" }}>
+                style={{ color: totalProfit >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                 {totalProfit >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
                 {formatUsd(totalProfit, { decimals: 0, signed: true })}
               </p>
-              <p className="text-xs mt-0.5" style={{ color: totalProfit >= 0 ? "#34c97e" : "#ef4444" }}>
+              <p className="text-xs mt-0.5" style={{ color: totalProfit >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                 {totalProfitPct >= 0 ? "+" : ""}{totalProfitPct.toFixed(2)}%
               </p>
             </div>
             <div>
               <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&L</p>
               <p className="text-xl font-black font-mono"
-                style={{ color: todayPnlTotal > 0 ? "#34c97e" : todayPnlTotal < 0 ? "#ef4444" : "var(--color-text-primary)" }}>
+                style={{ color: todayPnlTotal > 0 ? "var(--color-success)" : todayPnlTotal < 0 ? "var(--color-danger)" : "var(--color-text-primary)" }}>
                 {formatUsd(todayPnlTotal, { decimals: 0, signed: true })}
               </p>
             </div>
@@ -92,7 +86,7 @@ export default async function AccountsPage() {
           <Link
             href="/accounts/new"
             className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
             İlk hesabı ekle
           </Link>
@@ -112,6 +106,6 @@ export default async function AccountsPage() {
       <div className="pt-2 border-t" style={{ borderColor: "var(--color-bg-border)" }}>
         <GoalsPanel userId={user.id} />
       </div>
-    </div>
+    </Page>
   );
 }

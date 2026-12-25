@@ -1,11 +1,11 @@
 "use client";
 
+import { DEFAULT_PREFS, type NotifPrefs } from "@/lib/notifications/reminders";
+import { showNotification } from "@/lib/notifications/show";
 import { useMemo, useState } from "react";
 import { useIsHydrated, useStoredValue } from "@/lib/use-stored-value";
 import { Bell, CheckCircle } from "lucide-react";
 import {
-  type NotifPrefs,
-  DEFAULT_PREFS,
   PREFS_STORAGE_KEY,
   savePrefs,
 } from "@/components/notification-scheduler";
@@ -84,7 +84,7 @@ export function NotificationSettings() {
           type="button"
           onClick={requestPermission}
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           <Bell size={14} /> Bildirim İzni Ver
         </button>
@@ -112,14 +112,46 @@ export function NotificationSettings() {
         </label>
         {prefs.dailyEnabled && (
           <div className="ml-6">
-            <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</label>
+            <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
             <input
               type="time"
               value={prefs.dailyTime}
               onChange={(e) => update({ dailyTime: e.target.value })}
               className="field-input w-32"
-            />
+            /></label>
           </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.newsEnabled}
+            onChange={(e) => update({ newsEnabled: e.target.checked })}
+            className="w-3.5 h-3.5 rounded accent-blue-500"
+            disabled={permission !== "granted"}
+          />
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>Yüksek etkili habere 15 dakika kala</span>
+        </label>
+      </div>
+
+      <div className="space-y-2">
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.reviewEnabled}
+            onChange={(e) => update({ reviewEnabled: e.target.checked })}
+            className="w-3.5 h-3.5 rounded accent-blue-500"
+            disabled={permission !== "granted"}
+          />
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>İnceleme bekleyen işlem varsa</span>
+        </label>
+        {prefs.reviewEnabled && (
+          <label className="ml-6 block">
+            <span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
+            <input type="time" value={prefs.reviewTime} onChange={(e) => update({ reviewTime: e.target.value })} className="field-input w-32" />
+          </label>
         )}
       </div>
 
@@ -140,7 +172,7 @@ export function NotificationSettings() {
         {prefs.weeklyEnabled && (
           <div className="ml-6 flex gap-3">
             <div>
-              <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Gün</label>
+              <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Gün</span>
               <select
                 value={prefs.weeklyDay}
                 onChange={(e) => update({ weeklyDay: parseInt(e.target.value) })}
@@ -149,16 +181,16 @@ export function NotificationSettings() {
                 {DAYS.map((d, i) => (
                   <option key={i} value={i}>{d}</option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <div>
-              <label className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</label>
+              <label className="block"><span className="block text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Saat</span>
               <input
                 type="time"
                 value={prefs.weeklyTime}
                 onChange={(e) => update({ weeklyTime: e.target.value })}
                 className="field-input w-32"
-              />
+              /></label>
             </div>
           </div>
         )}
@@ -169,7 +201,7 @@ export function NotificationSettings() {
           type="button"
           onClick={handleSave}
           className="px-4 py-2 rounded-lg text-sm font-medium transition-opacity"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           Kaydet
         </button>
@@ -177,10 +209,7 @@ export function NotificationSettings() {
           <button
             type="button"
             onClick={() => {
-              new Notification("QT — Test Bildirimi", {
-                body: "Bildirimler çalışıyor!",
-                icon: "/qtlogo.png",
-              });
+              void showNotification("QT: test bildirimi", "Bildirimler çalışıyor.", "/settings");
             }}
             className="px-3 py-2 rounded-lg text-sm border transition-colors"
             style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-muted)" }}

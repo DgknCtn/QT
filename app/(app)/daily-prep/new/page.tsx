@@ -34,11 +34,11 @@ export default async function NewPrepPage({
     <div className="max-w-3xl mx-auto">
       <div className="mb-5">
         <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-          {formatEt(new Date(), "EEEE, MMMM d, yyyy")}
+          {formatEt(new Date(), "d MMMM yyyy, EEEE")}
         </p>
-        <h2 className="text-base font-semibold" style={{ color: "var(--color-text-secondary)" }}>
-          New Daily Prep
-        </h2>
+        <h1 className="text-base font-semibold" style={{ color: "var(--color-text-secondary)" }}>
+          Yeni hazırlık
+        </h1>
       </div>
       {commitment && <div className="mb-3"><CommitmentNote text={commitment} /></div>}
       <PrepWizard

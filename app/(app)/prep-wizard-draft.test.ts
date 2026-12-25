@@ -10,7 +10,7 @@ it("lets an unfinished prep be saved as a draft", () => {
   const html = renderToStaticMarkup(
     createElement(PrepWizard, { userId: "u", goContext: { maxRiskPerTrade: 1, guardStatus: "OPEN" } })
   );
-  const button = html.match(/<button[^>]*>(?=Save as Draft)/)?.[0];
+  const button = html.match(/<button[^>]*>(?=Taslak kaydet)/)?.[0];
   expect(button).toBeDefined();
   expect(button).not.toContain('disabled=""');
 });

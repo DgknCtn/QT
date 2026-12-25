@@ -1,13 +1,14 @@
 "use client";
 
+import { ANSWER_LABELS, labelOf } from "@/lib/labels";
 import type { PrepFormData } from "../types";
 
 const DFR_TYPES = [
-  { value: "MONTHLY",     label: "Monthly DFR",      tf: "4H" },
-  { value: "WEEKLY",      label: "Weekly DFR",       tf: "1H" },
-  { value: "DAILY_ADFR",  label: "Daily / ADFR",     tf: "15m" },
+  { value: "MONTHLY",     label: "Aylık DFR",      tf: "4H" },
+  { value: "WEEKLY",      label: "Haftalık DFR",       tf: "1H" },
+  { value: "DAILY_ADFR",  label: "Günlük / ADFR",     tf: "15m" },
   { value: "M90",         label: "90m DFR",          tf: "5m" },
-  { value: "CUSTOM",      label: "Custom",           tf: "" },
+  { value: "CUSTOM",      label: "Özel",           tf: "" },
 ];
 const Q1_QUALITIES = ["CONSOLIDATION", "EXPANSION", "MIXED", "UNKNOWN"];
 const THREE_STATE = ["YES", "NO", "UNSURE"];
@@ -24,7 +25,7 @@ function calcScore(dfr: PrepFormData["dfr"]): { score: number; band: string; lab
   if (dfr.nearPriorPoi) s += 1;
 
   const band = s >= 4 ? "HIGH" : s >= 1 ? "MEDIUM" : "LOW";
-  const label = s >= 4 ? "High Quality" : s >= 1 ? "Medium Quality" : "Low Quality";
+  const label = s >= 4 ? "Yüksek kalite" : s >= 1 ? "Orta kalite" : "Düşük kalite";
   return { score: s, band, label };
 }
 
@@ -48,7 +49,7 @@ export function Step6DFR({ data, update }: Props) {
     <div className="space-y-4 pt-3">
       {/* DFR Type */}
       <div>
-        <label className="step-label">DFR Type</label>
+        <label className="step-label">DFR türü</label>
         <div className="flex flex-wrap gap-1.5">
           {DFR_TYPES.map((t) => (
             <button
@@ -57,7 +58,7 @@ export function Step6DFR({ data, update }: Props) {
               onClick={() => upd("dfrType", t.value)}
               className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: dfr.dfrType === t.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: dfr.dfrType === t.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: dfr.dfrType === t.value ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: dfr.dfrType === t.value ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -70,25 +71,25 @@ export function Step6DFR({ data, update }: Props) {
       </div>
 
       {/* DFR Levels */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label className="step-label">DFR High</label>
-          <input type="number" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Price" className="field-input" />
+          <label className="block"><span className="step-label">DFR High</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrHigh} onChange={(e) => upd("dfrHigh", e.target.value)} placeholder="Fiyat" className="field-input" /></label>
         </div>
         <div>
-          <label className="step-label">DFR Low</label>
-          <input type="number" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Price" className="field-input" />
+          <label className="block"><span className="step-label">DFR Low</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrLow} onChange={(e) => upd("dfrLow", e.target.value)} placeholder="Fiyat" className="field-input" /></label>
         </div>
         <div>
-          <label className="step-label">DFR 0.5 (auto)</label>
-          <input type="number" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" />
+          <label className="block"><span className="step-label">DFR 0.5 (otomatik)</span>
+          <input type="number" inputMode="decimal" step="0.01" value={dfr.dfrMid} readOnly className="field-input opacity-60 cursor-default" /></label>
         </div>
       </div>
 
       {/* Q1 quality + equals Q1 */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="step-label">Q1 Nature</label>
+          <label className="step-label">Q1 karakteri</label>
           <div className="flex gap-1.5">
             {Q1_QUALITIES.map((q) => (
               <button
@@ -97,7 +98,7 @@ export function Step6DFR({ data, update }: Props) {
                 onClick={() => upd("q1Quality", q)}
                 className="flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors"
                 style={{
-                  background: dfr.q1Quality === q ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: dfr.q1Quality === q ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: dfr.q1Quality === q ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: dfr.q1Quality === q ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -117,12 +118,12 @@ export function Step6DFR({ data, update }: Props) {
                 onClick={() => upd("highLowEqualsQ1", s)}
                 className="flex-1 py-1.5 rounded-lg border text-xs font-medium transition-colors"
                 style={{
-                  background: dfr.highLowEqualsQ1 === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: dfr.highLowEqualsQ1 === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: dfr.highLowEqualsQ1 === s ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: dfr.highLowEqualsQ1 === s ? "#fff" : "var(--color-text-secondary)",
                 }}
               >
-                {s}
+                {labelOf(ANSWER_LABELS, s)}
               </button>
             ))}
           </div>
@@ -133,11 +134,11 @@ export function Step6DFR({ data, update }: Props) {
       <div className="flex gap-4">
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={dfr.alignsWithBias} onChange={(e) => upd("alignsWithBias", e.target.checked)} className="w-3.5 h-3.5 rounded accent-blue-500" />
-          <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>Aligns with HTF bias</span>
+          <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>HTF bias ile uyumlu</span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={dfr.nearPriorPoi} onChange={(e) => upd("nearPriorPoi", e.target.checked)} className="w-3.5 h-3.5 rounded accent-blue-500" />
-          <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>Near prior POI / TOI</span>
+          <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>Önceki POI / TOI&apos;ye yakın</span>
         </label>
       </div>
 
@@ -146,19 +147,19 @@ export function Step6DFR({ data, update }: Props) {
         <div className="rounded-lg p-3 border" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold" style={{ color: bandColor }}>{label}</span>
-            <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Score: {score}</span>
+            <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Puan: {score}</span>
           </div>
           {band === "LOW" && (
             <p className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
-              Low quality DFR. Avoid using as main trade reason or blind limit entry.
+              Düşük kaliteli DFR. Ana işlem gerekçesi yapma, körlemesine limit koyma.
             </p>
           )}
         </div>
       )}
 
       <div>
-        <label className="step-label">Notes</label>
-        <textarea value={dfr.notes} onChange={(e) => upd("notes", e.target.value)} rows={2} placeholder="DFR context notes…" className="field-input resize-none" />
+        <label className="block"><span className="step-label">Notlar</span>
+        <textarea value={dfr.notes} onChange={(e) => upd("notes", e.target.value)} rows={2} placeholder="DFR notları…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

@@ -60,7 +60,7 @@ export default async function MentorshipPage() {
           <form action={requestMenteeAccess}>
             <button type="submit"
               className="px-5 py-2.5 rounded-lg text-sm font-semibold transition-opacity"
-              style={{ background: "var(--color-accent)", color: "#fff" }}>
+              style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
               Erişim Talep Et
             </button>
           </form>
@@ -76,7 +76,7 @@ export default async function MentorshipPage() {
     return (
       <div className="p-6 max-w-lg">
         <div className="rounded-xl p-8 border text-center" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <Clock size={36} className="mx-auto mb-4" style={{ color: "#f59e0b" }} />
+          <Clock size={36} className="mx-auto mb-4" style={{ color: "var(--color-warning)" }} />
           <h2 className="text-lg font-bold mb-2" style={{ color: "var(--color-text-primary)" }}>Onay Bekleniyor</h2>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
             Erişim talebiniz mentor tarafından inceleniyor. Onaylandıktan sonra içeriklere erişebileceksiniz.
@@ -192,7 +192,7 @@ export default async function MentorshipPage() {
               {firstIncomplete.title}
             </p>
           </div>
-          <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
+          <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             Devam Et <ChevronRight size={12} />
           </div>
         </Link>
@@ -223,12 +223,12 @@ export default async function MentorshipPage() {
                   <div className="mt-auto">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{doneLessons}/{totalLessons} ders</span>
-                      <span className="text-xs font-medium" style={{ color: pct === 100 ? "#34c97e" : "var(--color-text-secondary)" }}>
+                      <span className="text-xs font-medium" style={{ color: pct === 100 ? "var(--color-success)" : "var(--color-text-secondary)" }}>
                         {pct === 100 ? <span className="flex items-center gap-1"><CheckCircle2 size={12} /> Tamamlandı</span> : `%${pct}`}
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
-                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct === 100 ? "#34c97e" : "var(--color-accent)" }} />
+                      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }} />
                     </div>
                   </div>
                 </Link>

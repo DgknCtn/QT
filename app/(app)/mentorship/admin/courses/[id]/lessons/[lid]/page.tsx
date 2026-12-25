@@ -34,31 +34,31 @@ export default async function EditLessonPage({
         <input type="hidden" name="courseId" value={id} />
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Ders Başlığı *</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Ders Başlığı *</span>
           <input name="title" required defaultValue={lesson.title}
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Video URL</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Video URL</span>
           <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""}
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Doküman URL</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Doküman URL</span>
           <input name="documentUrl" type="url" defaultValue={lesson.documentUrl ?? ""}
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Açıklama / Notlar</label>
+          <label className="block"><span className="block text-xs font-medium mb-1.5" style={{ color: "var(--color-text-secondary)" }}>Açıklama / Notlar</span>
           <textarea name="content" rows={8} defaultValue={lesson.content ?? ""}
             className="w-full rounded-lg px-3 py-2.5 text-sm outline-none resize-y"
-            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
+            style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} /></label>
         </div>
 
         <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export default async function EditLessonPage({
         <div className="flex gap-3">
           <button type="submit"
             className="px-5 py-2.5 rounded-lg text-sm font-semibold"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             Kaydet
           </button>
           <Link href={`/mentorship/admin/courses/${id}`}

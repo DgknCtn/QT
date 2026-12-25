@@ -1,9 +1,10 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { isTakenTrade, journalStats, rCoverage } from "@/lib/journal/stats";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { PERIODS, parsePeriod, periodStart, periodStartInstant } from "@/lib/analytics-period";
 import { dayColumnKey } from "@/lib/time/format";
-import { BROKER_SOURCES } from "@/lib/broker/sources";
+import { BROKER_SOURCES, findSource } from "@/lib/broker/sources";
 import { RealResults } from "./real-results";
 import { Experiments } from "./experiments";
 import { MARKET_TIME_ZONE, startOfZonedDay, zonedParts } from "@/lib/time/trading-day";
@@ -70,7 +71,7 @@ export default async function AnalyticsPage({
 }) {
   const sp = await searchParams;
   const period = parsePeriod(sp.period);
-  const source = Object.values(BROKER_SOURCES).find((s) => s.source === sp.source)?.source;
+  const source = findSource(sp.source)?.source;
   const pageQuery = (o: Record<string, string | undefined>) => new URLSearchParams(Object.entries(o).flatMap(([k, v]) => (v ? [[k, v]] : []))).toString();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -83,8 +84,8 @@ export default async function AnalyticsPage({
         <div className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
-          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
-            Log trade
+          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
+            İşlem ekle
           </Link>
         </div>
       </div>
@@ -118,8 +119,8 @@ export default async function AnalyticsPage({
         <div className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz işlem yok. Analiz için önce bir işlem kaydet ya da broker CSV’si içe aktar.</p>
-          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
-            Log trade
+          <Link href="/journal/new" className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
+            İşlem ekle
           </Link>
         </div>
       </div>
@@ -216,11 +217,8 @@ export default async function AnalyticsPage({
   const monthNames = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-
-      {/* Header with CSV export */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold" style={{ color: "var(--color-text-primary)" }}>Analytics</h1>
+    <Page>
+      <PageHeader title="Analytics">
         <a
           href="/api/trades/export"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border"
@@ -228,7 +226,7 @@ export default async function AnalyticsPage({
         >
           <Download size={12} /> CSV İndir
         </a>
-      </div>
+      </PageHeader>
 
       {/* Period filter */}
       {(() => {
@@ -240,7 +238,7 @@ export default async function AnalyticsPage({
                 href={`/analytics?${pageQuery({ period: p.value, source })}`}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
                 style={{
-                  background: period === p.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+                  background: period === p.value ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
                   borderColor: period === p.value ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: period === p.value ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -267,14 +265,14 @@ export default async function AnalyticsPage({
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Win Rate" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} trade`} />
-        <StatCard label="Avg R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
+        <StatCard label="Kazanma oranı" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} işlem`} />
+        <StatCard label="Ortalama R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
         <StatCard label="Net P&L" value={formatUsd(stats.netPnl, { decimals: 0, signed: true })} sub={`${ft.length} kayıt`} />
         <StatCard
           label="Max Drawdown"
           value={rCurve.length > 0 ? `${mdd.toFixed(1)}R` : null}
           sub="kümülatif R eğrisinden"
-          valueColor={mdd > 0 ? "#ef4444" : undefined}
+          valueColor={mdd > 0 ? "var(--color-danger)" : undefined}
         />
       </div>
 
@@ -289,7 +287,7 @@ export default async function AnalyticsPage({
             href={`/analytics?${pageQuery({ period, source: s.value })}`}
             className="px-3 py-1.5 rounded-lg text-xs font-medium border"
             style={{
-              background: source === s.value ? "var(--color-accent)" : "var(--color-bg-elevated)",
+              background: source === s.value ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
               borderColor: source === s.value ? "var(--color-accent)" : "var(--color-bg-border)",
               color: source === s.value ? "#fff" : "var(--color-text-secondary)",
             }}
@@ -318,12 +316,12 @@ export default async function AnalyticsPage({
       {/* Cumulative R chart */}
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--color-text-muted)" }}>
-          Kümülatif R Eğrisi · {rCurve.length} trade
+          Kümülatif R Eğrisi · {rCurve.length} işlem
         </p>
         {rCurve.length > 1 ? (
           <CumulativeRChart points={rCurve} />
         ) : (
-          <p className="text-xs py-6 text-center" style={{ color: "var(--color-text-muted)" }}>En az 2 R değeri olan trade gerekli</p>
+          <p className="text-xs py-6 text-center" style={{ color: "var(--color-text-muted)" }}>En az 2 R değeri olan işlem gerekli</p>
         )}
       </div>
 
@@ -358,9 +356,9 @@ export default async function AnalyticsPage({
             <thead>
               <tr style={{ color: "var(--color-text-muted)" }}>
                 <th className="text-left pb-2 pr-4">Enstrüman</th>
-                <th className="text-right pb-2 px-3">Trade</th>
+                <th className="text-right pb-2 px-3">İşlem</th>
                 <th className="text-right pb-2 px-3">WR %</th>
-                <th className="text-right pb-2 px-3">Avg R</th>
+                <th className="text-right pb-2 px-3">Ortalama R</th>
                 <th className="text-right pb-2 px-3">Net P&L</th>
                 <th className="text-right pb-2 px-3">Long/Short</th>
               </tr>
@@ -370,13 +368,13 @@ export default async function AnalyticsPage({
                 <tr key={row.instrument} className="border-t" style={{ borderColor: "var(--color-bg-border)" }}>
                   <td className="py-2 pr-4 font-semibold" style={{ color: "var(--color-text-primary)" }}>{row.instrument}</td>
                   <td className="py-2 px-3 text-right" style={{ color: "var(--color-text-secondary)" }}>{row.activeCount}</td>
-                  <td className="py-2 px-3 text-right font-medium" style={{ color: (row.wr ?? 0) >= 50 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right font-medium" style={{ color: (row.wr ?? 0) >= 50 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {row.wr != null ? `${row.wr}%` : "—"}
                   </td>
-                  <td className="py-2 px-3 text-right" style={{ color: parseFloat(row.ar ?? "0") >= 0 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right" style={{ color: parseFloat(row.ar ?? "0") >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {row.ar != null ? `${parseFloat(row.ar) >= 0 ? "+" : ""}${row.ar}R` : "—"}
                   </td>
-                  <td className="py-2 px-3 text-right font-medium" style={{ color: row.totalPnl >= 0 ? "#34c97e" : "#ef4444" }}>
+                  <td className="py-2 px-3 text-right font-medium" style={{ color: row.totalPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {formatUsd(row.totalPnl, { decimals: 0, signed: true })}
                   </td>
                   <td className="py-2 px-3 text-right" style={{ color: "var(--color-text-muted)" }}>
@@ -395,6 +393,6 @@ export default async function AnalyticsPage({
       </div>
 
 
-    </div>
+    </Page>
   );
 }

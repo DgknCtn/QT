@@ -10,8 +10,6 @@ import {
   Calculator,
   Layers,
   ListChecks,
-  Bitcoin,
-  CandlestickChart,
   Radar,
   Target,
   NotebookPen,
@@ -29,7 +27,7 @@ import {
  * entry. Both now derive from this array.
  */
 
-export const NAV_GROUP_ORDER = ["Home", "Plan", "Analyze", "Tools", "Research"] as const;
+export const NAV_GROUP_ORDER = ["Bugün", "İşlemler", "Analiz", "Araçlar", "Diğer"] as const;
 export type NavGroup = (typeof NAV_GROUP_ORDER)[number];
 
 export type NavItem = {
@@ -39,8 +37,6 @@ export type NavItem = {
   icon: LucideIcon;
   /** Omit to keep the route out of the sidebar; it still resolves a page title. */
   group?: NavGroup;
-  /** Renders a primary action button in the top bar for this route. */
-  quickAdd?: { label: string; href: string };
   /** Set when the section renders its own heading, to avoid a duplicate title. */
   hideTopBarTitle?: boolean;
   /** Only listed for admins. The pages still enforce access themselves. */
@@ -48,41 +44,43 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard",  label: "Dashboard",  icon: LayoutDashboard, group: "Home" },
-  { href: "/daily-prep", label: "Daily Prep", icon: ClipboardList,   group: "Home",
-    quickAdd: { label: "New Prep", href: "/daily-prep/new" } },
-  { href: "/katmanlar",  label: "Education",  icon: Layers,          group: "Home" },
-  { href: "/journal",    label: "Journal",    icon: BookOpen,        group: "Home",
-    quickAdd: { label: "Add Trade", href: "/journal/new" } },
-  { href: "/binance-log", label: "Binance Log", icon: Bitcoin,          group: "Home" },
-  { href: "/okx-log",     label: "OKX Log",     icon: CandlestickChart, group: "Home" },
-  { href: "/calendar",   label: "Calendar",   icon: Calendar,        group: "Home" },
+  { href: "/dashboard",  label: "Dashboard", icon: LayoutDashboard, group: "Bugün" },
+  { href: "/daily-prep", label: "Hazırlık",  icon: ClipboardList,   group: "Bugün" },
+  { href: "/calendar",   label: "Takvim",    icon: Calendar,        group: "Bugün" },
 
-  { href: "/analytics",  label: "Analytics",  icon: BarChart3,       group: "Analyze" },
-  { href: "/weekly-review", label: "Weekly Review", icon: CalendarCheck, group: "Analyze" },
-  { href: "/accounts",   label: "Accounts",   icon: Wallet,          group: "Analyze" },
+  // One list for every exchange. /trade-log/[id] is the detail page of all of them.
+  { href: "/trade-log",  label: "İşlemler",  icon: ListChecks,      group: "İşlemler" },
+  { href: "/journal",    label: "Journal",   icon: BookOpen,        group: "İşlemler" },
 
-  { href: "/risk-calculator", label: "Risk Calc",  icon: Calculator,     group: "Tools" },
+  { href: "/analytics",     label: "Analytics", icon: BarChart3,     group: "Analiz" },
+  { href: "/weekly-review", label: "Haftalık",  icon: CalendarCheck, group: "Analiz" },
+  { href: "/accounts",      label: "Hesaplar",  icon: Wallet,        group: "Analiz" },
+
+  { href: "/risk-calculator", label: "Risk",   icon: Calculator, group: "Araçlar" },
+  { href: "/katmanlar",       label: "Eğitim", icon: Layers,     group: "Araçlar" },
 
   // The Market Research sub-app renders its own <h1> and tab bar.
-  { href: "/market-research", label: "Market Research", icon: Radar, group: "Research", hideTopBarTitle: true, adminOnly: true },
+  { href: "/market-research", label: "Market Research", icon: Radar, group: "Diğer", hideTopBarTitle: true, adminOnly: true },
 
   // DELIBERATELY HIDDEN from the sidebar (owner's decision) -- reachable by
   // direct URL only. They are listed here purely so the top bar can title them.
   // Do not add a `group` to these without asking first.
-  //
-  // /trade-log is hidden but MUST NOT be deleted: /trade-log/[id] is the
-  // detail page every broker log links to, Binance and OKX rows included.
-  { href: "/trade-log",     label: "Trade Log",      icon: ListChecks },
-  { href: "/levels",        label: "Levels",         icon: TrendingUp,
-    quickAdd: { label: "Add Level", href: "/levels/new" } },
+  { href: "/levels",        label: "Levels",         icon: TrendingUp },
   { href: "/setups",        label: "Setups",         icon: Target },
   { href: "/playbook",      label: "Playbook",       icon: NotebookPen },
   { href: "/knowledge",     label: "Knowledge Base", icon: Brain },
   { href: "/goals",         label: "Goals",          icon: Target },
   { href: "/mentorship",    label: "Mentorship",     icon: GraduationCap },
   { href: "/notion",        label: "Notion",         icon: FileText },
-  { href: "/settings",      label: "Settings",       icon: FileText },
+  { href: "/settings",      label: "Ayarlar",        icon: FileText, hideTopBarTitle: true },
+];
+
+/** The four places a phone needs within reach of a thumb; the menu holds the rest. */
+export const MOBILE_NAV: { href: string; label: string; icon: LucideIcon; /** Also current here. */ also?: string }[] = [
+  { href: "/dashboard", label: "Bugün", icon: LayoutDashboard },
+  { href: "/daily-prep", label: "Hazırlık", icon: ClipboardList },
+  { href: "/journal/review", label: "İncele", icon: ListChecks, also: "/journal" },
+  { href: "/analytics", label: "Analiz", icon: BarChart3 },
 ];
 
 /** Longest-prefix match, so `/journal/123/edit` still resolves to "Journal". */

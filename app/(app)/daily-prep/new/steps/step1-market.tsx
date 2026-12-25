@@ -1,11 +1,11 @@
 "use client";
 
+import { SESSION_LABELS } from "@/lib/labels";
 import { Copy } from "lucide-react";
 import { AutoFillBadge } from "@/components/ui-kit/auto-filled-hint";
 import type { PrepFormData } from "../types";
 
 const SESSIONS = ["ASIA", "LONDON", "NY_AM", "NY_PM"];
-const SESSION_LABELS: Record<string, string> = { LONDON: "London", NY_AM: "NY AM", NY_PM: "NY PM", ASIA: "Asia" };
 
 const TRIADS = [
   { value: "NQ_ES_YM",      label: "NQ / ES / YM",         group: "INDICES" },
@@ -47,9 +47,9 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
       {/* Session */}
       <div>
         <label className="step-label">
-          Session Focus <AutoFillBadge autoFilled={data.autoFilled} field="session" />
+          Odak seans <AutoFillBadge autoFilled={data.autoFilled} field="session" />
         </label>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {SESSIONS.map((s) => (
             <button
               key={s}
@@ -57,7 +57,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
               onClick={() => update({ session: s })}
               className="py-2 rounded-lg text-xs font-medium border transition-colors"
               style={{
-                background: data.session === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: data.session === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: data.session === s ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: data.session === s ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -94,7 +94,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
       {/* Primary instrument */}
       {instruments.length > 0 && (
         <div>
-          <label className="step-label">Primary Instrument <AutoFillBadge autoFilled={data.autoFilled} field="primaryInstrument" /></label>
+          <label className="step-label">Ana enstrüman <AutoFillBadge autoFilled={data.autoFilled} field="primaryInstrument" /></label>
           <div className="flex gap-2">
             {instruments.map((inst) => (
               <button
@@ -106,7 +106,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
                 }}
                 className="px-4 py-2 rounded-lg border text-sm font-medium transition-colors"
                 style={{
-                  background: data.primaryInstrument === inst ? "var(--color-accent)" : "var(--color-bg-surface)",
+                  background: data.primaryInstrument === inst ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                   borderColor: data.primaryInstrument === inst ? "var(--color-accent)" : "var(--color-bg-border)",
                   color: data.primaryInstrument === inst ? "#fff" : "var(--color-text-secondary)",
                 }}
@@ -117,7 +117,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
           </div>
           {data.primaryInstrument && (
             <p className="text-xs mt-1.5" style={{ color: "var(--color-text-muted)" }}>
-              Confirmation: {data.secondaryInstruments.join(", ")}
+              Onay: {data.secondaryInstruments.join(", ")}
             </p>
           )}
         </div>

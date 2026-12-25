@@ -1,4 +1,4 @@
-const CACHE = "qt-v3";
+const CACHE = "qt-v4";
 const OFFLINE_URL = "/offline";
 
 /**
@@ -27,7 +27,7 @@ function isPublicAsset(url) {
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(["/qtlogo.png", OFFLINE_URL]))
+    caches.open(CACHE).then((c) => c.addAll(["/icon-192.png", "/qtlogo.png", OFFLINE_URL]))
   );
   self.skipWaiting();
 });
@@ -89,8 +89,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.registration.showNotification(data.title ?? "QT Workspace", {
       body: data.body ?? "",
-      icon: "/qtlogo.png",
-      badge: "/qtlogo.png",
+      icon: "/icon-192.png",
       data: { url: data.url ?? "/dashboard" },
     })
   );

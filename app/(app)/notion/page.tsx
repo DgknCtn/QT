@@ -30,18 +30,18 @@ export default async function NotionPage() {
           <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--color-text-primary)" }}>Sayfa Ekle</h2>
           <form action={saveNotionPage} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input name="title" required placeholder="Sayfa başlığı"
+              <input aria-label="Sayfa başlığı" name="title" required placeholder="Sayfa başlığı"
                 className="rounded-lg px-3 py-2 text-sm outline-none"
                 style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
-              <input name="url" type="url" required placeholder="https://...notion.site/..."
+              <input aria-label="Bağlantı" name="url" type="url" required placeholder="https://...notion.site/..."
                 className="rounded-lg px-3 py-2 text-sm outline-none"
                 style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input name="category" placeholder="Kategori (ör: Setups, Eğitim, Rutin)"
+              <input aria-label="Kategori" name="category" placeholder="Kategori (ör: Setups, Eğitim, Rutin)"
                 className="rounded-lg px-3 py-2 text-sm outline-none"
                 style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
-              <input name="emoji" placeholder="Emoji (ör: 📊 📚 ✅)"
+              <input aria-label="Emoji" name="emoji" placeholder="Emoji (ör: 📊 📚 ✅)"
                 className="rounded-lg px-3 py-2 text-sm outline-none"
                 style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
             </div>
@@ -50,7 +50,7 @@ export default async function NotionPage() {
             </div>
             <button type="submit"
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium"
-              style={{ background: "var(--color-accent)", color: "#fff" }}>
+              style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
               <Plus size={14} /> Ekle
             </button>
           </form>

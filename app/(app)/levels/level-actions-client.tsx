@@ -1,23 +1,20 @@
 "use client";
 
+import { ConfirmButton } from "@/components/ui-kit/confirm-button";
 import { useTransition } from "react";
 import { deleteLevel, toggleLevelStatus } from "./actions";
 import type { LevelStatus } from "@prisma/client";
 
 export function DeleteLevelButton({ levelId }: { levelId: string }) {
-  const [pending, startTransition] = useTransition();
   return (
-    <button
-      disabled={pending}
-      onClick={() => {
-        if (!confirm("Bu level silinsin mi?")) return;
-        startTransition(() => deleteLevel(levelId));
-      }}
+    <ConfirmButton
+      question="Bu level silinsin mi?"
+      onConfirm={() => deleteLevel(levelId)}
       className="px-2 py-1 rounded text-xs disabled:opacity-50"
-      style={{ background: "var(--color-bg-surface)", color: "#ef4444", border: "1px solid var(--color-bg-border)" }}
+      style={{ background: "var(--color-bg-surface)", color: "var(--color-danger)", border: "1px solid var(--color-bg-border)" }}
     >
-      {pending ? "…" : "Sil"}
-    </button>
+      Sil
+    </ConfirmButton>
   );
 }
 

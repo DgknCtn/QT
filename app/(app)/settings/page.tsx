@@ -1,3 +1,4 @@
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { SettingsForm } from "./settings-form";
@@ -16,7 +17,8 @@ export default async function SettingsPage() {
     : null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <Page width="narrow">
+      <PageHeader title="Ayarlar" />
       <SettingsForm
         initialName={user?.user_metadata?.name ?? ""}
         initialEmail={user?.email ?? ""}
@@ -28,6 +30,6 @@ export default async function SettingsPage() {
         initialMaxStreak={limits?.maxConsecutiveLosses ?? 0}
       />
       <NotificationSettings />
-    </div>
+    </Page>
   );
 }

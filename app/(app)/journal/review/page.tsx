@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui-kit/page-header";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -50,7 +51,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   });
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <Page width="narrow">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>İncelenecekler</h1>
@@ -64,6 +65,6 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         </Link>
       </div>
       <ReviewQueue key={String(all)} cards={cards} total={groups.length} />
-    </div>
+    </Page>
   );
 }

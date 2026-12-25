@@ -1,5 +1,8 @@
 "use client";
 
+import { IMPACT_LABELS, NEWS_TAG_LABELS, labelOf } from "@/lib/labels";
+import { ConfirmButton } from "@/components/ui-kit/confirm-button";
+import { tint } from "@/lib/tint";
 import { useState } from "react";
 import { formatDay } from "@/lib/time/format";
 import { tradingDayKey } from "@/lib/time/trading-day";
@@ -68,33 +71,32 @@ export function CalendarClient({
   const sortedDates = Object.keys(grouped).sort();
 
   async function handleDelete(eventId: string) {
-    if (!confirm("Delete this event?")) return;
     setDeleting(eventId);
     try {
       await deleteEvent(eventId);
-      toast.success("Etkinlik silindi");
+      toast.success("Haber silindi");
     } catch {
-      toast.error("Etkinlik silinemedi");
+      toast.error("Haber silinemedi");
     } finally {
       setDeleting(null);
     }
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {events.length} event{events.length !== 1 ? "s" : ""} tracked
+            {events.length} haber
           </p>
         </div>
         <button
           onClick={() => { setEditEvent(null); setShowForm(true); }}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
-          <Plus size={12} /> Add Event
+          <Plus size={12} /> Haber ekle
         </button>
       </div>
 
@@ -103,7 +105,7 @@ export function CalendarClient({
         {(["HIGH", "MEDIUM", "LOW"] as const).map((impact) => (
           <span key={impact} className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full inline-block" style={{ background: impactColor[impact] }} />
-            {impact}
+            {labelOf(IMPACT_LABELS, impact)}
           </span>
         ))}
       </div>
@@ -114,7 +116,7 @@ export function CalendarClient({
           className="rounded-xl border flex flex-col items-center justify-center py-16 gap-3"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
         >
-          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>No events. Add news events manually.</p>
+          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Haber yok. Elle ekleyebilirsin.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -128,12 +130,12 @@ export function CalendarClient({
                     className="text-xs font-semibold"
                     style={{ color: isToday ? "var(--color-accent)" : "var(--color-text-muted)" }}
                   >
-                    {isToday ? "TODAY — " : ""}
-                    {formatDay(dateKey, "EEEE, MMMM d")}
+                    {isToday ? "BUGÜN · " : ""}
+                    {formatDay(dateKey, "d MMMM, EEEE")}
                   </p>
                   {isToday && (
-                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent)", color: "#fff" }}>
-                      today
+                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
+                      bugün
                     </span>
                   )}
                 </div>
@@ -157,7 +159,7 @@ export function CalendarClient({
                             </span>
                             <span
                               className="text-xs font-bold px-1.5 py-0.5 rounded"
-                              style={{ background: `${impactColor[ev.impact]}22`, color: impactColor[ev.impact] }}
+                              style={{ background: tint(impactColor[ev.impact], 13), color: impactColor[ev.impact] }}
                             >
                               {ev.currency}
                             </span>
@@ -168,20 +170,20 @@ export function CalendarClient({
                               <span
                                 className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded"
                                 style={{
-                                  background: `${riskTagColor[ev.userRiskTag]}22`,
+                                  background: tint(riskTagColor[ev.userRiskTag], 13),
                                   color: riskTagColor[ev.userRiskTag] ?? "var(--color-text-muted)",
                                 }}
                               >
                                 {riskTagIcon(ev.userRiskTag)}
-                                {ev.userRiskTag.replace(/_/g, " ")}
+                                {labelOf(NEWS_TAG_LABELS, ev.userRiskTag)}
                               </span>
                             )}
                           </div>
                           {(ev.noTradeBeforeMinutes || ev.noTradeAfterMinutes) && (
                             <p className="text-xs" style={{ color: "var(--color-warning)" }}>
-                              No-trade: {ev.noTradeBeforeMinutes ? `${ev.noTradeBeforeMinutes}min before` : ""}
+                              İşlem yok: {ev.noTradeBeforeMinutes ? `${ev.noTradeBeforeMinutes}dk önce` : ""}
                               {ev.noTradeBeforeMinutes && ev.noTradeAfterMinutes ? " / " : ""}
-                              {ev.noTradeAfterMinutes ? `${ev.noTradeAfterMinutes}min after` : ""}
+                              {ev.noTradeAfterMinutes ? `${ev.noTradeAfterMinutes}dk sonra` : ""}
                             </p>
                           )}
                           {ev.notes && (
@@ -203,19 +205,22 @@ export function CalendarClient({
                           <>
                             <button
                               onClick={() => { setEditEvent(ev); setShowForm(true); }}
+                              aria-label="Etkinliği düzenle"
                               className="p-1 rounded hover:bg-white/5 transition-colors"
                               style={{ color: "var(--color-text-muted)" }}
                             >
                               <Pencil size={12} />
                             </button>
-                            <button
-                              onClick={() => handleDelete(ev.id)}
+                            <ConfirmButton
+                              question="Bu haber silinsin mi?"
+                              aria-label="Etkinliği sil"
+                              onConfirm={() => handleDelete(ev.id)}
                               disabled={deleting === ev.id}
                               className="p-1 rounded hover:bg-white/5 transition-colors"
                               style={{ color: "var(--color-text-muted)", opacity: deleting === ev.id ? 0.5 : 1 }}
                             >
                               <Trash2 size={12} />
-                            </button>
+                            </ConfirmButton>
                           </>
                         )}
                       </div>

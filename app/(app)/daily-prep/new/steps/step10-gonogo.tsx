@@ -23,17 +23,17 @@ type Props = {
 };
 
 function buildSummary(data: PrepFormData): string {
-  const bias = data.htfBias || "unknown";
-  const cycle = data.activeCycleWeekly ? data.activeCycleWeekly.replace(/_/g, " ") : "unknown cycle";
-  const ssmt = data.ssmt.formed === "YES" ? `${data.ssmt.ssmtType?.replace(/_/g, " ")} at ${data.ssmt.locationType?.replace(/_/g, " ")}` : "no crack";
-  const conf = data.confirmation.confirmationType ? `${data.confirmation.confirmationType} (${data.confirmation.timeframe})` : "no confirmation";
-  const entry = data.entry.entryModel ? data.entry.entryModel.replace(/_/g, " ") : "no entry";
+  const bias = data.htfBias || "belirsiz";
+  const cycle = data.activeCycleWeekly ? data.activeCycleWeekly.replace(/_/g, " ") : "döngü belirsiz";
+  const ssmt = data.ssmt.formed === "YES" ? `${data.ssmt.ssmtType?.replace(/_/g, " ")}, yer: ${data.ssmt.locationType?.replace(/_/g, " ")}` : "yok";
+  const conf = data.confirmation.confirmationType ? `${data.confirmation.confirmationType} (${data.confirmation.timeframe})` : "yok";
+  const entry = data.entry.entryModel ? data.entry.entryModel.replace(/_/g, " ") : "yok";
   const risk = data.entry.riskPercent ? `${data.entry.riskPercent}%` : "?%";
   const target = data.mainLiquidityTarget === "CUSTOM"
-    ? (data.customLiqTarget || "unknown target")
-    : (data.mainLiquidityTarget ? data.mainLiquidityTarget.replace(/_/g, " ") : "unknown target");
+    ? (data.customLiqTarget || "belirsiz")
+    : (data.mainLiquidityTarget ? data.mainLiquidityTarget.replace(/_/g, " ") : "belirsiz");
 
-  return `HTF bias is ${bias}. I am in ${cycle}. SSMT: ${ssmt}. Confirmation: ${conf}. Entry: ${entry}. Target: ${target}. Risk: ${risk}.`;
+  return `HTF bias: ${bias}. Döngü: ${cycle}. SSMT: ${ssmt}. Onay: ${conf}. Giriş: ${entry}. Hedef: ${target}. Risk: ${risk}.`;
 }
 
 export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact = false }: Props) {
@@ -47,10 +47,10 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
     <div className="space-y-4 pt-3">
       {!compact && (
       <div className="rounded-lg border p-3" style={{ background: "var(--color-bg-surface)", borderColor: "var(--color-bg-border)" }}>
-        <p className="text-xs font-medium mb-1.5" style={{ color: "var(--color-text-muted)" }}>GO Sentence (auto-generated)</p>
+        <p className="text-xs font-medium mb-1.5" style={{ color: "var(--color-text-muted)" }}>GO cümlesi (otomatik)</p>
         <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>{summary}</p>
         <p className="text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
-          If you cannot confirm this sentence, consider NO-GO.
+          Bu cümleyi onaylayamıyorsan NO-GO düşün.
         </p>
       </div>
       )}
@@ -58,7 +58,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
       {/* Hard blocks */}
       {hardBlocks.length > 0 && (
         <div className="rounded-lg p-3 space-y-1" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
-          <p className="text-xs font-semibold" style={{ color: "var(--color-danger)" }}>Hard blocks (GO disabled):</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-danger)" }}>Engeller (GO kapalı):</p>
           {hardBlocks.map((b) => (
             <p key={b} className="text-xs" style={{ color: "var(--color-danger)" }}>• {b}</p>
           ))}
@@ -68,7 +68,7 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
       {/* Soft warnings */}
       {softWarnings.length > 0 && (
         <div className="rounded-lg p-3 space-y-1" style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.3)" }}>
-          <p className="text-xs font-semibold" style={{ color: "var(--color-warning)" }}>Warnings:</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-warning)" }}>Uyarılar:</p>
           {softWarnings.map((w) => (
             <p key={w} className="text-xs" style={{ color: "var(--color-warning)" }}>• {w}</p>
           ))}
@@ -77,8 +77,8 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
 
       {/* Decision buttons */}
       <div>
-        <label className="step-label">Decision</label>
-        <div className={`grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-5"}`}>
+        <label className="step-label">Karar</label>
+        <div className={`grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-2 md:grid-cols-5"}`}>
           {decisions.map(({ value, label, color, icon: Icon }) => {
             const isGoBlocked = value === "GO" && !canGo;
             const selected = data.goNoGoStatus === value;
@@ -105,28 +105,28 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
 
       {/* GO reason */}
       <div>
-        <label className="step-label">
-          {data.goNoGoStatus === "GO" ? "GO Confirmation Note" : "Reason / Override Note"}
-        </label>
+        <label className="block"><span className="step-label">
+          {data.goNoGoStatus === "GO" ? "GO onay notu" : "Gerekçe notu"}
+        </span>
         <textarea
           value={data.goNoGoReason}
           onChange={(e) => update({ goNoGoReason: e.target.value })}
           rows={2}
-          placeholder={data.goNoGoStatus === "NO_GO" ? "Why NO-GO? What's missing?" : "Confirm the plan in your own words…"}
+          placeholder={data.goNoGoStatus === "NO_GO" ? "Neden NO-GO? Eksik olan ne?" : "Planı kendi cümlelerinle onayla…"}
           className="field-input resize-none"
-        />
+        /></label>
       </div>
 
       {!compact && (
       <div>
-        <label className="step-label">General Notes</label>
+        <label className="block"><span className="step-label">Genel notlar</span>
         <textarea
           value={data.notes}
           onChange={(e) => update({ notes: e.target.value })}
           rows={2}
-          placeholder="Any additional context for today's prep…"
+          placeholder="Bugünkü hazırlık için ek bilgi…"
           className="field-input resize-none"
-        />
+        /></label>
       </div>
       )}
 
@@ -137,16 +137,16 @@ export function Step10GoNoGo({ data, update, onSave, saving, goContext, compact 
         disabled={saving || (data.goNoGoStatus === "GO" && !canGo)}
         className="w-full py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 transition-opacity"
         style={{
-          background: data.goNoGoStatus === "GO" ? "var(--color-go)" : data.goNoGoStatus === "NO_GO" ? "var(--color-nogo)" : "var(--color-accent)",
+          background: data.goNoGoStatus === "GO" ? "var(--color-go)" : data.goNoGoStatus === "NO_GO" ? "var(--color-nogo)" : "var(--color-accent-strong)",
           color: "#fff",
         }}
       >
         {saving
-          ? "Saving…"
+          ? "Kaydediliyor…"
           : data.goNoGoStatus === "GO" && !canGo
             ? "GO artık geçerli değil — önce blokları gider"
             : data.goNoGoStatus
-              ? `Save with ${data.goNoGoStatus.replace("_", "-")}`
+              ? `${data.goNoGoStatus.replace("_", "-")} olarak kaydet`
               : "Karar vermeden taslak kaydet"}
       </button>
     </div>

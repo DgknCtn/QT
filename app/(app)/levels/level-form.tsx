@@ -59,7 +59,7 @@ export function LevelForm({ level }: Props) {
       {/* Row 1 — Instrument + Market Group */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={label} style={labelStyle}>Enstrüman</label>
+          <label className="block"><span className={label} style={labelStyle}>Enstrüman</span>
           <input
             name="instrument"
             defaultValue={level?.instrument ?? "NQ"}
@@ -67,86 +67,86 @@ export function LevelForm({ level }: Props) {
             placeholder="NQ, ES, EUR/USD…"
             className={field}
             style={fieldStyle}
-          />
+          /></label>
         </div>
         <div>
-          <label className={label} style={labelStyle}>Market Grubu</label>
+          <label className="block"><span className={label} style={labelStyle}>Market Grubu</span>
           <select name="marketGroup" defaultValue={level?.marketGroup ?? "INDICES"} required className={field} style={fieldStyle}>
             {MARKET_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
+          </select></label>
         </div>
       </div>
 
       {/* Row 2 — Level Type + Timeframe */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={label} style={labelStyle}>Level Tipi</label>
+          <label className="block"><span className={label} style={labelStyle}>Level Tipi</span>
           <select name="levelType" defaultValue={level?.levelType ?? "OB"} required className={field} style={fieldStyle}>
             {LEVEL_TYPES.map(({ group, values }) => (
               <optgroup key={group} label={group}>
                 {values.map((v) => <option key={v} value={v}>{TYPE_LABELS[v] ?? v}</option>)}
               </optgroup>
             ))}
-          </select>
+          </select></label>
         </div>
         <div>
-          <label className={label} style={labelStyle}>Timeframe</label>
+          <label className="block"><span className={label} style={labelStyle}>Timeframe</span>
           <select name="timeframe" defaultValue={level?.timeframe ?? "H1"} required className={field} style={fieldStyle}>
             {TIMEFRAMES.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
+          </select></label>
         </div>
       </div>
 
       {/* Row 3 — Price + Status */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={label} style={labelStyle}>Fiyat</label>
+          <label className="block"><span className={label} style={labelStyle}>Fiyat</span>
           <input
             name="price"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             defaultValue={level?.price ?? ""}
             required
             placeholder="19375.00"
             className={field}
             style={fieldStyle}
-          />
+          /></label>
         </div>
         <div>
-          <label className={label} style={labelStyle}>Durum</label>
+          <label className="block"><span className={label} style={labelStyle}>Durum</span>
           <select name="status" defaultValue={level?.status ?? "ACTIVE"} className={field} style={fieldStyle}>
             {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </select></label>
         </div>
       </div>
 
       {/* Row 4 — Valid From / To */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className={label} style={labelStyle}>Geçerlilik Başlangıç (opsiyonel)</label>
+          <label className="block"><span className={label} style={labelStyle}>Geçerlilik Başlangıç (opsiyonel)</span>
           <input
             name="dateValidFrom"
             type="date"
             defaultValue={level?.dateValidFrom ? level.dateValidFrom.toISOString().slice(0, 10) : ""}
             className={field}
             style={fieldStyle}
-          />
+          /></label>
         </div>
         <div>
-          <label className={label} style={labelStyle}>Geçerlilik Bitiş (opsiyonel)</label>
+          <label className="block"><span className={label} style={labelStyle}>Geçerlilik Bitiş (opsiyonel)</span>
           <input
             name="dateValidTo"
             type="date"
             defaultValue={level?.dateValidTo ? level.dateValidTo.toISOString().slice(0, 10) : ""}
             className={field}
             style={fieldStyle}
-          />
+          /></label>
         </div>
       </div>
 
       {/* Notes */}
       <div>
-        <label className={label} style={labelStyle}>Notlar</label>
+        <label className="block"><span className={label} style={labelStyle}>Notlar</span>
         <textarea
           name="notes"
           rows={3}
@@ -154,7 +154,7 @@ export function LevelForm({ level }: Props) {
           placeholder="Level hakkında notlarınız…"
           className={`${field} resize-none`}
           style={fieldStyle}
-        />
+        /></label>
       </div>
 
       {/* Actions */}
@@ -171,7 +171,7 @@ export function LevelForm({ level }: Props) {
           type="submit"
           disabled={pending}
           className="px-5 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
-          style={{ background: "var(--color-accent)", color: "#fff" }}
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}
         >
           {pending ? "Kaydediliyor…" : level ? "Güncelle" : "Kaydet"}
         </button>

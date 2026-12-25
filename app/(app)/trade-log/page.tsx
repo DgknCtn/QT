@@ -1,57 +1,44 @@
-import { ApproxMark } from "@/components/broker-log/approx-mark";
-import { ImportHistory } from "@/components/broker-log/import-history";
-import { tradingDayKey } from "@/lib/time/trading-day";
-import { formatDay } from "@/lib/time/format";
-import { createClient } from "@/lib/supabase/server";
-import { prisma } from "@/lib/prisma";
-import { ClipboardList, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
 import Link from "next/link";
+import { BrokerStats } from "@/components/broker-log/broker-stats";
+import { ImportHistory } from "@/components/broker-log/import-history";
+import { Money } from "@/components/ui-kit/money";
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
+import { BROKER_SOURCES, findSource, tradeListHref, type BrokerSource } from "@/lib/broker/sources";
+import { prisma } from "@/lib/prisma";
+import { createClient } from "@/lib/supabase/server";
+import { formatDay } from "@/lib/time/format";
+import { tradingDayKey } from "@/lib/time/trading-day";
+import { ImportMenu } from "./import-menu";
 import { ImportUploader } from "./import-uploader";
 import { TradeRow } from "./trade-row";
-import { DEDICATED_SOURCES, BROKER_SOURCES } from "@/lib/broker/sources";
 
 const PAGE_SIZE = 100;
+const SOURCES = Object.values(BROKER_SOURCES);
 
-export default async function TradeLogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>;
-}) {
+/** Every imported position, or one exchange's with its results on top. */
+export default async function TradeLogPage({ searchParams }: { searchParams: Promise<{ page?: string; source?: string }> }) {
   const sp = await searchParams;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+  const info = findSource(sp.source);
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  // Kendi sayfası olan borsalar (Binance, OKX) buraya karıştırılmaz: yüzlerce
-  // kripto round-trip'i vadeli işlem istatistiklerini boğar ve iki tarafın da
-  // kazanma oranı anlamsızlaşır.
-  const where = { userId: user.id, source: { notIn: DEDICATED_SOURCES } };
-
-  // Aggregate stats over ALL trades (cheap, indexed) — independent of pagination.
-  const [totalCount, agg, winCount, decidedCount, approxCount, trades, dedicatedCounts] = await Promise.all([
-    prisma.brokerTrade.count({ where }),
-    prisma.brokerTrade.aggregate({ where, _sum: { netPnl: true } }),
-    prisma.brokerTrade.count({ where: { ...where, netPnl: { gt: 0 } } }),
-    prisma.brokerTrade.count({ where: { ...where, netPnl: { not: null } } }),
-    prisma.brokerTrade.count({ where: { ...where, costDataIncomplete: true } }),
+  const [bySource, trades] = await Promise.all([
+    prisma.brokerTrade.groupBy({ by: ["source"], where: { userId: user.id }, _count: { _all: true }, _sum: { netPnl: true } }),
     prisma.brokerTrade.findMany({
-      where,
+      where: { userId: user.id, ...(info && { source: info.source }) },
       orderBy: { entryTime: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
-    prisma.brokerTrade.groupBy({
-      by: ["source"],
-      where: { userId: user.id, source: { in: DEDICATED_SOURCES } },
-      _count: { _all: true },
-    }),
   ]);
 
-  const totalNet = agg._sum.netPnl ?? 0;
-  const winRate = decidedCount > 0 ? Math.round((winCount / decidedCount) * 100) : null;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const count = (source?: BrokerSource) => bySource.filter((s) => !source || s.source === source).reduce((n, s) => n + s._count._all, 0);
+  const total = count(info?.source);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const groups = new Map<string, typeof trades>();
   for (const t of trades) {
@@ -60,103 +47,105 @@ export default async function TradeLogPage({
     groups.get(key)!.push(t);
   }
 
+  const chips: { label: string; source?: BrokerSource }[] = [{ label: "Tümü" }, ...SOURCES.map((s) => ({ label: s.label, source: s.source }))];
+
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Trade Log</h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--color-text-muted)" }}>
-            {totalCount} trade · {winRate != null ? `${winRate}% win rate` : "—"} ·{" "}
-            <span style={{ color: totalNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-              {totalNet >= 0 ? "+" : ""}${totalNet.toFixed(2)}
-            </span>
-            {approxCount > 0 && <ApproxMark count={approxCount} />}
-          </p>
-          {dedicatedCounts.length > 0 && (
-            <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
-              Ayrıca{" "}
-              {dedicatedCounts.map((c, i) => {
-                const info = BROKER_SOURCES[c.source as keyof typeof BROKER_SOURCES];
-                return (
-                  <span key={c.source}>
-                    {i > 0 && ", "}
-                    <Link href={info.href ?? "#"} className="underline" style={{ color: "var(--color-accent)" }}>
-                      {c._count._all} {info.label}
-                    </Link>
-                  </span>
-                );
-              })}{" "}
-              pozisyonu ayrı sayfada.
-            </p>
-          )}
-        </div>
-        <ImportUploader />
-      </div>
+    <Page>
+      <PageHeader title="İşlemler" sub={`${total} pozisyon${info ? ` · ${info.label}` : ""}`}>
+        {info ? <ImportUploader key={info.source} source={info.source} /> : <ImportMenu />}
+      </PageHeader>
 
-      <ImportHistory userId={user.id} sources={["TRADOVATE"]} />
+      <nav aria-label="Borsa" className="flex flex-wrap gap-1.5">
+        {chips.map((c) => {
+          const active = c.source === info?.source;
+          return (
+            <Link
+              key={c.label}
+              href={tradeListHref(c.source)}
+              aria-current={active ? "page" : undefined}
+              className="flex items-center px-3 py-1.5 max-md:min-h-11 rounded-lg text-xs font-medium border transition-colors"
+              style={{
+                background: active ? "var(--color-accent-strong)" : "var(--color-bg-elevated)",
+                borderColor: active ? "var(--color-accent)" : "var(--color-bg-border)",
+                color: active ? "#fff" : "var(--color-text-secondary)",
+              }}
+            >
+              {c.label} ({count(c.source)})
+            </Link>
+          );
+        })}
+      </nav>
 
-      {trades.length === 0 ? (
-        <div
-          className="rounded-xl border flex flex-col items-center justify-center py-20 gap-3"
-          style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
-        >
-          <ClipboardList size={32} style={{ color: "var(--color-text-muted)" }} />
-          <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>Henüz trade içe aktarılmadı</p>
+      <ImportHistory userId={user.id} sources={info ? [info.source] : SOURCES.map((s) => s.source)} />
+
+      {total === 0 ? (
+        <div className="card flex flex-col items-center justify-center py-20 px-4 gap-3 text-center text-muted">
+          <ListChecks size={32} aria-hidden="true" />
+          <p className="text-sm">Henüz {info ? `${info.label} pozisyonu` : "pozisyon"} yüklemedin</p>
+          <p className="text-xs max-w-sm">{info ? `CSV'yi buradan indir: ${info.exportHint}` : "CSV yükle'ye bas ve borsanı seç."}</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {[...groups.entries()].map(([day, dayTrades]) => {
-            const dayNet = dayTrades.reduce((s, t) => s + (t.netPnl ?? 0), 0);
-            return (
+        <>
+          {info ? <BrokerStats userId={user.id} source={info.source} /> : (
+            <div className="card px-4 py-3 text-sm flex flex-wrap gap-x-6 gap-y-1">
+              {bySource.map((s) => (
+                <span key={s.source} className="text-secondary">
+                  {findSource(s.source)?.label ?? s.source}: <Money value={s._sum.netPnl} />
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {[...groups.entries()].map(([day, dayTrades]) => (
               <div key={day} className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--color-bg-border)" }}>
                 <div className="flex items-center justify-between px-4 py-2" style={{ background: "var(--color-bg-surface)" }}>
-                  <span className="text-xs font-medium" style={{ color: "var(--color-text-secondary)" }}>
-                    {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} trade
+                  <span className="text-xs font-medium text-secondary">
+                    {formatDay(day, "EEEE, d MMMM yyyy")} · {dayTrades.length} pozisyon
                   </span>
-                  <span className="text-xs font-mono font-semibold" style={{ color: dayNet >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
-                    {dayNet >= 0 ? "+" : ""}${dayNet.toFixed(2)}
+                  <span className="text-xs font-mono font-semibold">
+                    <Money value={dayTrades.reduce((sum, t) => sum + (t.netPnl ?? 0), 0)} />
                   </span>
                 </div>
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr style={{ color: "var(--color-text-muted)" }}>
-                      <th className="text-left px-4 py-2">Saat</th>
-                      <th className="text-left px-3 py-2">Sembol</th>
-                      <th className="text-left px-3 py-2">Yön</th>
-                      <th className="text-right px-3 py-2">Adet</th>
-                      <th className="text-right px-3 py-2">Giriş</th>
-                      <th className="text-right px-3 py-2">Çıkış</th>
-                      <th className="text-right px-3 py-2">Net P&L</th>
-                      <th className="px-3 py-2" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {dayTrades.map((t) => (
-                      <TradeRow key={t.id} trade={t} />
-                    ))}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs max-md:block [&>tbody]:max-md:block [&>thead]:max-md:hidden">
+                    <thead>
+                      <tr className="text-muted">
+                        <th className="text-left px-4 py-2">Saat</th>
+                        <th className="text-left px-3 py-2">Sembol</th>
+                        <th className="text-left px-3 py-2">Yön</th>
+                        <th className="text-left px-3 py-2">Çeyrek</th>
+                        <th className="text-right px-3 py-2">{info?.quantityLabel ?? "Miktar"}</th>
+                        <th className="text-right px-3 py-2">Giriş</th>
+                        <th className="text-right px-3 py-2">Çıkış</th>
+                        <th className="text-right px-3 py-2">Net P&L</th>
+                        <th className="px-3 py-2"><span className="sr-only">Sil</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dayTrades.map((t) => (
+                        <TradeRow key={t.id} trade={t} showQuarter sourceLabel={info ? undefined : findSource(t.source)?.label ?? t.source} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 pt-2">
-          {page > 1 ? (
-            <Link href={`/trade-log?page=${page - 1}`} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}>
-              <ArrowLeft size={12} /> Önceki
-            </Link>
-          ) : <span />}
-          <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{page} / {totalPages}</span>
-          {page < totalPages ? (
-            <Link href={`/trade-log?page=${page + 1}`} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border" style={{ borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}>
-              Sonraki <ArrowRight size={12} />
-            </Link>
-          ) : <span />}
-        </div>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 pt-2 text-xs">
+              {page > 1 ? <PageLink href={tradeListHref(info?.source, page - 1)}><ArrowLeft size={12} aria-hidden="true" /> Önceki</PageLink> : <span />}
+              <span className="text-muted">{page} / {totalPages}</span>
+              {page < totalPages ? <PageLink href={tradeListHref(info?.source, page + 1)}>Sonraki <ArrowRight size={12} aria-hidden="true" /></PageLink> : <span />}
+            </div>
+          )}
+        </>
       )}
-    </div>
+    </Page>
   );
+}
+
+function PageLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return <Link href={href} className="flex items-center gap-1 px-3 py-1.5 max-md:min-h-11 rounded-lg border border-app text-secondary">{children}</Link>;
 }

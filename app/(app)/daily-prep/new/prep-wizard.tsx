@@ -29,15 +29,15 @@ const MODES = [
 ];
 
 const STEPS = [
-  { id: 1, label: "Market & Session",    required: true },
+  { id: 1, label: "Market ve seans",    required: true },
   { id: 2, label: "HTF Narrative",       required: true },
-  { id: 3, label: "Economic Calendar",   required: false },
-  { id: 4, label: "Cycle & Quarter",     required: true },
+  { id: 3, label: "Ekonomik takvim",   required: false },
+  { id: 4, label: "Döngü ve çeyrek",     required: true },
   { id: 5, label: "True Opens",          required: true },
   { id: 6, label: "DFR Planner",         required: false },
   { id: 7, label: "SSMT / Crack",        required: true },
-  { id: 8, label: "Confirmation",        required: true },
-  { id: 9, label: "Entry Plan",          required: true },
+  { id: 8, label: "Onay",        required: true },
+  { id: 9, label: "Giriş planı",          required: true },
   { id: 10, label: "GO / NO-GO",         required: true },
 ];
 
@@ -230,7 +230,7 @@ export function PrepWizard({
       setDraftHandled(true);
       setSaved(true);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Save failed");
+      setError(e instanceof Error ? e.message : "Kaydedilemedi");
     } finally {
       setSaving(false);
     }
@@ -324,13 +324,13 @@ export function PrepWizard({
         style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="flex-1">
           <div className="flex justify-between text-xs mb-1.5" style={{ color: "var(--color-text-muted)" }}>
-            <span>Completion</span>
+            <span>Tamamlanma</span>
             <span>{pct}%</span>
           </div>
           <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--color-bg-border)" }}>
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent)" }}
+              style={{ width: `${pct}%`, background: pct === 100 ? "var(--color-success)" : "var(--color-accent-strong)" }}
             />
           </div>
         </div>
@@ -349,9 +349,9 @@ export function PrepWizard({
             onClick={handleSave}
             disabled={saving}
             className="px-4 py-1.5 rounded-lg text-xs font-medium transition-opacity disabled:opacity-40"
-            style={{ background: "var(--color-accent)", color: "#fff" }}
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}
           >
-            {saving ? "Saving…" : saved ? "Saved ✓" : prepId ? "Update" : "Save as Draft"}
+            {saving ? "Kaydediliyor…" : saved ? "Kaydedildi ✓" : prepId ? "Güncelle" : "Taslak kaydet"}
           </button>
         </div>
       </div>
@@ -399,7 +399,7 @@ export function PrepWizard({
                 </span>
                 {!step.required && (
                   <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "var(--color-bg-surface)", color: "var(--color-text-muted)" }}>
-                    optional
+                    isteğe bağlı
                   </span>
                 )}
               </div>

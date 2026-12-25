@@ -49,3 +49,8 @@ next-env.d.ts
 # One-off migration snapshots. Kept on disk as a local safety net; this repo is
 # public and these contain personal trading notes.
 /prisma/backups/
+
+# end-to-end tests
+/.next-e2e/
+/e2e/results/
+/e2e/results-session.json

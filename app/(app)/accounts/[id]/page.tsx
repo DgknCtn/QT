@@ -40,7 +40,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
         </Link>
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>
-            {account.firmName} · Phase {account.phase}
+            {account.firmName} · Faz {account.phase}
           </h1>
           <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
             {account.accountId ? `#${account.accountId} · ` : ""}Başlangıç: {fmtDate(account.startDate)}
@@ -49,12 +49,12 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Güncel Equity",  value: fmt$(account.state.equity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "#34c97e" : "#ef4444" },
-          { label: "Profit Hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "#6366f1" },
-          { label: "Max Günlük Kayıp", value: fmt$(account.maxDailyLoss), sub: "günlük limit", color: "#f59e0b" },
-          { label: "Max Toplam Kayıp", value: fmt$(account.maxTotalLoss), sub: "toplam limit", color: "#ef4444" },
+          { label: "Güncel Equity",  value: fmt$(account.state.equity), sub: profit >= 0 ? `+${profitPct.toFixed(2)}%` : `${profitPct.toFixed(2)}%`, color: profit >= 0 ? "var(--color-success)" : "var(--color-danger)" },
+          { label: "Kâr hedefi",  value: fmt$(account.profitTarget),  sub: `${Math.min((Math.max(profit, 0) / account.profitTarget) * 100, 100).toFixed(0)}% tamamlandı`, color: "var(--color-accent)" },
+          { label: "Max Günlük Kayıp", value: fmt$(account.maxDailyLoss), sub: "günlük limit", color: "var(--color-warning)" },
+          { label: "Max Toplam Kayıp", value: fmt$(account.maxTotalLoss), sub: "toplam limit", color: "var(--color-danger)" },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border p-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
             <p className="text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>{s.label}</p>
@@ -99,7 +99,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
                 <tr key={log.id} style={{ borderTop: i === 0 ? undefined : "1px solid var(--color-bg-border)" }}>
                   <td className="px-4 py-3 text-xs font-mono" style={{ color: "var(--color-text-muted)" }}>{fmtDate(log.date)}</td>
                   <td className="px-4 py-3 font-mono font-semibold" style={{ color: "var(--color-text-primary)" }}>{fmt$(log.equity)}</td>
-                  <td className="px-4 py-3 font-mono text-sm" style={{ color: log.pnlToday == null ? "var(--color-text-muted)" : (log.pnlToday ?? 0) >= 0 ? "#34c97e" : "#ef4444" }}>
+                  <td className="px-4 py-3 font-mono text-sm" style={{ color: log.pnlToday == null ? "var(--color-text-muted)" : (log.pnlToday ?? 0) >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {log.pnlToday != null ? `${(log.pnlToday ?? 0) >= 0 ? "+" : ""}${fmt$(log.pnlToday ?? 0)}` : "—"}
                   </td>
                   <td className="px-4 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>{log.note ?? "—"}</td>
@@ -109,9 +109,9 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
           </table>
           {totalDays > 0 && (
             <div className="px-4 py-2.5 flex gap-4 text-xs" style={{ borderTop: "1px solid var(--color-bg-border)", color: "var(--color-text-muted)" }}>
-              <span style={{ color: "#34c97e" }}>{winDays} kazançlı gün</span>
-              <span style={{ color: "#ef4444" }}>{lossDays} kayıplı gün</span>
-              <span>Win rate: {((winDays / totalDays) * 100).toFixed(0)}%</span>
+              <span style={{ color: "var(--color-success)" }}>{winDays} kazançlı gün</span>
+              <span style={{ color: "var(--color-danger)" }}>{lossDays} kayıplı gün</span>
+              <span>Kazanma oranı: {((winDays / totalDays) * 100).toFixed(0)}%</span>
             </div>
           )}
         </div>

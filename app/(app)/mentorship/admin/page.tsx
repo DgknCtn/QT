@@ -45,8 +45,8 @@ export default async function MentorshipAdminPage() {
   const stalled = completions.filter((c) => !c.lastActivity || (now - new Date(c.lastActivity).getTime()) > sevenDaysMs);
 
   const stats = [
-    { label: "Onay Bekleyen",  value: pendingCount,  href: "/mentorship/admin/mentees",   color: "#f59e0b" },
-    { label: "Aktif Mentee",   value: activeCount,   href: "/mentorship/admin/mentees",   color: "#34c97e" },
+    { label: "Onay Bekleyen",  value: pendingCount,  href: "/mentorship/admin/mentees",   color: "var(--color-warning)" },
+    { label: "Aktif Mentee",   value: activeCount,   href: "/mentorship/admin/mentees",   color: "var(--color-success)" },
     { label: "Kurs",           value: courseCount,   href: "/mentorship/admin/courses",   color: "var(--color-accent)" },
     { label: "Kaynak",         value: resourceCount, href: "/mentorship/admin/resources", color: "var(--color-accent)" },
   ];

@@ -36,10 +36,10 @@ export default async function AdminResourcesPage() {
         <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--color-text-primary)" }}>Yeni Kaynak</h2>
         <form action={saveResource} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input name="title" required placeholder="Başlık"
+            <input aria-label="Başlık" name="title" required placeholder="Başlık"
               className="rounded-lg px-3 py-2 text-sm outline-none"
               style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
-            <select name="type" required
+            <select aria-label="Tür" name="type" required
               className="rounded-lg px-3 py-2 text-sm outline-none"
               style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }}>
               <option value="VIDEO">Video</option>
@@ -48,18 +48,18 @@ export default async function AdminResourcesPage() {
               <option value="IMAGE">Görsel</option>
             </select>
           </div>
-          <input name="url" type="url" required placeholder="https://..."
+          <input aria-label="Bağlantı" name="url" type="url" required placeholder="https://..."
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input name="description" placeholder="Açıklama (isteğe bağlı)"
+            <input aria-label="Açıklama" name="description" placeholder="Açıklama (isteğe bağlı)"
               className="rounded-lg px-3 py-2 text-sm outline-none"
               style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
-            <input name="category" placeholder="Kategori (ör: Risk, ICT, Psikoloji)"
+            <input aria-label="Kategori" name="category" placeholder="Kategori (ör: Risk, ICT, Psikoloji)"
               className="rounded-lg px-3 py-2 text-sm outline-none"
               style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }} />
           </div>
-          <select name="lessonId"
+          <select aria-label="Ders" name="lessonId"
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-bg-border)", color: "var(--color-text-primary)" }}>
             <option value="">Derse bağlı değil (genel kaynak)</option>
@@ -69,7 +69,7 @@ export default async function AdminResourcesPage() {
           </select>
           <button type="submit"
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-accent)", color: "#fff" }}>
+            style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
             <Plus size={14} /> Ekle
           </button>
         </form>
@@ -108,7 +108,7 @@ export default async function AdminResourcesPage() {
                   <td className="px-4 py-3 text-xs" style={{ color: "var(--color-text-muted)" }}>{r.category ?? "—"}</td>
                   <td className="px-4 py-3">
                     <form action={deleteResource.bind(null, r.id)}>
-                      <button type="submit" className="p-1 rounded" style={{ color: "#ef4444" }}>
+                      <button type="submit" className="p-1 rounded" style={{ color: "var(--color-danger)" }}>
                         <Trash2 size={14} />
                       </button>
                     </form>

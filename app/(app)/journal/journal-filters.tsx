@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useTransition, useMemo, useRef } from "react";
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
@@ -27,7 +28,7 @@ function filterLabel(v: FilterValues): string {
   if (v.instrument) parts.push(v.instrument);
   if (v.result)     parts.push(v.result);
   if (v.direction)  parts.push(v.direction);
-  if (v.session)    parts.push(v.session.replace("_", " "));
+  if (v.session)    parts.push(labelOf(SESSION_LABELS, v.session));
   if (v.dateFrom || v.dateTo) parts.push(`${v.dateFrom ?? ""}→${v.dateTo ?? ""}`);
   return parts.join(" · ");
 }
@@ -140,7 +141,7 @@ export function JournalFilters({ initialValues }: { initialValues: FilterValues 
       <div className="flex gap-2">
         <div className="flex-1 relative">
           <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: "var(--color-text-muted)" }} />
-          <input
+          <input aria-label="Enstrüman veya not ara"
             type="text"
             placeholder="Enstrüman veya not ara..."
             value={vals.search}
@@ -152,7 +153,7 @@ export function JournalFilters({ initialValues }: { initialValues: FilterValues 
           onClick={() => setExpanded((e) => !e)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
           style={{
-            background: expanded ? "var(--color-accent)" : "var(--color-bg-surface)",
+            background: expanded ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
             color: expanded ? "#fff" : "var(--color-text-muted)",
             border: "1px solid var(--color-bg-border)",
           }}
@@ -203,58 +204,58 @@ export function JournalFilters({ initialValues }: { initialValues: FilterValues 
       {expanded && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Enstrüman</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Enstrüman</span>
             <input
               type="text"
               placeholder="NQ, ES, EURUSD..."
               value={vals.instrument}
               onChange={(e) => update("instrument", e.target.value)}
               style={inputStyle}
-            />
+            /></label>
           </div>
 
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Sonuç</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Sonuç</span>
             <select value={vals.result} onChange={(e) => update("result", e.target.value)} style={selectStyle}>
               <option value="">Tümü</option>
               {RESULTS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            </select></label>
           </div>
 
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Seans</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Seans</span>
             <select value={vals.session} onChange={(e) => update("session", e.target.value)} style={selectStyle}>
               <option value="">Tümü</option>
-              {SESSIONS.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
-            </select>
+              {SESSIONS.map((s) => <option key={s} value={s}>{labelOf(SESSION_LABELS, s)}</option>)}
+            </select></label>
           </div>
 
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Yön</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Yön</span>
             <select value={vals.direction} onChange={(e) => update("direction", e.target.value)} style={selectStyle}>
               <option value="">Tümü</option>
               {DIRECTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
+            </select></label>
           </div>
 
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Başlangıç tarihi</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Başlangıç tarihi</span>
             <input
               type="date"
               value={vals.dateFrom}
               onChange={(e) => update("dateFrom", e.target.value)}
               style={inputStyle}
-            />
+            /></label>
           </div>
 
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Bitiş tarihi</label>
+            <label className="block"><span className="text-xs mb-1 block" style={{ color: "var(--color-text-muted)" }}>Bitiş tarihi</span>
             <input
               type="date"
               value={vals.dateTo}
               onChange={(e) => update("dateTo", e.target.value)}
               style={inputStyle}
-            />
+            /></label>
           </div>
         </div>
       )}

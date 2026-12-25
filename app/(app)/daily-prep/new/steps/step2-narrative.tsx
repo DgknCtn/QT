@@ -16,7 +16,7 @@ const LIQ_LABELS: Record<string, string> = {
   PREV_6H_HIGH: "Prev 6H High", PREV_6H_LOW: "Prev 6H Low",
   DFR_PROJECTION: "DFR Projection", NWOG_NDOG: "NWOG / NDOG",
   FVG_IMBALANCE: "FVG / Imbalance", EQUAL_HIGHS_LOWS: "Equal Highs/Lows",
-  CUSTOM: "Custom",
+  CUSTOM: "Özel",
 };
 
 type Props = { data: PrepFormData; update: (p: Partial<PrepFormData>) => void };
@@ -31,7 +31,7 @@ function ChipRow({ values, selected, onSelect }: { values: string[]; selected: s
           onClick={() => onSelect(v)}
           className="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors"
           style={{
-            background: selected === v ? "var(--color-accent)" : "var(--color-bg-surface)",
+            background: selected === v ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
             borderColor: selected === v ? "var(--color-accent)" : "var(--color-bg-border)",
             color: selected === v ? "#fff" : "var(--color-text-secondary)",
           }}
@@ -71,22 +71,22 @@ export function BiasPicker({ data, update }: Props) {
 
       {/* Bias explanation */}
       <div>
-        <label className="step-label">
-          Bias Explanation
+        <label className="block"><span className="step-label">
+          Bias açıklaması
           {(data.htfBias === "LONG" || data.htfBias === "SHORT") && (
-            <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
+            <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>zorunlu</span>
           )}
-        </label>
+        </span>
         <textarea
           value={data.htfBiasExplanation}
           onChange={(e) => update({ htfBiasExplanation: e.target.value })}
           rows={2}
-          placeholder="Why is this the bias? HTF context, liquidity taken, narrative…"
+          placeholder="Bias neden bu? HTF bağlamı, alınan likidite, narrative…"
           className="field-input resize-none"
-        />
+        /></label>
         {(data.htfBias === "LONG" || data.htfBias === "SHORT") && !data.htfBiasExplanation && (
           <p className="text-xs mt-1" style={{ color: "var(--color-warning)" }}>
-            Bias without explanation is incomplete. Define where price is being delivered.
+            Açıklaması olmayan bias eksiktir. Fiyatın nereye taşındığını yaz.
           </p>
         )}
       </div>
@@ -102,7 +102,7 @@ export function Step2Narrative({ data, update }: Props) {
 
       {/* Liquidity target */}
       <div>
-        <label className="step-label">Main Liquidity Target</label>
+        <label className="step-label">Ana likidite hedefi</label>
         <div className="flex flex-wrap gap-1.5">
           {LIQ_TARGETS.map((t) => (
             <button
@@ -111,7 +111,7 @@ export function Step2Narrative({ data, update }: Props) {
               onClick={() => update({ mainLiquidityTarget: t })}
               className="px-2.5 py-1 rounded-md text-xs border transition-colors"
               style={{
-                background: data.mainLiquidityTarget === t ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: data.mainLiquidityTarget === t ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: data.mainLiquidityTarget === t ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: data.mainLiquidityTarget === t ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -121,11 +121,11 @@ export function Step2Narrative({ data, update }: Props) {
           ))}
         </div>
         {data.mainLiquidityTarget === "CUSTOM" && (
-          <input
+          <input aria-label="Kendi hedefini yaz"
             type="text"
             value={data.customLiqTarget}
             onChange={(e) => update({ customLiqTarget: e.target.value })}
-            placeholder="Describe custom target"
+            placeholder="Kendi hedefini yaz"
             className="field-input mt-2"
           />
         )}
@@ -134,15 +134,15 @@ export function Step2Narrative({ data, update }: Props) {
       {/* PO3 / MMxM */}
       <div className="grid grid-cols-1 gap-3 pt-1 border-t" style={{ borderColor: "var(--color-bg-border)" }}>
         <div>
-          <label className="step-label">Weekly PO3 State</label>
+          <label className="step-label">Haftalık PO3 durumu</label>
           <ChipRow values={PO3_STATES} selected={data.weeklyPo3State} onSelect={(v) => update({ weeklyPo3State: v })} />
         </div>
         <div>
-          <label className="step-label">Daily PO3 State</label>
+          <label className="step-label">Günlük PO3 durumu</label>
           <ChipRow values={PO3_STATES} selected={data.dailyPo3State} onSelect={(v) => update({ dailyPo3State: v })} />
         </div>
         <div>
-          <label className="step-label">HTF MMxM Stage</label>
+          <label className="step-label">HTF MMxM aşaması</label>
           <ChipRow values={MMXM_STAGES} selected={data.mmxmStage} onSelect={(v) => update({ mmxmStage: v })} />
         </div>
       </div>

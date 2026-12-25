@@ -72,7 +72,7 @@ export async function Experiments({ userId }: { userId: string }) {
             {QUARTER_ORDER.map((q) => <option key={q} value={q}>{q}</option>)}
           </select>
         </label>
-        <button type="submit" className="px-3 py-2 rounded-lg font-medium" style={{ background: "var(--color-accent)", color: "#fff" }}>
+        <button type="submit" className="px-3 py-2 rounded-lg font-medium" style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
           Burada işlem yok, 30 işlem izle
         </button>
       </form>

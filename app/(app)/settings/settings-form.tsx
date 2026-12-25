@@ -1,5 +1,6 @@
 "use client";
 
+import { SESSION_LABELS } from "@/lib/labels";
 import { useActionState } from "react";
 import { saveSettings } from "./actions";
 
@@ -27,30 +28,30 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
   return (
     <form action={formAction} className="space-y-5">
       {/* Profile */}
-      <Section title="Profile">
-        <Field label="Name">
+      <Section title="Profil">
+        <Field label="Ad">
           <input
             name="name"
             defaultValue={initialName}
             type="text"
             className="field-input"
-            placeholder="Your name"
+            placeholder="Adın"
           />
         </Field>
-        <Field label="Email">
+        <Field label="E-posta">
           <input
             name="email"
             defaultValue={initialEmail}
             type="email"
             disabled
-            className="field-input opacity-50 cursor-not-allowed"
+            className="field-input cursor-not-allowed"
           />
         </Field>
       </Section>
 
       {/* Trading preferences */}
-      <Section title="Trading Preferences">
-        <Field label="Timezone">
+      <Section title="İşlem tercihleri">
+        <Field label="Saat dilimi">
           <select name="timezone" defaultValue={initialTimezone} className="field-input">
             {TIMEZONES.map((tz) => (
               <option key={tz} value={tz}>{tz}</option>
@@ -71,7 +72,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
             <input
               name="maxRiskPerTrade"
               defaultValue={initialMaxRisk}
-              type="number"
+              type="number" inputMode="decimal"
               step="0.25"
               min="0.1"
               max="10"
@@ -90,18 +91,18 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
       </Section>
 
       {/* Default sessions */}
-      <Section title="Preferred Sessions">
+      <Section title="Tercih edilen seanslar">
         <div className="grid grid-cols-2 gap-2">
-          {["London", "NY AM", "NY PM", "Asia"].map((s) => (
+          {Object.entries(SESSION_LABELS).map(([s, label]) => (
             <label key={s} className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 name="sessions"
-                value={s.replace(" ", "_").toUpperCase()}
-                defaultChecked={s === "NY AM"}
+                value={s}
+                defaultChecked={s === "NY_AM"}
                 className="w-3.5 h-3.5 rounded accent-blue-500"
               />
-              <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{s}</span>
+              <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{label}</span>
             </label>
           ))}
         </div>
@@ -114,7 +115,7 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
       )}
       {state?.success && (
         <p className="text-sm rounded-lg px-3 py-2" style={{ background: "rgba(52,201,126,0.1)", color: "var(--color-success)" }}>
-          Settings saved.
+          Ayarlar kaydedildi.
         </p>
       )}
 
@@ -122,9 +123,9 @@ export function SettingsForm({ initialName, initialEmail, initialTimezone, initi
         type="submit"
         disabled={pending}
         className="px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60 transition-opacity"
-        style={{ background: "var(--color-accent)", color: "#fff" }}
+        style={{ background: "var(--color-accent-strong)", color: "#fff" }}
       >
-        {pending ? "Saving…" : "Save settings"}
+        {pending ? "Kaydediliyor…" : "Ayarları kaydet"}
       </button>
     </form>
   );
@@ -141,9 +142,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <label className="block text-xs mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{label}</label>
+    <label className="block">
+      <span className="block text-xs mb-1.5" style={{ color: "var(--color-text-secondary)" }}>{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

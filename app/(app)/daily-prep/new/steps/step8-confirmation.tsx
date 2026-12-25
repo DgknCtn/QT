@@ -1,5 +1,6 @@
 "use client";
 
+import { ANSWER_LABELS, labelOf } from "@/lib/labels";
 import type { PrepFormData } from "../types";
 
 const CONF_TYPES = ["PSP", "PRC", "SMTF", "PG", "OC_DIVERGENCE", "CISD", "FVG_REACTION", "SD_REFINEMENT", "NONE"];
@@ -36,13 +37,13 @@ export function Step8Confirmation({ data, update }: Props) {
       {/* TF rule hint */}
       {tfRule && (
         <div className="rounded-lg px-3 py-2 text-xs" style={{ background: "rgba(79,142,247,0.08)", color: "var(--color-accent)" }}>
-          Based on {ssmtTF} SSMT: <strong>{tfRule}</strong>
+          Dayanak: {ssmtTF} SSMT: <strong>{tfRule}</strong>
         </div>
       )}
 
       {/* Confirmation type */}
       <div>
-        <label className="step-label">Confirmation Type</label>
+        <label className="step-label">Onay türü</label>
         <div className="flex flex-wrap gap-1.5">
           {CONF_TYPES.map((t) => (
             <button
@@ -51,7 +52,7 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "confirmationType", t)}
               className="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.confirmationType === t ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.confirmationType === t ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.confirmationType === t ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.confirmationType === t ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -64,7 +65,7 @@ export function Step8Confirmation({ data, update }: Props) {
 
       {/* Timeframe */}
       <div>
-        <label className="step-label">Confirmation Timeframe</label>
+        <label className="step-label">Onay zaman dilimi</label>
         <div className="flex flex-wrap gap-1.5">
           {TIMEFRAMES.map((tf) => (
             <button
@@ -73,7 +74,7 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "timeframe", tf)}
               className="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.timeframe === tf ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.timeframe === tf ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.timeframe === tf ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.timeframe === tf ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -87,14 +88,14 @@ export function Step8Confirmation({ data, update }: Props) {
       {lowTfWarning && (
         <div className="rounded-lg p-3" style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.3)" }}>
           <p className="text-xs" style={{ color: "var(--color-warning)" }}>
-            Low timeframe confirmation may be too early for a {ssmtTF} SSMT. Confirm HTF narrative and higher TF confirmation first.
+            Düşük zaman dilimindeki onay şu SSMT için erken olabilir: {ssmtTF} . Önce HTF narrative&apos;i ve üst zaman dilimi onayını doğrula.
           </p>
         </div>
       )}
 
       {/* TF alignment */}
       <div>
-        <label className="step-label">Timeframe Alignment Valid?</label>
+        <label className="step-label">Zaman dilimleri uyumlu mu?</label>
         <div className="flex gap-1.5">
           {THREE_STATE.map((s) => (
             <button
@@ -103,20 +104,20 @@ export function Step8Confirmation({ data, update }: Props) {
               onClick={() => upd(data, update, "tfAlignmentValid", s)}
               className="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: conf.tfAlignmentValid === s ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: conf.tfAlignmentValid === s ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: conf.tfAlignmentValid === s ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: conf.tfAlignmentValid === s ? "#fff" : "var(--color-text-secondary)",
               }}
             >
-              {s}
+              {labelOf(ANSWER_LABELS, s)}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="step-label">Notes</label>
-        <textarea value={conf.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="Confirmation details…" className="field-input resize-none" />
+        <label className="block"><span className="step-label">Notlar</span>
+        <textarea value={conf.notes} onChange={(e) => upd(data, update, "notes", e.target.value)} rows={2} placeholder="Onay ayrıntıları…" className="field-input resize-none" /></label>
       </div>
     </div>
   );

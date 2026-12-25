@@ -1,5 +1,7 @@
 "use client";
 
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
+import { tint } from "@/lib/tint";
 import { useMarketClock, type QIndex } from "./use-market-clock";
 
 function shiftTime(etH: number, etM: number, offsetHours: number): string {
@@ -10,13 +12,13 @@ function shiftTime(etH: number, etM: number, offsetHours: number): string {
 }
 
 const Q_COLORS: Record<QIndex, { border: string; bg: string; label: string }> = {
-  0: { border: "#6366f1", bg: "rgba(99,102,241,0.12)",  label: "#6366f1" },  // Acc — purple
-  1: { border: "#f59e0b", bg: "rgba(245,158,11,0.12)",  label: "#f59e0b" },  // Manip — amber
-  2: { border: "#34c97e", bg: "rgba(52,201,126,0.12)",  label: "#34c97e" },  // Distr — green
-  3: { border: "#5a5a6a", bg: "rgba(90,90,106,0.08)",   label: "#5a5a6a" },  // X — dim
+  0: { border: "var(--color-accent)", bg: "rgba(99,102,241,0.12)",  label: "var(--color-accent)" },  // Acc — purple
+  1: { border: "var(--color-warning)", bg: "rgba(245,158,11,0.12)",  label: "var(--color-warning)" },  // Manip — amber
+  2: { border: "var(--color-success)", bg: "rgba(52,201,126,0.12)",  label: "var(--color-success)" },  // Distr — green
+  3: { border: "var(--color-text-muted)", bg: "rgba(90,90,106,0.08)",   label: "var(--color-text-muted)" },  // X — dim
 };
 
-const CYCLE_Q_COLORS: string[] = ["#6366f1", "#f59e0b", "#34c97e", "#5a5a6a"];
+const CYCLE_Q_COLORS: string[] = ["var(--color-accent)", "var(--color-warning)", "var(--color-success)", "var(--color-text-muted)"];
 
 export function MarketClockPanel() {
   const {
@@ -43,7 +45,7 @@ export function MarketClockPanel() {
             aria-pressed={market === m}
             className="px-2 py-1 rounded border text-xs font-medium transition-colors"
             style={{
-              background: market === m ? "var(--color-accent)" : "var(--color-bg-surface)",
+              background: market === m ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
               borderColor: market === m ? "var(--color-accent)" : "var(--color-bg-border)",
               color: market === m ? "#fff" : "var(--color-text-muted)",
             }}
@@ -60,7 +62,7 @@ export function MarketClockPanel() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ color: "var(--color-text-muted)" }}>
-            Aktif Session: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{session.name}</span>
+            Aktif seans: <span style={{ color: marketClosed ? "var(--color-text-muted)" : "var(--color-accent)" }}>{labelOf(SESSION_LABELS, session.name.toUpperCase().replace(" ", "_"))}</span>
             {ready && marketClosed && (
               <span className="ml-2 text-[9px] font-bold px-1 py-0.5 rounded align-middle" style={{ background: "rgba(90,90,106,0.18)", color: "var(--color-text-muted)" }}>
                 FUTURES KAPALI
@@ -159,7 +161,7 @@ export function MarketClockPanel() {
               <p className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: "var(--color-text-muted)" }}>{c.key}</p>
               <div
                 className="inline-flex items-center justify-center rounded text-xs font-bold px-1.5 py-0.5 mb-1"
-                style={{ background: `${color}22`, color }}
+                style={{ background: tint(color, 13), color }}
               >
                 Q{c.q}
               </div>
@@ -186,7 +188,7 @@ export function MarketClockPanel() {
             className="h-full rounded-full transition-all"
             style={{
               width: `${microProgress * 100}%`,
-              background: Q_COLORS[(cycles.find((c) => c.key === "MİCRO")?.q ?? 1) - 1 as QIndex]?.border ?? "var(--color-accent)",
+              background: Q_COLORS[(cycles.find((c) => c.key === "MİCRO")?.q ?? 1) - 1 as QIndex]?.border ?? "var(--color-accent-strong)",
             }}
           />
         </div>

@@ -47,7 +47,7 @@ export function ResourcesBrowser({ resources }: { resources: Resource[] }) {
     <div className="space-y-6">
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-app bg-surface max-w-sm">
         <Search size={14} className="text-muted" />
-        <input
+        <input aria-label="Kaynak ara"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Kaynak ara…"

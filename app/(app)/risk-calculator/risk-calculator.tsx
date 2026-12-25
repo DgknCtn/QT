@@ -1,5 +1,6 @@
 "use client";
 
+import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { useState } from "react";
 import { useStoredValue, writeStoredValue } from "@/lib/use-stored-value";
 import {
@@ -78,40 +79,37 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
   };
 
   return (
-    <div className="max-w-lg mx-auto p-6 space-y-5">
-      <div>
-        <h1 className="text-xl font-bold" style={{ color: "var(--color-text-primary)" }}>Risk Hesaplayıcı</h1>
-        <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>
+    <Page width="narrow">
+      <PageHeader title="Risk hesaplayıcı" sub={<>
           Hesap büyüklüğü + risk % + entry/stop → kaç kontrat alacağını hesapla
-        </p>
-      </div>
+        </>} />
 
       {/* Input card */}
       <div className="rounded-xl border p-5 space-y-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         {/* Balance + Risk row */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Hesap Bakiyesi ($)</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Hesap Bakiyesi ($)</span>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               value={balance}
               onChange={(e) => writeStoredValue("rc-balance", e.target.value)}
               placeholder="10000"
               className={inputCls}
               style={inputStyle}
-            />
+            /></label>
           </div>
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Risk (%)</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Risk (%)</span>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               value={riskPct}
               onChange={(e) => setRiskPct(e.target.value)}
               placeholder="1"
               className={inputCls}
               style={inputStyle}
-            />
+            /></label>
           </div>
         </div>
 
@@ -124,7 +122,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
               onClick={() => setRiskPct(String(r))}
               className="flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-colors"
               style={{
-                background: riskPct === String(r) ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: riskPct === String(r) ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: riskPct === String(r) ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: riskPct === String(r) ? "#fff" : "var(--color-text-muted)",
               }}
@@ -136,7 +134,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
 
         {/* Instrument */}
         <div>
-          <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Enstrüman</label>
+          <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Enstrüman</span>
           <select
             value={instrument}
             onChange={(e) => setInstrument(e.target.value)}
@@ -158,7 +156,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
                 <option key={k} value={k}>{v.label}</option>
               ))}
             </optgroup>
-          </select>
+          </select></label>
           <p className="text-xs mt-1" style={{ color: "var(--color-text-muted)" }}>
             {formatUsd(perPointUsd)}/puan · tick: {inst.tickSize} · tick değeri: {formatUsd(usdPerTick(inst, valid ? entryNum : 1))}
             {inst.quoteCurrency !== "USD" && inst.quoteCurrency !== "USDT" && " (kura göre)"}
@@ -168,28 +166,28 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
         {/* Entry + Stop */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Entry Fiyatı</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Entry Fiyatı</span>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={entry}
               onChange={(e) => setEntry(e.target.value)}
               placeholder="21000"
               className={inputCls}
               style={inputStyle}
-            />
+            /></label>
           </div>
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Stop Fiyatı</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Stop Fiyatı</span>
             <input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={stop}
               onChange={(e) => setStop(e.target.value)}
               placeholder="20980"
               className={inputCls}
               style={inputStyle}
-            />
+            /></label>
           </div>
         </div>
       </div>
@@ -202,7 +200,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
             <span className="text-xs font-bold px-2 py-0.5 rounded"
               style={{
                 background: direction === "LONG" ? "rgba(52,201,126,0.15)" : "rgba(239,68,68,0.15)",
-                color: direction === "LONG" ? "#34c97e" : "#ef4444",
+                color: direction === "LONG" ? "var(--color-success)" : "var(--color-danger)",
               }}>
               {direction}
             </span>
@@ -243,7 +241,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
               </p>
             )}
             {size?.belowMinimum && (
-              <p className="text-xs mt-2" style={{ color: "#f59e0b" }}>
+              <p className="text-xs mt-2" style={{ color: "var(--color-warning)" }}>
                 ⚠ Bu risk bütçesiyle minimum işlem büyüklüğü ({fmt(inst.minQty, contractDecimals)}{" "}
                 {size.unitLabel}) karşılanmıyor. Mikro kontrat / daha küçük enstrüman
                 değerlendirilebilir; uygun değilse bu işlemi geçmek de geçerli bir karardır.
@@ -261,7 +259,7 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
                   <p className="text-sm font-semibold font-mono" style={{ color: "var(--color-text-primary)" }}>
                     {fmt(price, rTargetDecimals)}
                   </p>
-                  <p className="text-xs" style={{ color: "#34c97e" }}>
+                  <p className="text-xs" style={{ color: "var(--color-success)" }}>
                     {formatUsd(Math.abs(price - entryNum) * perPointUsd * qty, { signed: true })}
                   </p>
                 </div>
@@ -270,6 +268,6 @@ export function RiskCalculator({ defaultRiskPct }: { defaultRiskPct: number }) {
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

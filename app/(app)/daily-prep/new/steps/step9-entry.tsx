@@ -10,18 +10,18 @@ const ENTRY_MODELS = [
 ];
 const ENTRY_LABELS: Record<string, string> = {
   MARKET: "Market", LIMIT: "Limit",
-  CISD_AFTER_CONFIRMATION: "CISD after Conf.", FVG_GAP_REACTION: "FVG / Gap",
+  CISD_AFTER_CONFIRMATION: "Onay sonrası CISD", FVG_GAP_REACTION: "FVG / Gap",
   PRC_CONTINUATION: "PRC Continuation", PSP_AGGRESSIVE: "PSP Aggressive",
   SMTF_PG_CONTINUATION: "SMTF / PG", SD_REFINEMENT: "SD Refinement",
-  NO_ENTRY: "No Entry Yet",
+  NO_ENTRY: "Henüz giriş yok",
 };
 const STOP_LOGICS = [
   { value: "SWING_HIGH_LOW",       label: "Swing H/L" },
   { value: "PRC_HIGH_LOW",         label: "PRC H/L" },
   { value: "GAP_FVG_INVALIDATION", label: "FVG Invalidation" },
   { value: "DFR_INVALIDATION",     label: "DFR Invalidation" },
-  { value: "STRUCTURAL_INVALIDATION", label: "Structural" },
-  { value: "OTHER",                label: "Other" },
+  { value: "STRUCTURAL_INVALIDATION", label: "Yapısal" },
+  { value: "OTHER",                label: "Diğer" },
 ];
 
 type Props = { data: PrepFormData; update: (p: Partial<PrepFormData>) => void };
@@ -44,7 +44,7 @@ export function Step9Entry({ data, update }: Props) {
     <div className="space-y-4 pt-3">
       {/* Entry model */}
       <div>
-        <label className="step-label">Entry Model</label>
+        <label className="step-label">Giriş modeli</label>
         <div className="flex flex-wrap gap-1.5">
           {ENTRY_MODELS.map((m) => (
             <button
@@ -53,7 +53,7 @@ export function Step9Entry({ data, update }: Props) {
               onClick={() => upd(data, update, "entryModel", m)}
               className="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors"
               style={{
-                background: entry.entryModel === m ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: entry.entryModel === m ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: entry.entryModel === m ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: entry.entryModel === m ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -67,23 +67,23 @@ export function Step9Entry({ data, update }: Props) {
       {/* Prices grid */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="step-label">Entry Price</label>
-          <input type="number" step="0.01" value={entry.entryPrice} onChange={(e) => upd(data, update, "entryPrice", e.target.value)} placeholder="Price" className="field-input" />
+          <label className="block"><span className="step-label">Giriş fiyatı</span>
+          <input type="number" inputMode="decimal" step="0.01" value={entry.entryPrice} onChange={(e) => upd(data, update, "entryPrice", e.target.value)} placeholder="Fiyat" className="field-input" /></label>
         </div>
         <div>
-          <label className="step-label">
-            Stop Price
+          <label className="block"><span className="step-label">
+            Stop fiyatı
             {noStop && entry.entryModel && entry.entryModel !== "NO_ENTRY" && (
-              <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
+              <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>zorunlu</span>
             )}
-          </label>
-          <input type="number" step="0.01" value={entry.stopPrice} onChange={(e) => upd(data, update, "stopPrice", e.target.value)} placeholder="Price" className="field-input" />
+          </span>
+          <input type="number" inputMode="decimal" step="0.01" value={entry.stopPrice} onChange={(e) => upd(data, update, "stopPrice", e.target.value)} placeholder="Fiyat" className="field-input" /></label>
         </div>
       </div>
 
       {/* Stop logic */}
       <div>
-        <label className="step-label">Stop Logic</label>
+        <label className="step-label">Stop mantığı</label>
         <div className="flex flex-wrap gap-1.5">
           {STOP_LOGICS.map((s) => (
             <button
@@ -92,7 +92,7 @@ export function Step9Entry({ data, update }: Props) {
               onClick={() => upd(data, update, "stopLogic", s.value)}
               className="px-2.5 py-1 rounded-md border text-xs transition-colors"
               style={{
-                background: entry.stopLogic === s.value ? "var(--color-accent)" : "var(--color-bg-surface)",
+                background: entry.stopLogic === s.value ? "var(--color-accent-strong)" : "var(--color-bg-surface)",
                 borderColor: entry.stopLogic === s.value ? "var(--color-accent)" : "var(--color-bg-border)",
                 color: entry.stopLogic === s.value ? "#fff" : "var(--color-text-secondary)",
               }}
@@ -107,38 +107,38 @@ export function Step9Entry({ data, update }: Props) {
       <div className="grid grid-cols-3 gap-2">
         {["tp1", "tp2", "tp3"].map((tp, i) => (
           <div key={tp}>
-            <label className="step-label">TP{i + 1}{i === 0 && <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>}</label>
-            <input type="number" step="0.01" value={entry[tp as keyof typeof entry]} onChange={(e) => upd(data, update, tp, e.target.value)} placeholder="Price" className="field-input" />
+            <label className="block"><span className="step-label">TP{i + 1}{i === 0 && <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>zorunlu</span>}</span>
+            <input type="number" inputMode="decimal" step="0.01" value={entry[tp as keyof typeof entry]} onChange={(e) => upd(data, update, tp, e.target.value)} placeholder="Fiyat" className="field-input" /></label>
           </div>
         ))}
       </div>
 
       {/* Main DOL */}
       <div>
-        <label className="step-label">Main DOL (ultimate target)</label>
-        <input type="number" step="0.01" value={entry.mainDol} onChange={(e) => upd(data, update, "mainDol", e.target.value)} placeholder="Price" className="field-input w-48" />
+        <label className="block"><span className="step-label">Ana DOL (nihai hedef)</span>
+        <input type="number" inputMode="decimal" step="0.01" value={entry.mainDol} onChange={(e) => upd(data, update, "mainDol", e.target.value)} placeholder="Fiyat" className="field-input w-48" /></label>
       </div>
 
       {/* Risk + USD Risk + RR */}
       <div className="flex items-end gap-4">
         <div>
-          <label className="step-label">
+          <label className="block"><span className="step-label">
             Risk %
             {noRisk && entry.entryModel && entry.entryModel !== "NO_ENTRY" && (
-              <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>required</span>
+              <span className="ml-1 text-xs" style={{ color: "var(--color-danger)" }}>zorunlu</span>
             )}
-          </label>
-          <input type="number" step="0.1" min="0.1" max="10" value={entry.riskPercent} onChange={(e) => upd(data, update, "riskPercent", e.target.value)} placeholder="1.0" className="field-input w-28" />
+          </span>
+          <input type="number" inputMode="decimal" step="0.1" min="0.1" max="10" value={entry.riskPercent} onChange={(e) => upd(data, update, "riskPercent", e.target.value)} placeholder="1.0" className="field-input w-28" /></label>
         </div>
         <div>
-          <label className="step-label">Risk (USD)</label>
-          <input type="number" step="1" min="0" value={entry.riskUsd} onChange={(e) => upd(data, update, "riskUsd", e.target.value)} placeholder="100" className="field-input w-28" />
+          <label className="block"><span className="step-label">Risk (USD)</span>
+          <input type="number" inputMode="decimal" step="1" min="0" value={entry.riskUsd} onChange={(e) => upd(data, update, "riskUsd", e.target.value)} placeholder="100" className="field-input w-28" /></label>
         </div>
         <div>
           <label className="step-label">Planlanan giriş saati (ET)</label>
           {/* Haber engeli bunu kullanir: etiket degil, girisle haber
               arasindaki gercek mesafe karar verir. */}
-          <input
+          <input aria-label="Planlanan giriş saati (ET)"
             type="time"
             value={entry.plannedEntryTime}
             onChange={(e) => upd(data, update, "plannedEntryTime", e.target.value)}
@@ -146,7 +146,7 @@ export function Step9Entry({ data, update }: Props) {
           />
         </div>
         <div className="pb-1">
-          <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Est. RR (to TP1)</p>
+          <p className="text-xs mb-0.5" style={{ color: "var(--color-text-muted)" }}>Tahmini RR (TP1&apos;e)</p>
           <p className="text-lg font-bold" style={{ color: rrDisplay === "—" ? "var(--color-text-muted)" : "var(--color-success)" }}>
             {rrDisplay}
           </p>
@@ -156,7 +156,7 @@ export function Step9Entry({ data, update }: Props) {
       {noStop && entry.entryModel && entry.entryModel !== "NO_ENTRY" && (
         <div className="rounded-lg p-3" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
           <p className="text-xs" style={{ color: "var(--color-danger)" }}>
-            No stop defined. GO is blocked until a stop is set.
+            Stop yok. Stop girilene kadar GO kapalı.
           </p>
         </div>
       )}

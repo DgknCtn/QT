@@ -1,5 +1,8 @@
 "use client";
 
+import { Modal } from "@/components/ui-kit/modal";
+import { Money } from "@/components/ui-kit/money";
+import { tint } from "@/lib/tint";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
@@ -74,7 +77,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
   const lossDays = days.filter((d) => d.pnl < 0).length;
 
   const RESULT_COLORS: Record<string, string> = {
-    WIN: "#34c97e", LOSS: "#ef4444", BE: "#f59e0b", PARTIAL: "#6366f1",
+    WIN: "var(--color-success)", LOSS: "var(--color-danger)", BE: "var(--color-warning)", PARTIAL: "var(--color-accent)",
   };
 
   return (
@@ -82,9 +85,9 @@ export function PnlHeatmap({ days, year, month }: Props) {
       <div className="space-y-3">
         {/* Summary row */}
         <div className="flex gap-4 text-xs" style={{ color: "var(--color-text-muted)" }}>
-          <span>Toplam P&L: <strong style={{ color: totalPnl >= 0 ? "#34c97e" : "#ef4444" }}>{fmt$(totalPnl)}</strong></span>
-          <span style={{ color: "#34c97e" }}>{winDays} kazançlı gün</span>
-          <span style={{ color: "#ef4444" }}>{lossDays} kayıplı gün</span>
+          <span>Toplam P&L: <strong style={{ color: totalPnl >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>{fmt$(totalPnl)}</strong></span>
+          <span style={{ color: "var(--color-success)" }}>{winDays} kazançlı gün</span>
+          <span style={{ color: "var(--color-danger)" }}>{lossDays} kayıplı gün</span>
         </div>
 
         {/* DOW headers */}
@@ -99,9 +102,11 @@ export function PnlHeatmap({ days, year, month }: Props) {
           {weeks.map((week, wi) => (
             <div key={wi} className="grid grid-cols-7 gap-1">
               {week.map((day, di) => (
-                <div
+                <button
+                  type="button"
+                  disabled={!day || day.count === 0}
                   key={di}
-                  title={day && day.count > 0 ? `${day.date}: ${fmt$(day.pnl)} (${day.count} trade)` : day?.date ?? ""}
+                  title={day && day.count > 0 ? `${day.date}: ${fmt$(day.pnl)} (${day.count} işlem)` : day?.date ?? ""}
                   className="rounded aspect-square flex flex-col items-center justify-center transition-opacity hover:opacity-80"
                   style={{
                     background: cellColor(day),
@@ -109,7 +114,9 @@ export function PnlHeatmap({ days, year, month }: Props) {
                     minHeight: 36,
                     cursor: day && day.count > 0 ? "pointer" : "default",
                   }}
-                  onClick={() => day && day.count > 0 && setSelected(day)}
+                  aria-label={day ? `${day.date}: ${fmt$(day.pnl)}, ${day.count} işlem` : undefined}
+                  aria-hidden={day ? undefined : true}
+                  onClick={() => day && setSelected(day)}
                 >
                   {day && (
                     <>
@@ -121,7 +128,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                       )}
                     </>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           ))}
@@ -131,31 +138,12 @@ export function PnlHeatmap({ days, year, month }: Props) {
 
       {/* Day popup */}
       {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ background: "rgba(0,0,0,0.6)" }}
-          onClick={() => setSelected(null)}
+        <Modal
+          title={new Date(selected.date + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
+          description={<><Money value={selected.pnl} /> · {selected.count} işlem</>}
+          onClose={() => setSelected(null)}
+          className="max-w-sm"
         >
-          <div
-            className="rounded-xl border w-full max-w-sm mx-4 overflow-hidden"
-            style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--color-bg-border)" }}>
-              <div>
-                <p className="text-sm font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                  {new Date(selected.date + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
-                </p>
-                <p className="text-xs mt-0.5" style={{ color: selected.pnl >= 0 ? "#34c97e" : "#ef4444" }}>
-                  {fmt$(selected.pnl)} · {selected.count} trade
-                </p>
-              </div>
-              <button onClick={() => setSelected(null)} style={{ color: "var(--color-text-muted)" }}>
-                <X size={16} />
-              </button>
-            </div>
-
             {/* Trade list */}
             <div className="divide-y" style={{ borderColor: "var(--color-bg-border)" }}>
               {selected.trades.map((t) => (
@@ -171,7 +159,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                       <span className="text-xs px-1.5 py-0.5 rounded font-bold"
                         style={{
                           background: t.direction === "LONG" ? "rgba(52,201,126,0.15)" : "rgba(239,68,68,0.15)",
-                          color: t.direction === "LONG" ? "#34c97e" : "#ef4444",
+                          color: t.direction === "LONG" ? "var(--color-success)" : "var(--color-danger)",
                         }}>
                         {t.direction}
                       </span>
@@ -179,8 +167,8 @@ export function PnlHeatmap({ days, year, month }: Props) {
                     {t.result && (
                       <span className="text-xs px-1.5 py-0.5 rounded font-bold"
                         style={{
-                          background: `${RESULT_COLORS[t.result] ?? "#6b7280"}22`,
-                          color: RESULT_COLORS[t.result] ?? "#6b7280",
+                          background: tint(RESULT_COLORS[t.result] ?? "var(--color-text-muted)", 13),
+                          color: RESULT_COLORS[t.result] ?? "var(--color-text-muted)",
                         }}>
                         {t.result}
                       </span>
@@ -188,7 +176,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                   </div>
                   <div className="text-right">
                     {t.pnlCurrency != null && (
-                      <p className="text-xs font-semibold" style={{ color: t.pnlCurrency >= 0 ? "#34c97e" : "#ef4444" }}>
+                      <p className="text-xs font-semibold" style={{ color: t.pnlCurrency >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                         {fmt$(t.pnlCurrency)}
                       </p>
                     )}
@@ -201,8 +189,7 @@ export function PnlHeatmap({ days, year, month }: Props) {
                 </button>
               ))}
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   );

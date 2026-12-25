@@ -1,5 +1,6 @@
 "use client";
 
+import { tint } from "@/lib/tint";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -12,9 +13,9 @@ import type { PlaybookEntry } from "@prisma/client";
 const CATEGORIES = ["REVERSAL", "SSMT", "DFR", "TRUE_OPEN", "CONTINUATION", "EXPANSION", "CUSTOM"];
 
 const SECTION_META = [
-  { key: "conditions"   as const, label: "Giriş Koşulları",   placeholder: "Ör: HTF bias yukarı yönlü",        color: "#34c97e" },
-  { key: "management"   as const, label: "Trade Yönetimi",    placeholder: "Ör: Stop, True Open altına",         color: "#6366f1" },
-  { key: "invalidation" as const, label: "İptal Koşulları",   placeholder: "Ör: SSMT divergence bozulursa",     color: "#ef4444" },
+  { key: "conditions"   as const, label: "Giriş Koşulları",   placeholder: "Ör: HTF bias yukarı yönlü",        color: "var(--color-success)" },
+  { key: "management"   as const, label: "Trade Yönetimi",    placeholder: "Ör: Stop, True Open altına",         color: "var(--color-accent)" },
+  { key: "invalidation" as const, label: "İptal Koşulları",   placeholder: "Ör: SSMT divergence bozulursa",     color: "var(--color-danger)" },
 ];
 
 type FormState = {
@@ -126,28 +127,28 @@ export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: Playb
       <div className="rounded-xl border p-5 space-y-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Başlık *</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Başlık *</span>
             <input value={form.title} onChange={(e) => upd("title", e.target.value)}
-              placeholder="Ör: True Open Rejection Long" className={inputCls} style={inputStyle} />
+              placeholder="Ör: True Open Rejection Long" className={inputCls} style={inputStyle} /></label>
           </div>
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Kategori</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Kategori</span>
             <select value={form.category} onChange={(e) => upd("category", e.target.value)} className={inputCls} style={inputStyle}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            </select></label>
           </div>
         </div>
         {form.category === "CUSTOM" && (
           <div>
-            <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Özel Kategori Adı</label>
+            <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Özel Kategori Adı</span>
             <input value={form.customCategory} onChange={(e) => upd("customCategory", e.target.value)}
-              placeholder="Kategori adı gir" className={inputCls} style={inputStyle} />
+              placeholder="Kategori adı gir" className={inputCls} style={inputStyle} /></label>
           </div>
         )}
         <div>
-          <label className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Açıklama</label>
+          <label className="block"><span className="text-xs font-medium block mb-1" style={{ color: "var(--color-text-muted)" }}>Açıklama</span>
           <textarea value={form.description} onChange={(e) => upd("description", e.target.value)}
-            rows={2} placeholder="Setup'ı kısaca açıkla" className={`${inputCls} resize-none`} style={inputStyle} />
+            rows={2} placeholder="Setup'ı kısaca açıkla" className={`${inputCls} resize-none`} style={inputStyle} /></label>
         </div>
         <div className="flex items-center gap-2">
           <input type="checkbox" id="isActive" checked={form.isActive} onChange={(e) => upd("isActive", e.target.checked)}
@@ -163,7 +164,7 @@ export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: Playb
             <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color }}>{label}</h3>
             <button type="button" onClick={() => addRule(key)}
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-lg"
-              style={{ background: `${color}18`, color }}>
+              style={{ background: tint(color, 9), color }}>
               <Plus size={11} /> Ekle
             </button>
           </div>
@@ -171,7 +172,7 @@ export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: Playb
             {form[key].map((rule, i) => (
               <div key={i} className="flex items-center gap-2">
                 <span className="text-xs font-bold w-4 shrink-0 text-right" style={{ color }}>{i + 1}.</span>
-                <input value={rule} onChange={(e) => updateRule(key, i, e.target.value)}
+                <input aria-label="Kural" value={rule} onChange={(e) => updateRule(key, i, e.target.value)}
                   placeholder={placeholder} className={`${inputCls} flex-1`} style={inputStyle} />
                 {form[key].length > 1 && (
                   <button type="button" onClick={() => removeRule(key, i)}
@@ -187,9 +188,9 @@ export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: Playb
 
       {/* Notes */}
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <label className="text-xs font-medium block mb-2" style={{ color: "var(--color-text-muted)" }}>Notlar</label>
+        <label className="block"><span className="text-xs font-medium block mb-2" style={{ color: "var(--color-text-muted)" }}>Notlar</span>
         <textarea value={form.notes} onChange={(e) => upd("notes", e.target.value)}
-          rows={3} placeholder="Ek notlar, bağlam bilgisi..." className={`${inputCls} resize-none`} style={inputStyle} />
+          rows={3} placeholder="Ek notlar, bağlam bilgisi..." className={`${inputCls} resize-none`} style={inputStyle} /></label>
       </div>
 
       {/* Screenshots */}
@@ -228,7 +229,7 @@ export function PlaybookForm({ entry, userId, signedUrls = {} }: { entry?: Playb
       <div className="flex gap-2">
         <button type="button" onClick={handleSubmit} disabled={saving || uploading}
           className="flex-1 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50"
-          style={{ background: "var(--color-accent)", color: "#fff" }}>
+          style={{ background: "var(--color-accent-strong)", color: "#fff" }}>
           {saving ? "Kaydediliyor…" : entry ? "Güncelle" : "Kaydet"}
         </button>
         <button type="button" onClick={() => router.back()}
