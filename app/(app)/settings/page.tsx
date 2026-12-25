@@ -9,10 +9,10 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const limits = user
+  const saved = user
     ? await prisma.user.findUnique({
         where: { id: user.id },
-        select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true, maxRiskPerTrade: true },
+        select: { dailyLossLimitUsd: true, maxConsecutiveLosses: true, maxRiskPerTrade: true, name: true, timezone: true, preferredSessions: true },
       })
     : null;
 
@@ -20,14 +20,15 @@ export default async function SettingsPage() {
     <Page width="narrow">
       <PageHeader title="Ayarlar" />
       <SettingsForm
-        initialName={user?.user_metadata?.name ?? ""}
+        initialName={saved?.name ?? ""}
         initialEmail={user?.email ?? ""}
-        initialTimezone={user?.user_metadata?.timezone ?? "America/New_York"}
-        initialMaxRisk={limits?.maxRiskPerTrade ?? 1.0}
+        initialTimezone={saved?.timezone ?? "America/New_York"}
+        initialSessions={saved?.preferredSessions ?? ["NY_AM"]}
+        initialMaxRisk={saved?.maxRiskPerTrade ?? 1.0}
       />
       <RiskLimitsForm
-        initialDailyLoss={limits?.dailyLossLimitUsd ?? 0}
-        initialMaxStreak={limits?.maxConsecutiveLosses ?? 0}
+        initialDailyLoss={saved?.dailyLossLimitUsd ?? 0}
+        initialMaxStreak={saved?.maxConsecutiveLosses ?? 0}
       />
       <NotificationSettings />
     </Page>

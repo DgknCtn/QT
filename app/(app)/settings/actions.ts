@@ -1,8 +1,9 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { ensureUser, requireUserId } from "@/lib/auth";
+import { preferencesSchema } from "@/lib/preferences";
+import { parseInput } from "@/lib/schemas/fields";
 import { FormValidationError, requiredNumber, requiredInt } from "@/lib/schemas/form";
 import { revalidatePath } from "next/cache";
 
@@ -10,28 +11,21 @@ type State = { error: string; success: boolean };
 
 export async function saveSettings(_prev: State, formData: FormData): Promise<State> {
   try {
-    const userId = await requireUserId();
-    const supabase = await createClient();
+    const { id: userId } = await ensureUser();
 
-    // İşlem başına risk %'si `User` tablosuna yazılıyor, metadata'ya değil:
-    // sunucu tarafındaki risk hesaplayıcı bunu okuyabilmek zorunda.
-    // Metadata'ya yazıldığı sürece hiçbir sorgu göremiyordu, yani ayar
-    // kaydediliyor ama hiçbir şeyi etkilemiyordu.
     const maxRiskPerTrade = requiredNumber(formData, "maxRiskPerTrade", "İşlem başına risk");
     if (maxRiskPerTrade <= 0 || maxRiskPerTrade > 10) {
       throw new FormValidationError("İşlem başına risk 0 ile 10 arasında olmalı.");
     }
 
-    const { error } = await supabase.auth.updateUser({
-      data: {
-        name: formData.get("name"),
-        timezone: formData.get("timezone"),
-        preferredSessions: formData.getAll("sessions"),
-      },
+    const preferences = parseInput(preferencesSchema, {
+      name: formData.get("name"),
+      timezone: formData.get("timezone"),
+      preferredSessions: formData.getAll("sessions"),
     });
-    if (error) return { error: error.message, success: false };
 
-    await prisma.user.update({ where: { id: userId }, data: { maxRiskPerTrade } });
+    await prisma.user.update({ where: { id: userId }, data: { ...preferences, maxRiskPerTrade } });
+    revalidatePath("/dashboard");
 
     revalidatePath("/settings");
     revalidatePath("/risk-calculator");
@@ -44,10 +38,6 @@ export async function saveSettings(_prev: State, formData: FormData): Promise<St
 
 /**
  * Risk Guard limitleri.
- *
- * Sayfadaki diğer tercihler Supabase `user_metadata`'da duruyor ve hiçbir
- * sunucu sorgusu onları göremiyor. Bu ikisi `User` tablosuna yazılıyor,
- * çünkü dashboard her yüklemede sunucu tarafında okumak zorunda.
  */
 export async function saveRiskLimits(_prev: State, formData: FormData): Promise<State> {
   try {
