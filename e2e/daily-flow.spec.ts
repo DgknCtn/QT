@@ -38,12 +38,18 @@ const CSV = ["UID:1,Account Type:Main,Time Zone:UTC+3", HEADER, fill(1, "2026-08
 
 test("an OKX file becomes a position, and importing it twice adds nothing", async ({ page }) => {
   const file = { name: "okx.csv", mimeType: "text/csv", buffer: Buffer.from(CSV) };
+  // A file chosen before the page's script has loaded goes unnoticed.
+  const choose = () => expect(async () => {
+    await page.locator('input[type="file"]').setInputFiles([]);
+    await page.locator('input[type="file"]').setInputFiles(file);
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 2000 });
+  }).toPass();
   await page.goto("/trade-log?source=OKX");
-  await page.locator('input[type="file"]').setInputFiles(file);
+  await choose();
   await page.getByRole("dialog").getByRole("button", { name: "1 pozisyonu İçe Aktar" }).click();
   await expect(page.getByText("1 pozisyon içe aktarıldı")).toBeVisible();
   await expect(page.getByRole("link", { name: /^TAO/ })).toHaveCount(1);
-  await page.locator('input[type="file"]').setInputFiles(file);
+  await choose();
   await page.getByRole("dialog").getByRole("button", { name: /İçe Aktar/ }).click();
   await expect(page.getByText(/zaten kayıtlı/)).toBeVisible();
   await expect(page.getByRole("link", { name: /^TAO/ })).toHaveCount(1);
