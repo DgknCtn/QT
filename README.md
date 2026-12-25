@@ -38,6 +38,7 @@ npm run dev          # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase proje URL'i. Tarayıcıya gider. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon anahtarı. Tarayıcıya gider. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Sunucu tarafı yönetim işlemleri. **Asla** istemciye sızmamalı. |
+| `ALERT_WEBHOOK_URL` | İsteğe bağlı. Sunucu hatalarının kısa özeti bu Discord/Slack webhook'una gider; tutar ve not içermez. |
 
 ### Veritabanı
 

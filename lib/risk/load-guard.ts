@@ -19,6 +19,7 @@ export type Guard = {
 export async function loadGuard(userId: string, now: Date = new Date()): Promise<Guard> {
   const { start, end } = tradingDayRange(now);
   const result = await tracked(
+    "risk-guard",
     Promise.all([
       prisma.brokerTrade.findMany({
         where: { userId, exitTime: { gte: start, lte: end } },

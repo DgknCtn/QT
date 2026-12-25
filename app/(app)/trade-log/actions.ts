@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/observability/report";
 import { z } from "zod";
 import { assertId, decimal, httpsLink, parseInput, text } from "@/lib/schemas/fields";
 import { failure, type ActionResult } from "@/lib/schemas/result";
@@ -137,7 +138,10 @@ export async function commitImport(
       data: { importedCount: count, skippedCount: incoming.length - count },
     });
     return { ok: true, imported: count, skipped: incoming.length - count, replaced: replacements.length };
-  }, { timeout: 20_000 });
+  }, { timeout: 20_000 }).catch(async (e) => {
+    await reportError("import", e);
+    throw e;
+  });
 
   if (result.ok) revalidateBrokerPages();
   return result;
