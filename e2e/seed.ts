@@ -12,7 +12,7 @@ export default async function seed() {
   await prisma.user.deleteMany({ where: { id: USER.id } });
   await prisma.user.create({ data: { ...USER, name: "E2E", role: "ADMIN", dailyLossLimitUsd: 100, maxConsecutiveLosses: 3 } });
   const prep = await prisma.dailyPrep.create({
-    data: { userId: USER.id, date: today, session: "NY_AM", marketGroup: "INDICES", triad: "NQ_ES_YM", primaryInstrument: "NQ", htfBias: "LONG", htfBiasExplanation: "Örnek", goNoGoStatus: "WAIT" },
+    data: { id: "e2e-prep", userId: USER.id, date: today, session: "NY_AM", marketGroup: "INDICES", triad: "NQ_ES_YM", primaryInstrument: "NQ", htfBias: "LONG", htfBiasExplanation: "Örnek", goNoGoStatus: "WAIT" },
   });
   const trade = await prisma.trade.create({
     data: { userId: USER.id, dailyPrepId: prep.id, date: today, instrument: "NQ", marketGroup: "INDICES", triad: "NQ_ES_YM", session: "NY_AM", direction: "LONG", setupType: "REVERSAL", entryModel: "MARKET", result: "WIN", entryPrice: 23150.25, stopPrice: 23100, pnlCurrency: 1250.5, rResult: 1.5 },

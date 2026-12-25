@@ -1,7 +1,12 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { ensureUser, requireUserId } from "@/lib/auth";
+import { ensureUser, getSessionUser, requireUserId } from "@/lib/auth";
+import { deleteUserCompletely } from "@/lib/account/delete";
+import { reportError } from "@/lib/observability/report";
+import type { ActionResult } from "@/lib/schemas/result";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { preferencesSchema } from "@/lib/preferences";
 import { parseInput } from "@/lib/schemas/fields";
 import { FormValidationError, requiredNumber, requiredInt } from "@/lib/schemas/form";
@@ -62,5 +67,24 @@ export async function saveRiskLimits(_prev: State, formData: FormData): Promise<
   } catch (e) {
     if (e instanceof FormValidationError) return { error: e.message, success: false };
     return { error: "Limitler kaydedilemedi.", success: false };
+  }
+}
+
+/** Asks for the password again: a session left open on a shared device must not be enough. */
+export async function deleteMyAccount(password: string): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (typeof password !== "string" || !password || !user.email) return { ok: false, error: "Şifreni yaz." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email: user.email, password });
+  if (error || data.user?.id !== user.id) {
+    return { ok: false, error: error && error.code !== "invalid_credentials" ? "Şifre şu an doğrulanamadı. Biraz sonra tekrar dene." : "Şifre yanlış." };
+  }
+  try {
+    await deleteUserCompletely(getAdminClient(), user.id);
+    return { ok: true };
+  } catch (e) {
+    await reportError("account.delete", e);
+    return { ok: false, error: "Hesap tamamen silinemedi. Tekrar dene." };
   }
 }

@@ -17,7 +17,7 @@ createServer(async (req, res) => {
       res.end(JSON.stringify({ access_token: "signed-in", refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: account }));
     } else {
       res.statusCode = 400;
-      res.end(JSON.stringify({ code: "invalid_credentials", message: "Invalid login credentials" }));
+      res.end(JSON.stringify({ error_code: "invalid_credentials", msg: "Invalid login credentials" }));
     }
   } else if (req.url?.startsWith("/auth/v1/user") && req.headers.authorization !== "Bearer e2e-anon-key") {
     res.end(JSON.stringify(account));

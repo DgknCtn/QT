@@ -68,6 +68,8 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ er
               <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
                 <p className="text-center text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
                   <Link href="/forgot-password" className="font-medium hover:underline" style={{ color: "var(--color-accent)" }}>Şifremi unuttum</Link>
+                  {" · "}
+                  <Link href="/privacy" className="font-medium hover:underline" style={{ color: "var(--color-accent)" }}>Gizlilik</Link>
                 </p>
               </div>
             </div>

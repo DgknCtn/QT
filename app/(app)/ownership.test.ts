@@ -21,7 +21,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: {
       getUser: async () => ({ data: { user: { id: ctx.userId, email: `${ctx.userId}@example.com`, user_metadata: {} } } }),
-      updateUser: async () => ({ error: null }),
+      signInWithPassword: async () => ({ data: { user: null }, error: { code: "invalid_credentials" } }),
     },
   }),
 }));
@@ -126,6 +126,7 @@ const ownRowsOnly: Record<string, () => Promise<unknown>> = {
   requestMenteeAccess: () => mentorship.requestMenteeAccess(),
   saveSettings: () => settings.saveSettings({ error: "", success: false }, form({ maxRiskPerTrade: "9", timezone: "UTC", name: "x" })),
   saveRiskLimits: () => settings.saveRiskLimits({ error: "", success: false }, form({ dailyLossLimitUsd: "9", maxConsecutiveLosses: "9" })),
+  deleteMyAccount: () => settings.deleteMyAccount("wrong"),
   confirmNoTrades: () => broker.confirmNoTrades(),
   commitImport: () => broker.commitImport([], {} as never),
   saveWeeklyReview: () => weekly.saveWeeklyReview("2026-08-10", { wentWell: "HACK", toImprove: "", nextFocus: "", commitment: "", overallRating: 1 }),

@@ -2,6 +2,7 @@ import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { SettingsForm } from "./settings-form";
+import { DataCard } from "./data-card";
 import { RiskLimitsForm } from "./risk-limits-form";
 import { NotificationSettings } from "./notification-settings";
 
@@ -31,6 +32,7 @@ export default async function SettingsPage() {
         initialMaxStreak={saved?.maxConsecutiveLosses ?? 0}
       />
       <NotificationSettings />
+      <DataCard />
     </Page>
   );
 }
