@@ -14,6 +14,7 @@ test("deleting asks in the app's own dialog, and Escape keeps the account", asyn
 test("a position can be deleted from its list", async ({ page }) => {
   await page.goto("/okx-log");
   const rows = page.getByRole("button", { name: "İşlemi sil" });
+  await expect(rows.first()).toBeVisible();
   const before = await rows.count();
   await rows.first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Sil" }).click();
