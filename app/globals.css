@@ -224,6 +224,15 @@ body {
   border: 1px solid var(--color-bg-border);
   color: var(--color-text-primary);
 }
+/* The browser's own arrow sits against the edge and ignores the padding.
+   Important, because many fields set their background inline. */
+select {
+  appearance: none;
+  padding-right: 2rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238a8a99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.65rem center !important;
+}
 .field-input:focus {
   border-color: var(--color-accent);
 }

@@ -239,7 +239,7 @@ export function TradeForm({
                       background: form.result === r ? tint(c, 13) : "var(--color-bg-surface)",
                       borderColor: form.result === r ? c : "var(--color-bg-border)",
                       color: form.result === r ? c : "var(--color-text-muted)",
-                    }}>{r}</button>
+                    }}>{r.replace("_", " ")}</button>
                 );
               })}
             </div>
@@ -266,7 +266,7 @@ export function TradeForm({
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
             <label className="block"><span className="step-label">R sonucu</span>
-            <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="e.g. 2.0 or -1.0" className="field-input" /></label>
+            <input type="number" inputMode="decimal" step="0.1" value={form.rResult} onChange={(e) => upd("rResult", e.target.value)} placeholder="örn. 2.0 veya -1.0" className="field-input" /></label>
           </div>
           <div>
             <label className="block"><span className="step-label">P&L (puan)</span>
@@ -274,7 +274,7 @@ export function TradeForm({
           </div>
           <div>
             <label className="block"><span className="step-label">P&L ($)</span>
-            <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="e.g. 250 or -120" className="field-input" /></label>
+            <input type="number" inputMode="decimal" step="0.01" value={form.pnlCurrency} onChange={(e) => upd("pnlCurrency", e.target.value)} placeholder="örn. 250 veya -120" className="field-input" /></label>
           </div>
           <div>
             <label className="block"><span className="step-label">Hazırlığa bağla</span>

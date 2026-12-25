@@ -37,8 +37,8 @@ export interface MarketClockState {
   trTime: string;         // always TR
 
   // Date info
-  etDateLabel: string;    // "Thu 11 Jun 2026" (ET)
-  trDateLabel: string;    // "Fri 12 Jun 2026" (TR)
+  etDateLabel: string;    // "Per 11 Haz 2026" (ET)
+  trDateLabel: string;    // "Cum 12 Haz 2026" (TR)
 
   // Session
   session: SessionInfo;
@@ -128,8 +128,8 @@ export function computeState(now: Date, displayTz: DisplayTz, market: ClockMarke
   const trStr = getTrParts(now);
 
   // ── Date label (ET) ──
-  const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS_SHORT = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  const MONTHS_SHORT = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   const etDateObj = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
   const etDateLabel = `${DAYS_SHORT[etDateObj.getDay()]} ${pad2(et.d)} ${MONTHS_SHORT[et.mo - 1]} ${et.y}`;
 

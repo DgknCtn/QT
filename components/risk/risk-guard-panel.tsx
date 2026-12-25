@@ -76,10 +76,10 @@ export function RiskGuardPanel({
         <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
           Bugünkü riskin bilinmiyor.
         </span>
-        <span className="text-xs ml-auto flex items-center gap-3">
+        <span className="text-xs md:ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 max-md:w-full max-md:pt-1">
           <NoTradesButton />
-          <Link href={tradeListHref("BINANCE_FUTURES")} style={{ color: "var(--color-accent)" }}>Binance CSV yükle</Link>
-          <Link href={tradeListHref("OKX")} style={{ color: "var(--color-accent)" }}>OKX CSV yükle</Link>
+          <Link href={tradeListHref("BINANCE_FUTURES")} style={{ color: "var(--color-accent)" }}>Binance yükle</Link>
+          <Link href={tradeListHref("OKX")} style={{ color: "var(--color-accent)" }}>OKX yükle</Link>
         </span>
       </div>
     );

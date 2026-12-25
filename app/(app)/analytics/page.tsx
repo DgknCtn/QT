@@ -224,7 +224,7 @@ export default async function AnalyticsPage({
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border"
           style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)", color: "var(--color-text-secondary)" }}
         >
-          <Download size={12} /> CSV İndir
+          <Download size={12} /> CSV indir
         </a>
       </PageHeader>
 
@@ -265,7 +265,7 @@ export default async function AnalyticsPage({
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Kazanma oranı" value={stats.winRate != null ? `${stats.winRate}%` : null} sub={`${stats.count} işlem`} />
+        <StatCard label="Kazanma oranı" value={stats.winRate != null ? `%${stats.winRate}` : null} sub={`${stats.count} işlem`} />
         <StatCard label="Ortalama R" value={stats.avgR?.toFixed(2) ?? null} sub={`Toplam: ${stats.totalR >= 0 ? "+" : ""}${stats.totalR.toFixed(1)}R · ${rCoverage(stats)}`} />
         <StatCard label="Net P&L" value={formatUsd(stats.netPnl, { decimals: 0, signed: true })} sub={`${ft.length} kayıt`} />
         <StatCard
@@ -315,7 +315,7 @@ export default async function AnalyticsPage({
 
       {/* Cumulative R chart */}
       <div className="rounded-xl border p-5" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--color-text-muted)" }}>
+        <p className="text-xs font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
           Kümülatif R Eğrisi · {rCurve.length} işlem
         </p>
         {rCurve.length > 1 ? (
@@ -328,7 +328,7 @@ export default async function AnalyticsPage({
       {/* P&L Heatmap Calendar (Feature 2) */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+          <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>
             P&L Takvimi
           </h3>
           <div className="flex items-center gap-3">
@@ -350,7 +350,7 @@ export default async function AnalyticsPage({
 
       {/* Instrument Performance (Feature 3) */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Enstrüman Analizi</h3>
+        <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Enstrüman analizi</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -369,7 +369,7 @@ export default async function AnalyticsPage({
                   <td className="py-2 pr-4 font-semibold" style={{ color: "var(--color-text-primary)" }}>{row.instrument}</td>
                   <td className="py-2 px-3 text-right" style={{ color: "var(--color-text-secondary)" }}>{row.activeCount}</td>
                   <td className="py-2 px-3 text-right font-medium" style={{ color: (row.wr ?? 0) >= 50 ? "var(--color-success)" : "var(--color-danger)" }}>
-                    {row.wr != null ? `${row.wr}%` : "—"}
+                    {row.wr != null ? `%${row.wr}` : "—"}
                   </td>
                   <td className="py-2 px-3 text-right" style={{ color: parseFloat(row.ar ?? "0") >= 0 ? "var(--color-success)" : "var(--color-danger)" }}>
                     {row.ar != null ? `${parseFloat(row.ar) >= 0 ? "+" : ""}${row.ar}R` : "—"}

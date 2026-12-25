@@ -10,7 +10,7 @@ import { JournalFilters } from "./journal-filters";
 import { journalFilterQuery, journalWhere, type JournalFilterValues } from "@/lib/journal/filters";
 import { journalStats, rCoverage } from "@/lib/journal/stats";
 import { ResultBadge, GradeBadge } from "@/components/ui-kit/badge";
-import { formatUsd } from "@/lib/money";
+import { formatUsd, formatR, gainColor } from "@/lib/money";
 
 async function getUser() {
   const supabase = await createClient();
@@ -98,7 +98,7 @@ export default async function JournalPage({
         <div className="flex gap-4">
           {[
             { label: "İşlem",    value: stats.count },
-            { label: "Kazanma oranı", value: stats.winRate !== null ? `${stats.winRate}%` : "—" },
+            { label: "Kazanma oranı", value: stats.winRate !== null ? `%${stats.winRate}` : "—" },
             { label: "Ortalama R",    value: stats.avgR?.toFixed(2) ?? "—", hint: rCoverage(stats) },
             { label: "Net P&L",  value: formatUsd(stats.netPnl, { decimals: 0, signed: true }) },
           ].map(({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
@@ -144,7 +144,7 @@ export default async function JournalPage({
           )}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="rounded-xl border overflow-hidden divide-y divide-[var(--color-bg-border)]" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           {trades.map((trade) => {
             const mistakeTags = trade.tags.filter((tt) => tt.tag.category === "MISTAKE").map((tt) => tt.tag.name);
             const positiveTags = trade.tags.filter((tt) => tt.tag.category === "POSITIVE").map((tt) => tt.tag.name);
@@ -152,12 +152,11 @@ export default async function JournalPage({
               <Link
                 key={trade.id}
                 href={`/journal/${trade.id}`}
-                className="block rounded-xl border p-4 transition-colors"
-                style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}
+                className="block px-4 py-3 hover-surface transition-colors"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-medium" style={{ color: "var(--color-text-muted)" }}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+                    <span className="text-xs font-medium w-12 whitespace-nowrap" style={{ color: "var(--color-text-muted)" }}>
                       {formatDay(trade.date, "d MMM")}
                     </span>
                     <span
@@ -169,18 +168,18 @@ export default async function JournalPage({
                     <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>
                       {trade.instrument}
                     </span>
-                    <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-                      {labelOf(SESSION_LABELS, trade.session)} · {trade.setupType}
+                    <span className="text-xs max-md:basis-full" style={{ color: "var(--color-text-muted)" }}>
+                      {[trade.session && labelOf(SESSION_LABELS, trade.session), trade.setupType].filter(Boolean).join(" · ")}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-shrink-0">
                     <GradeBadge grade={trade.processGrade} />
                     {trade.rResult !== null && (
                       <span
-                        className="text-sm font-bold"
-                        style={{ color: (trade.rResult ?? 0) >= 0 ? "var(--color-success)" : "var(--color-danger)" }}
+                        className="text-sm font-bold tabular-nums"
+                        style={{ color: gainColor(trade.rResult) }}
                       >
-                        {(trade.rResult ?? 0) >= 0 ? "+" : ""}{trade.rResult?.toFixed(1)}R
+                        {formatR(trade.rResult, 1)}
                       </span>
                     )}
                     <ResultBadge result={trade.result} />
@@ -188,7 +187,7 @@ export default async function JournalPage({
                 </div>
 
                 {(mistakeTags.length > 0 || positiveTags.length > 0) && (
-                  <div className="flex flex-wrap gap-1 mt-1">
+                  <div className="flex flex-wrap gap-1 mt-2">
                     {mistakeTags.slice(0, 3).map((t) => (
                       <span key={t} className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-danger)" }}>{labelOf(TAG_LABELS, t)}</span>
                     ))}

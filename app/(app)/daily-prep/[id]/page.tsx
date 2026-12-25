@@ -82,7 +82,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
 
       {/* Market */}
       <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Market</p>
+        <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Market</p>
         <div className="flex flex-wrap gap-4 text-sm">
           <div>
             <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Ana enstrüman</span>
@@ -103,7 +103,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
 
       {/* HTF Narrative */}
       <div className="rounded-xl border p-4 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>HTF Narrative</p>
+        <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>HTF Narrative</p>
         <div className="flex flex-wrap gap-4 text-sm">
           {prep.htfBias && (
             <div>
@@ -131,7 +131,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
       {/* Cycle */}
       {(prep.activeCycleWeekly || prep.activeCycleDaily || prep.active90mCycle) && (
         <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Döngü ve çeyrek</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Döngü ve çeyrek</p>
           <div className="flex flex-wrap gap-4 text-sm">
             {prep.activeCycleWeekly && <div><span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Haftalık</span><p style={{ color: "var(--color-text-secondary)" }}>{prep.activeCycleWeekly.replace(/_/g, " ")}</p></div>}
             {prep.activeCycleDaily && <div><span className="text-xs" style={{ color: "var(--color-text-muted)" }}>Günlük</span><p style={{ color: "var(--color-text-secondary)" }}>{prep.activeCycleDaily.replace(/_/g, " ")}</p></div>}
@@ -143,7 +143,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
       {/* News */}
       {newsEvents.length > 0 && (
         <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Ekonomik haberler</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Ekonomik haberler</p>
           <div className="space-y-1.5">
             {newsEvents.map((evt, i) => (
               <div key={i} className="flex items-center gap-2 text-xs">
@@ -165,7 +165,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
       {/* GO/NO-GO */}
       {prep.goNoGoStatus && (
         <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>GO / NO-GO kararı</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>GO / NO-GO kararı</p>
           {prep.goNoGoReason && <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{prep.goNoGoReason}</p>}
         </div>
       )}
@@ -173,7 +173,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
       {/* Notes */}
       {prep.notes && (
         <div className="rounded-xl border p-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-text-muted)" }}>Notlar</p>
+          <p className="text-xs font-semibold mb-2" style={{ color: "var(--color-text-muted)" }}>Notlar</p>
           <p className="text-sm leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>{prep.notes}</p>
         </div>
       )}
@@ -181,7 +181,7 @@ export default async function DailyPrepDetailPage({ params }: { params: Promise<
       {/* Linked Trades */}
       {linkedTrades.length > 0 && (
         <div className="rounded-xl border p-4 space-y-2" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bağlı İşlemler</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Bağlı İşlemler</p>
           <div className="space-y-1.5">
             {linkedTrades.map((trade) => {
               const rColor = trade.result === "WIN" ? "var(--color-success)" : trade.result === "LOSS" ? "var(--color-danger)" : "var(--color-text-muted)";

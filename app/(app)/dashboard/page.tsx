@@ -1,3 +1,4 @@
+import { SESSION_LABELS, labelOf } from "@/lib/labels";
 import { Page, PageHeader } from "@/components/ui-kit/page-header";
 import { nextStep, type NextStep } from "@/lib/dashboard/next-step";
 import { loadReviewQueue } from "@/lib/journal/load-review-queue";
@@ -69,15 +70,17 @@ export default async function DashboardPage() {
     waiting,
   });
 
+  const dataMissing = guard?.status === "STALE" || guard?.status === "ERROR";
+
   const highRiskEvents = todayEvents.filter((e) => ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(e.userRiskTag ?? "") || e.impact === "HIGH");
 
   return (
     <Page width="wide">
-      {step && <NextStepCard step={step} />}
-      {guard && <RiskGuardPanel {...guard} />}
-
-      {/* Header */}
       <PageHeader title={<>{greeting}, {profile?.name || user?.email?.split("@")[0] || "Trader"}</>} sub={formatInZone(now, zone, "d MMMM yyyy, EEEE")} />
+
+      {/* When the figures are missing, the guard already says so and holds the buttons. */}
+      {step && !dataMissing && <NextStepCard step={step} />}
+      {guard && <RiskGuardPanel {...guard} />}
 
       {/* High-risk news banner */}
       {highRiskEvents.length > 0 && (
@@ -103,35 +106,30 @@ export default async function DashboardPage() {
       )}
 
       {/* Row 1: Today's Prep · Today's Bias · Today's Events · Today's P&L */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Today's Prep */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs mb-2 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü hazırlık</p>
-          <p className="text-2xl font-bold mb-1" style={{ color: "var(--color-text-primary)" }}>
-            {todayPrep ? (todayPrep.goNoGoStatus ?? "—") : "—"}
-          </p>
+          <p className="text-xs mb-2" style={{ color: "var(--color-text-muted)" }}>Bugünkü hazırlık</p>
+          <p className="text-2xl font-bold mb-1"><GoNoGoBadge status={todayPrep?.goNoGoStatus ?? null} fallback="—" className="text-2xl font-bold" /></p>
           <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-            {todayPrep ? (todayPrep.htfBias ?? "Bias yok") : <Link href="/daily-prep/new" style={{ color: "var(--color-accent)" }}>Hazırlığa başla →</Link>}
+            {todayPrep ? <Link href={`/daily-prep/${todayPrep.id}`} style={{ color: "var(--color-accent)" }}>Planı aç →</Link> : <Link href="/daily-prep/new" style={{ color: "var(--color-accent)" }}>Hazırlığa başla →</Link>}
           </p>
         </div>
 
         {/* Today's Bias */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü bias</p>
+            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Bugünkü bias</p>
             <TrendingUp size={14} style={{ color: "var(--color-text-muted)" }} />
           </div>
           {todayPrep ? (
             <>
               <p className="text-2xl font-bold mb-1" style={{ color: todayPrep.htfBias === "LONG" ? "var(--color-long)" : todayPrep.htfBias === "SHORT" ? "var(--color-short)" : "var(--color-text-muted)" }}>
-                {todayPrep.htfBias ?? "NEUTRAL"}
+                {todayPrep.htfBias ?? "—"}
               </p>
               <p className="text-xs mb-2" style={{ color: "var(--color-text-muted)" }}>
-                {todayPrep.triad?.replace(/_/g, " ")} · {todayPrep.session?.replace(/_/g, " ")}
+                {[todayPrep.primaryInstrument, labelOf(SESSION_LABELS, todayPrep.session)].filter(Boolean).join(" · ")}
               </p>
-              <div className="pt-2 border-t" style={{ borderColor: "var(--color-bg-border)" }}>
-                <GoNoGoBadge status={todayPrep.goNoGoStatus} />
-              </div>
             </>
           ) : (
             <>
@@ -144,7 +142,7 @@ export default async function DashboardPage() {
         {/* Today's Events */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü haberler</p>
+            <p className="text-xs" style={{ color: "var(--color-text-muted)" }}>Bugünkü haberler</p>
             <AlertTriangle size={14} style={{ color: "var(--color-text-muted)" }} />
           </div>
           {todayEvents.length === 0 ? (
@@ -157,12 +155,12 @@ export default async function DashboardPage() {
               {todayEvents.slice(0, 3).map((ev) => {
                 const isRisky = ["HIGH_RISK", "NO_TRADE_WINDOW"].includes(ev.userRiskTag ?? "") || ev.impact === "HIGH";
                 return (
-                  <div key={ev.id} className="flex items-center gap-2">
-                    <span className="text-xs font-mono w-16 flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
+                  <div key={ev.id} className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs font-mono flex-shrink-0" style={{ color: "var(--color-text-muted)" }}>
                       <ZonedTime at={ev.dateTime} />
                     </span>
-                    {isRisky && <Ban size={10} style={{ color: "var(--color-danger)" }} />}
-                    <span className="text-xs truncate" style={{ color: isRisky ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
+                    {isRisky && <Ban size={10} className="self-center" style={{ color: "var(--color-danger)" }} aria-label="yüksek risk" />}
+                    <span className="text-xs line-clamp-2 min-w-0" style={{ color: isRisky ? "var(--color-danger)" : "var(--color-text-secondary)" }}>
                       {ev.currency} {ev.eventName}
                     </span>
                   </div>
@@ -179,7 +177,7 @@ export default async function DashboardPage() {
 
         {/* Today's P&L */}
         <div className="rounded-xl p-4 border" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <p className="text-xs mb-1 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&amp;L</p>
+          <p className="text-xs mb-1" style={{ color: "var(--color-text-muted)" }}>Bugünkü P&amp;L</p>
           {guard && guard.status !== "ERROR" && guard.state.todayCount > 0 ? (
             <>
               <p className="text-2xl font-bold" style={{ color: pnlColor(guard.state.todayPnl) }}>

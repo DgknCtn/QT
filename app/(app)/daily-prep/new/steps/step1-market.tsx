@@ -40,7 +40,7 @@ export function Step1Market({ data, update, onApplyCarryOver }: Props) {
           className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border text-xs font-medium transition-colors"
           style={{ borderColor: "var(--color-accent)", color: "var(--color-accent)" }}
         >
-          <Copy size={12} /> Son prep&apos;ten doldur
+          <Copy size={12} /> Son hazırlıktan doldur
         </button>
       )}
 

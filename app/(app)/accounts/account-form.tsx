@@ -70,7 +70,7 @@ export function AccountForm({ account, brokerAccounts }: Props) {
       </div>
 
       {/* Row 3 — Balances */}
-      <p className="text-xs font-semibold uppercase tracking-wide pt-1" style={{ color: "var(--color-text-muted)" }}>Bakiye ve kurallar</p>
+      <p className="text-xs font-semibold pt-1" style={{ color: "var(--color-text-muted)" }}>Bakiye ve kurallar</p>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block">{caption("Başlangıç Bakiyesi ($)")}
@@ -98,7 +98,7 @@ export function AccountForm({ account, brokerAccounts }: Props) {
         </div>
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-wide pt-1" style={{ color: "var(--color-text-muted)" }}>Firma kuralları</p>
+      <p className="text-xs font-semibold pt-1" style={{ color: "var(--color-text-muted)" }}>Firma kuralları</p>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block">{caption("Drawdown türü")}

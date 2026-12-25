@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui-kit/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { TradeForm } from "./trade-form";
@@ -18,10 +19,8 @@ export default async function NewTradePage() {
     : [];
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <p className="text-xs mb-5" style={{ color: "var(--color-text-muted)" }}>
-        {formatEt(new Date(), "d MMMM yyyy, EEEE")}
-      </p>
+    <div className="max-w-2xl mx-auto space-y-5">
+      <PageHeader title="İşlem ekle" sub={formatEt(new Date(), "d MMMM yyyy, EEEE")} />
       <TradeForm userId={user!.id} recentPreps={recentPreps} />
     </div>
   );

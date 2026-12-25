@@ -84,7 +84,7 @@ export default async function ConceptDetailPage({ params }: { params: Promise<{ 
       {/* Content sections */}
       {sections.filter((s) => s.value).map(({ label, value }) => (
         <div key={label} className="rounded-xl border p-4" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-          <h3 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-text-muted)" }}>{label}</h3>
+          <h3 className="text-xs font-semibold mb-2" style={{ color: "var(--color-text-muted)" }}>{label}</h3>
           <p
             className="text-sm leading-relaxed whitespace-pre-wrap"
             style={{

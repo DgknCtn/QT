@@ -63,7 +63,7 @@ export default async function CalendarPage({
       <PageHeader title="Takvim" sub="Saatler ET" />
       {/* investing.com Economic Calendar */}
       <div>
-        <h2 className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+        <h2 className="text-sm font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
           Ekonomik Takvim
         </h2>
         <InvestingCalendarWidget />
@@ -76,7 +76,7 @@ export default async function CalendarPage({
 
       {/* Manuel olay listesi */}
       <div>
-        <h2 className="text-sm font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>
+        <h2 className="text-sm font-semibold mb-3" style={{ color: "var(--color-text-muted)" }}>
           Haberlerin
         </h2>
         <CalendarClient events={events} isAdmin={dbUser?.role === "ADMIN"} />

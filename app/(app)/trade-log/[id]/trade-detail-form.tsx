@@ -69,7 +69,7 @@ export function TradeDetailForm({
     <div className="space-y-4">
       {/* Risk / Reward */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Risk / Reward</h3>
+        <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Risk / Reward</h3>
         {r != null ? (
           <RGauge r={r} />
         ) : (
@@ -90,7 +90,7 @@ export function TradeDetailForm({
 
       {/* Journal */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Journal</h3>
+        <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Journal</h3>
         <textarea aria-label="Bu işlem hakkında ne düşünüyorsun? Tıkla ve yaz"
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -102,7 +102,7 @@ export function TradeDetailForm({
 
       {/* Chart link */}
       <div className="rounded-xl border p-5 space-y-3" style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)" }}>
-        <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)" }}>Grafik bağlantısı</h3>
+        <h3 className="text-xs font-semibold" style={{ color: "var(--color-text-muted)" }}>Grafik bağlantısı</h3>
         <input aria-label="TradingView veya başka chart linki ekle"
           type="url"
           value={link}

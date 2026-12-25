@@ -8,7 +8,7 @@ export function Card({ id, title, children }: { id?: string; title?: string; chi
       style={{ background: "var(--color-bg-elevated)", borderColor: "var(--color-bg-border)", scrollMarginTop: 160 }}
     >
       {title && (
-        <p className="text-xs font-semibold uppercase tracking-wide"
+        <p className="text-xs font-semibold"
           style={{ color: "var(--color-text-muted)" }}>{title}</p>
       )}
       {children}
